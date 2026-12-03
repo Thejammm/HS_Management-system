@@ -126,9 +126,9 @@ const before = await page.evaluate(() => ({ actions: JSON.stringify(S.riskProfil
   await page.evaluate(() => _riskOpenModal('r1'));
   await wait(page, 200);
   const t = await page.evaluate(() => { const o = document.getElementById('riskModalOverlay');
-    return { tab: _riskSelTab, strip: !!o.querySelector('.rp-tabs'), full: !!o.querySelector('.rs-bar .t5-link'), heads: [...o.querySelectorAll('.rs-h')].map(x => x.innerText.trim()), tiles: [...o.querySelectorAll('.t5-tile')].map(x => x.innerText.replace(/\s+/g, ' ')).join(' / '),
+    return { tab: _riskSelTab, side: !!o.querySelector('.rpm-side .rpm-nav'), ovOn: ((o.querySelector('.rpm-item.on .rpm-l') || {}).textContent || '') === 'Overview', heads: [...o.querySelectorAll('.rs-h')].map(x => x.innerText.trim()), tiles: [...o.querySelectorAll('.t5-tile')].map(x => x.innerText.replace(/\s+/g, ' ')).join(' / '),
       nos: [...o.querySelectorAll('.t5-table tbody tr.t5-row .t5-no')].map(x => x.innerText.trim()).join(), doing: [...o.querySelectorAll('.t5-table tbody tr.t5-row')].map(tr => tr.id.replace('rsr-', '')), placed: [...o.querySelectorAll('.rs-placed li b')].map(x => x.innerText), cols: [...o.querySelectorAll('.t5-table th')].map(x => x.innerText.trim().toLowerCase()).join('|'), raised: /Raised/.test(o.innerText) }; });
-  R.ok(t.tab === 'loop' && !t.strip && t.full, 'a scored risk opens on the overview: no tab strip, a Full detail link');
+  R.ok(t.tab === 'loop' && t.side && t.ovOn, 'a scored risk opens on the overview, its sections down the card\'s sidebar with Overview marked (Simon, 3 December 2026: the sidebar replaces the Full detail link)');
   R.ok(/CURRENT RISK RATING 25 CRITICAL/i.test(t.tiles) && /TARGET RISK RATING 6/i.test(t.tiles), 'the issue in a few lines: current and target (' + t.tiles + ')');
   R.ok(t.heads[0] === "WHAT WE'RE DOING ABOUT IT" && t.heads[1] === 'ALREADY IN PLACE' && t.cols === 'how we fix it|who|by when|is it enough|done', 'one list headed What we\'re doing about it, then Already in place (' + t.heads.join(', ') + ')');
   const all = ['a1', 'a2', 'a3', 'a4', 'c1', 'c2', 'c4', 'a5', 'c3'];
@@ -140,10 +140,11 @@ const before = await page.evaluate(() => ({ actions: JSON.stringify(S.riskProfil
   R.ok(await page.evaluate(() => { const hex = h => { const n = parseInt(h.slice(1), 16); return 'rgb(' + (n >> 16 & 255) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ')'; }; const ts = [...document.querySelectorAll('#riskModalOverlay .rs-loop .t5-tile')].map(e => ({ k: (/t5-b-(\w+)/.exec(e.className) || [])[1], bg: getComputedStyle(e).backgroundColor })).filter(x => _RISK_PRIO_COLOR[x.k]); return ts.length > 0 && ts.every(x => x.bg === hex(_RISK_PRIO_COLOR[x.k])); }), 'the overview\'s rating tiles take the app\'s band colours (Simon, 10 November 2026: "bring back the colours")');
   const after = await page.evaluate(() => ({ actions: JSON.stringify(S.riskProfile.find(r => r.id === 'r1').actions), ctl: _riskActionsHTML(S.riskProfile.find(r => r.id === 'r1'), '', 'ctl'), plan: _riskActionsHTML(S.riskProfile.find(r => r.id === 'r1'), '', 'plan') }));
   R.ok(after.actions === before.actions && after.ctl === before.ctl && after.plan === before.plan, 'opening the overview changes no data: tabs 3 and 4 read exactly as before');
-  // Full detail: the tabs as they were, Overview first to come back
-  await page.evaluate(() => document.querySelector('.rs-bar .t5-link').click());
-  const f = await page.evaluate(() => ({ tab: _riskSelTab, tabs: [...document.querySelectorAll('.rp-tabs button')].map(b => b.innerText.replace(/\s+/g, ' ').trim()), digest: !!document.querySelector('.rp-digest') }));
-  R.ok(f.tab === 'summary' && f.digest && f.tabs[0] === 'Overview' && /1 · Identify/.test(f.tabs[2]) && /4 · Action delegation/.test(f.tabs[5]), 'Full detail shows the Summary and the four numbered tabs as before, with Overview to come back: ' + f.tabs.join(' | '));
+  // Summary from the sidebar: the four numbered steps as before, Overview first to come back
+  await page.evaluate(() => [...document.querySelectorAll('.rpm-nav .rpm-item')].find(b => b.querySelector('.rpm-l').textContent === 'Summary').click());
+  const f = await page.evaluate(() => { const it = [...document.querySelectorAll('.rpm-nav .rpm-item')];
+    return { tab: _riskSelTab, tabs: it.map(b => b.querySelector('.rpm-l').textContent.replace(/\s+(Plan|Do)$/, '')), nums: it.map(b => b.querySelector('.rpm-n').textContent), digest: !!document.querySelector('.rp-digest') }; });
+  R.ok(f.tab === 'summary' && f.digest && f.tabs[0] === 'Overview' && f.tabs[2] === 'Identify' && f.nums[2] === '1' && /^Action delegation/.test(f.tabs[5]) && f.nums[5] === '4', 'Summary from the sidebar, the four numbered steps as before, Overview first to come back (Simon, 3 December 2026): ' + f.tabs.map((x, i) => f.nums[i] + ' ' + x).join(' | '));
   await page.evaluate(() => _riskDetailTab('loop'));
 }
 // ── A2: edits write to the real action ──

@@ -5,7 +5,9 @@
 //  (JSON) kept in three places. Walked in the order the consultant works:
 //  a first visit with nothing in it, the client's figures, an ask, something
 //  found, a reload, the client's own view, the staff view, read-only, the
-//  links from other screens, the backup, then every subject and tab.
+//  links from other screens, the backup, then every subject and tab; then
+//  the risk card and the discovery questions with their sidebars, and the
+//  YOU / CLIENT / STAFF switch (all three, 3 December 2026).
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, reporter, RISKS } from './harness.mjs';
 
@@ -161,6 +163,93 @@ for (const mode of ['consultant', 'management']) {
     }
     return out; });
   R.ok(!bad.length, 'in the ' + (mode === 'management' ? 'client' : 'consultant') + '\'s view every subject and tab opens a screen with something on it' + (bad.length ? ': ' + bad.join(', ') : ''));
+}
+
+// ── the risk card: its sections down a sidebar, like the subject menu (Simon, 3 December 2026) ──
+await consultant();
+await seed(page, { company: { tradingName: 'Testing Client Ltd' }, riskProfile: RISKS() }, 'risk');
+await page.setViewport({ width: 1366, height: 768 });
+{
+  const card = () => page.evaluate(() => { const o = document.getElementById('riskModalOverlay'); if (!o) return { open: false };
+    const it = [...o.querySelectorAll('.rpm-side .rpm-item')];
+    return { open: true, dialog: !!o.querySelector('.rpm[role="dialog"]'), tab: _riskSelTab, sel: _riskSel, ref: (o.querySelector('.rpm-ref') || {}).textContent || '',
+      names: it.map(b => b.querySelector('.rpm-l').textContent.replace(/\s+(Plan|Do)$/, '')), nums: it.map(b => b.querySelector('.rpm-n').textContent),
+      on: it.filter(b => b.classList.contains('on')).map(b => b.querySelector('.rpm-l').textContent.replace(/\s+(Plan|Do)$/, '')),
+      ariaOn: it.filter(b => b.getAttribute('aria-selected') === 'true').length, dots: o.querySelectorAll('.rpm-side .rpm-dot').length,
+      grp: (o.querySelector('.rpm-side .rpm-grp') || {}).textContent || '', oldStrip: !!o.querySelector('.rs-bar'), x: !!o.querySelector('.rpm-x') }; });
+  await page.evaluate(() => _riskOpenModal('v1')); await wait(page, 250);
+  let c = await card();
+  R.ok(c.open && c.dialog && c.tab === 'loop' && c.on.join() === 'Overview' && c.ariaOn === 1 && !c.oldStrip, 'a risk opens as a card with its own sidebar, on the Overview, one section marked, the old Full detail bar gone');
+  R.ok(c.names.join('|') === 'Overview|Summary|Identify|People & impact|Controls & rating|Action delegation & timescale' && c.nums.slice(2).join() === '1,2,3,4' && c.grp === 'The four steps',
+    'the sidebar lists Overview and Summary, then the four steps numbered 1 to 4 under "The four steps": ' + c.names.join(' | '));
+  R.ok(c.dots === 4, 'each of the four steps carries its status square (' + c.dots + ')');
+  await page.evaluate(() => [...document.querySelectorAll('.rpm-side .rpm-item')].find(b => b.querySelector('.rpm-l').textContent === 'Identify').click()); await wait(page, 200);
+  c = await card();
+  R.ok(c.tab === 'identify' && c.on.join() === 'Identify' && c.ariaOn === 1, 'clicking Identify in the sidebar opens that section and moves the mark');
+  const rows = await page.evaluate(() => _riskVisibleRows().map(r => r.id));
+  const i = rows.indexOf('v1'), nxt = rows[Math.min(rows.length - 1, i + 1)];
+  await page.evaluate(() => [...document.querySelectorAll('.rpm-side .rpm-mv')].find(b => /Next/.test(b.textContent)).click()); await wait(page, 250);
+  c = await card();
+  R.ok(c.open && c.sel === nxt && nxt !== 'v1', 'Next in the sidebar moves to the next risk in the list, the card still open (' + c.sel + ')');
+  await page.evaluate(() => [...document.querySelectorAll('.rpm-side .rpm-mv')].find(b => /Previous/.test(b.textContent)).click()); await wait(page, 250);
+  c = await card();
+  R.ok(c.sel === 'v1', 'and Previous comes back to it');
+  await page.setViewport({ width: 390, height: 844 }); await wait(page, 250);
+  const ph = await page.evaluate(() => ({ dir: getComputedStyle(document.querySelector('.rpm-nav')).flexDirection, name: Math.round((document.querySelector('#riskModalOverlay .rp-name') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width) }));
+  R.ok(ph.dir === 'row' && ph.name > 150, 'on a phone the sections run across the top and the risk name keeps its width (' + ph.name + 'px)');
+  await page.setViewport({ width: 1366, height: 768 }); await wait(page, 200);
+  await page.evaluate(() => document.querySelector('#riskModalOverlay .rpm-x').click()); await wait(page, 250);
+  R.ok(!(await card()).open, 'the cross closes the card, back to the list');
+}
+
+// ── the discovery questions: the same sidebar, every page with its answered count (Simon, 3 December 2026) ──
+{
+  await page.evaluate(() => openDiscoveryWizard()); await wait(page, 250);
+  const d = () => page.evaluate(() => { const o = document.getElementById('discOverlay'); if (!o) return { open: false };
+    const it = [...o.querySelectorAll('.rpm-side .rpm-item')];
+    return { open: true, frame: !!o.querySelector('.rpm.dsc'), pages: _discPages().length, items: it.length, idx: _discIdx, on: it.findIndex(b => b.classList.contains('on')),
+      side: (document.getElementById('discProgSide') || {}).textContent || '', count: (document.getElementById('discNavCount') || {}).textContent || '',
+      head: ((o.querySelector('.rpm-main') || {}).innerText || '').split('\n')[0] }; });
+  let t = await d();
+  R.ok(t.open && t.frame && t.items === t.pages && t.items > 1 && t.on === 0, 'Discovery opens with a sidebar listing every page (' + t.items + '), the first marked');
+  await page.evaluate(() => document.querySelectorAll('#discOverlay .rpm-side .rpm-item')[1].click()); await wait(page, 250);
+  t = await d();
+  const head2 = t.head;
+  R.ok(t.idx === 1 && t.on === 1 && /^\d+\/\d+$/.test(t.count), 'clicking a page in the sidebar goes straight to it, with its count beside it (' + t.count + ')');
+  const before = { side: t.side, count: t.count };
+  const id = await page.evaluate(() => { const o = document.getElementById('discOverlay'); o._mark = 1; const ex = _profState().exposure;
+    const q = _discPages()[_discIdx].items.find(x => ex[x.id] !== true && ex[x.id] !== false); _discSet(q.id, true); return q.id; });
+  await wait(page, 150);
+  t = await d();
+  const n = s => s.split('/').map(Number);
+  R.ok(n(t.count)[0] === n(before.count)[0] + 1 && parseInt(t.side, 10) === parseInt(before.side, 10) + 1 && t.head === head2,
+    'an answer adds one to the page count and the total in the sidebar (' + before.count + ' -> ' + t.count + ', ' + before.side + ' -> ' + t.side + ')');
+  R.ok(await page.evaluate(() => document.getElementById('discOverlay')._mark === 1), 'without redrawing the screen, so the list keeps its place');
+  await page.evaluate(() => document.querySelector('#discOverlay .rpm-x').click()); await wait(page, 200);
+  R.ok(!(await d()).open && await page.evaluate(q => _profState().exposure[q] === true, id), 'the cross closes it and the answer is kept');
+}
+
+// ── YOU / CLIENT / STAFF across the top of the sidebar (Simon, 3 December 2026, draft 4b) ──
+{
+  const v = () => page.evaluate(() => { const vt = document.getElementById('viewTabs'); const vis = e => !!e && e.getClientRects().length > 0;
+    return { shown: vis(vt), btns: vt ? [...vt.querySelectorAll('button')].map(b => b.textContent).join() : '', on: vt ? [...vt.querySelectorAll('button.on')].map(b => b.textContent).join() : '',
+      mode: _viewMode, inSide: !!(vt && vt.closest('#sidebar')), dropdown: !!document.getElementById('viewModeSelect') }; });
+  await consultant(); await wait(page, 150);
+  let t = await v();
+  R.ok(t.shown && t.inSide && t.btns === 'You,Client,Staff' && t.on === 'You', 'the consultant has You, Client and Staff at the top of the sidebar, You marked');
+  R.ok(!t.dropdown, 'one switch: the View dropdown in the header has gone');
+  await page.click('#viewTabs button[data-v="management"]'); await wait(page, 250);
+  t = await v(); const w = await where(); const subs = await page.evaluate(() => [...document.querySelectorAll('#subjNav .sj-item')].filter(b => b.getClientRects().length).map(b => b.getAttribute('data-sj')));
+  R.ok(t.mode === 'management' && t.on === 'Client' && t.shown && w.subject === 'risks' && !subs.includes('notes') && !subs.includes('settings'), 'Client shows the same screen as the client sees it, without your desk (' + w.subject + '; ' + subs.join() + ')');
+  await page.click('#viewTabs button[data-v="employee"]'); await wait(page, 250);
+  t = await v();
+  R.ok(t.mode === 'employee' && t.on === 'Staff' && t.shown, 'Staff shows what staff see, and the switch stays so you can come back');
+  await page.click('#viewTabs button[data-v="consultant"]'); await wait(page, 250);
+  t = await v();
+  R.ok(t.mode === 'consultant' && t.on === 'You', 'You brings your own view back');
+  await page.evaluate(() => { Auth.user = () => ({ id: 'm1', name: 'Client manager', role: 'management' }); applyViewMode(); }); await wait(page, 150);
+  R.ok(!(await v()).shown, 'a client signed in never sees the switch');
+  await consultant();
 }
 
 await R.done(browser, errors);

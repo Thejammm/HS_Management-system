@@ -2420,8 +2420,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   .header-right .btn-sm{padding:6px 9px;font-size:11.5px;min-height:34px;}
   .hdr-lab{display:none;}
   #consultantClientSelect{max-width:150px;}
-  #viewModeSelect{max-width:132px;}
-  #consultantClientSelect,#viewModeSelect{font-size:12px;}
+  #consultantClientSelect{font-size:12px;}
   .save-indicator,.hdr-chip{display:none;}
 }
 @media(max-width:560px){
@@ -2833,9 +2832,6 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 #consultantPicker{display:none;}
 #consultantPicker.on{display:inline-flex;align-items:center;gap:6px;}
 /* View-as (role) switch + inspector banner */
-#viewModeWrap{display:none;}
-#viewModeWrap.on{display:inline-flex;align-items:center;gap:6px;}
-#viewModeWrap select{min-height:34px;padding:5px 24px 5px 9px;font-size:12px;max-width:170px;}
 #inspectorBar{display:none;background:#334155;color:#fff;border-bottom:2px solid #1e293b;}
 #inspectorBar.on{display:block;}
 .ibar-inner{margin:0;width:100%;padding:8px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;}
@@ -3305,14 +3301,6 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
           <option value="">My workspace</option>
         </select>
       </span>
-      <!-- View-as switch: preview what each role sees (consultant only) -->
-      <span id="viewModeWrap" class="no-print" title="Preview what each role sees">
-        <select id="viewModeSelect" onchange="setViewMode(this.value)">
-          <option value="consultant">View: Consultant</option>
-          <option value="management">View: Client</option>
-          <option value="employee">View: Employee</option>
-        </select>
-      </span>
       <!-- Sign-in / Sign-out button -->
       <button class="btn btn-ghost btn-sm no-print" id="signInBtn" onclick="openLoginModal()" title="Sign in to sync to the server" style="color:var(--text-muted);border-color:var(--border);display:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg><span class="hdr-lab">&nbsp;Sign in</span></button>
       <button class="btn btn-ghost btn-sm no-print" id="signOutBtn" onclick="handleSignOut()" title="Sign out and switch back to local-only mode" style="color:var(--text-muted);border-color:var(--border);display:none;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg><span class="hdr-lab">&nbsp;Sign out</span></button>
@@ -3394,6 +3382,17 @@ body.subj-on #subjNav{ display:flex; flex-direction:column; gap:1px; }
 .sj-cnt{ margin-left:auto; font-size:10.5px; font-weight:700; background:#c93c3c; color:#fff; padding:0 6px; line-height:17px; }
 .sj-grp{ font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#b5b5b5; padding:16px 13px 5px; border-top:1px solid var(--sj-l); margin-top:10px; }
 .sj-grp small{ display:block; font-weight:400; letter-spacing:0; text-transform:none; font-size:11px; margin-top:1px; }
+.sj-views{ display:none; }
+.sj-views.on{ display:grid; grid-template-columns:repeat(3,1fr); margin:0 0 12px; border:1px solid var(--border); }
+.sj-views button{ font-family:inherit; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:7px 0; margin:0; background:transparent; color:var(--text-muted); border:0; border-right:1px solid var(--border); border-radius:0; cursor:pointer; }
+.sj-views button:last-child{ border-right:0; }
+.sj-views button:hover{ color:var(--text); }
+.sj-views button.on{ background:var(--text); color:var(--surface); }
+.sj-views button:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+body.subj-on .sj-views{ border-color:var(--sj-l); }
+body.subj-on .sj-views button{ color:var(--sj-t); border-right-color:var(--sj-l); }
+body.subj-on .sj-views button:hover{ color:#fff; }
+body.subj-on .sj-views button.on{ background:#fff; color:#1c1c1e; }
 body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
 .sj-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
 .sj-head{ display:flex; align-items:center; gap:10px; }
@@ -3408,7 +3407,7 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
 /* Agreed removals (3 Dec 2026): the Overall H&S position and the risk summary tiles on the risk
    profile, and its second Add an issue (the one on This month stays). */
 #riskScorePanel,#riskDashboard,#addIssueBtn{ display:none!important; }
-@media (max-width:900px){ body.subj-on .sidebar::before{ display:none; } }
+@media (max-width:900px){ body.subj-on .sidebar::before{ display:none; } body.subj-on .sj-views.on{ margin-top:12px; } }
 @media print{ #subjBar{ display:none!important; } }
 </style>
 <style>
@@ -3453,6 +3452,12 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
 <!-- ══════════ APP SHELL: SIDEBAR + CONTENT ══════════ -->
 <div class="app-shell">
 <aside class="sidebar no-print" id="sidebar">
+  <!-- Whose view (consultant only): you, what the client sees, what staff see. -->
+  <div id="viewTabs" class="sj-views" role="tablist" aria-label="Whose view">
+    <button type="button" role="tab" data-v="consultant" onclick="setViewMode('consultant')" title="Your view: everything, and your desk">You</button>
+    <button type="button" role="tab" data-v="management" onclick="setViewMode('management')" title="What the client sees when they sign in">Client</button>
+    <button type="button" role="tab" data-v="employee" onclick="setViewMode('employee')" title="What staff see">Staff</button>
+  </div>
   <nav class="sidebar-nav">
     <!-- Phase-grouped nav: the order top to bottom IS the order the work is
          completed. Each phase is a framed group with its own accent so a user
@@ -3783,6 +3788,49 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
     .rp-tabs button{border:none;background:none;border-bottom:2.5px solid transparent;padding:9px 12px;font-family:'Inter',sans-serif;font-size:12.8px;font-weight:600;color:var(--text-muted);cursor:pointer;white-space:normal;text-align:left;}
     .rp-tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700;}
     .rp-body{overflow-y:auto;padding:15px 16px 18px;flex:1 1 auto;}
+    /* The risk card as a screen of its own (Simon, 3 December 2026): the subject menu's dark bar down the
+       left with the card's sections, square and flat; the content and its autosave are unchanged. */
+    .rpm{max-width:1240px;width:100%;margin:auto 0;background:var(--surface,#fff);color:var(--text,#111);border-radius:0;box-shadow:0 18px 60px rgba(0,0,0,.4);height:calc(100vh - 40px);max-height:calc(100vh - 40px);display:flex;overflow:hidden;}
+    .rpm-side{flex:0 0 236px;background:var(--sj-side,#3d3d3d);color:var(--sj-t,#dcdcdc);display:flex;flex-direction:column;padding:0 12px 12px;overflow-y:auto;}
+    .rpm-side::before{content:'';display:block;flex:0 0 22px;margin:0 -12px 6px;background:linear-gradient(180deg,var(--surface),var(--sj-side,#3d3d3d));}
+    .rpm-cap{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b5b5b5;padding:4px 13px 1px;}
+    .rpm-ref{font-size:16px;font-weight:700;letter-spacing:.04em;color:#fff;padding:0 13px 12px;}
+    .rp-tabs.rpm-nav{display:flex;flex-direction:column;flex-wrap:nowrap;gap:1px;margin:0;}
+    .rp-tabs.rpm-nav button.rpm-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin:0;background:none;border:0;border-left:3px solid transparent;border-radius:0;color:var(--sj-t,#dcdcdc);font-family:inherit;font-size:13px;font-weight:500;line-height:1.3;text-align:left;cursor:pointer;white-space:normal;}
+    .rp-tabs.rpm-nav button.rpm-item:hover{background:var(--sj-side2,#4b4b4b);color:#fff;}
+    .rp-tabs.rpm-nav button.rpm-item.on{background:var(--sj-side2,#4b4b4b);color:#fff;border-left-color:var(--accent);font-weight:600;}
+    .rp-tabs.rpm-nav button.rpm-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+    .rpm-n{flex:0 0 20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1px solid #6b6b6b;color:#dcdcdc;}
+    .rpm-item.on .rpm-n{border-color:var(--accent);color:var(--accent);}
+    .rpm-l{flex:1;min-width:0;}
+    .rpm-side .rp-pd{color:#b5b5b5;border-color:#6b6b6b;border-radius:0;}
+    .rpm-dot{flex:0 0 8px;width:8px;height:8px;}
+    .rpm-grp{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b5b5b5;padding:14px 13px 5px;border-top:1px solid var(--sj-l,#555);margin-top:8px;}
+    .rpm-journey{margin-top:10px;padding:10px 13px 0;border-top:1px solid var(--sj-l,#555);}
+    .rpm-journey > div{color:#cfcfcf !important;font-weight:400 !important;font-size:11.5px !important;line-height:1.5;padding:0 !important;}
+    .rpm-journey b{color:#fff;}
+    .rpm-move{margin-top:auto;display:flex;gap:6px;padding-top:12px;}
+    .rpm-mv{flex:1;background:none;border:1px solid #6b6b6b;border-radius:0;color:#dcdcdc;font-family:inherit;font-size:12px;font-weight:600;padding:7px 8px;cursor:pointer;}
+    .rpm-mv:hover{border-color:var(--accent);color:#fff;}
+    .rpm-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .rpm-main .rp-head{padding:16px 18px 12px;}
+    .rpm-x{border:1px solid var(--border);background:var(--surface);color:var(--text-muted);border-radius:0;width:30px;height:30px;font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto;}
+    .rpm-x:hover{border-color:var(--accent);color:var(--text);}
+    .rpm.dsc{max-width:1080px;height:min(88vh,900px);max-height:88vh;}
+    .dsc-c{flex:0 0 auto;font-size:11px;font-weight:600;color:#b5b5b5;}
+    .dsc-c.full{color:#7fd6a0;}
+    @media (max-width:760px){
+      .rpm{flex-direction:column;height:auto;max-height:none;}
+      .rpm-side{flex:0 0 auto;padding:0 8px 8px;overflow:visible;}
+      .rpm-side::before, .rpm-cap, .rpm-grp, .rpm-journey{display:none;}
+      .rpm-ref{padding:10px 6px 6px;font-size:14px;}
+      .rp-tabs.rpm-nav{flex-direction:row;overflow-x:auto;}
+      .rp-tabs.rpm-nav button.rpm-item{width:auto;white-space:nowrap;border-left:0;border-bottom:3px solid transparent;}
+      .rp-tabs.rpm-nav button.rpm-item.on{border-bottom-color:var(--accent);}
+      .rpm-move{margin-top:8px;}
+      .rpm-main .rp-head > div:first-child{flex-wrap:wrap;}
+      .rpm-main .rp-head > div:first-child > .rp-name{flex:1 1 220px;}
+    }
     .rp-flash{animation:rcFlash 1.6s ease-out;}
     /* Summary tab (the read-first digest) */
     .rp-digest .dg-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);}
@@ -14897,8 +14945,10 @@ function applyViewMode(){
   }
   if(insp){ const cp=document.getElementById('consultantPicker'); if(cp) cp.classList.remove('on'); }
   const ib=document.getElementById('inspectorBar'); if(ib) ib.classList.toggle('on', insp && _canSwitchView());
-  const vw=document.getElementById('viewModeWrap'); if(vw) vw.classList.toggle('on', _canSwitchView());
-  const sel=document.getElementById('viewModeSelect'); if(sel) sel.value=_viewMode;
+  // The view switch: YOU / CLIENT / STAFF at the top of the sidebar, for the consultant only.
+  const vt=document.getElementById('viewTabs');
+  if(vt){ vt.classList.toggle('on', _canSwitchView());
+    vt.querySelectorAll('button[data-v]').forEach(b=>{ const on=b.getAttribute('data-v')===_viewMode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on?'true':'false'); }); }
   // Employee view and client logins: hide the data-management header actions
   // (Reset clears everything; Backup / Export / Import move whole records).
   const _nonConsultant = ((Auth.user()?.role||'consultant') !== 'consultant');
@@ -29501,12 +29551,20 @@ function renderRiskProfile(){
     </button>`;
   }).join('');
 
+  // The card's own sidebar (Simon, 3 December 2026: "more like the screens we now have"):
+  // Overview and Summary, then the four numbered steps, each with its square status dot.
   const tabBtns = RP_TABS.map(t => {
     const st=_riskTabState(selR,t[0]);
-    const dotC= st==='done'?'#16A34A': st==='part'?'#F59E0B': st==='none'?'var(--border)':'';
+    const dotC= st==='done'?'#16A34A': st==='part'?'#F59E0B': st==='none'?'#8a8a8a':'';
     const n=_RISK_STEP_N[t[0]];
     const tip= st==='done'?'Step complete': st==='part'?'Started - more to fill in': st==='none'?'Not started yet':'';
-    return `<button type="button" role="tab" aria-selected="${_riskSelTab===t[0]?'true':'false'}" class="${_riskSelTab===t[0]?'on':''}" onclick="_riskDetailTab('${t[0]}')"${tip?` title="${tip}"`:''}>${dotC?`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${dotC};margin-right:6px;vertical-align:1px;"></i>`:''}${n?(n+' \u00b7 '):''}${t[1]}${t[0]==='rating'?' <span class="rp-pd">Plan</span>':t[0]==='actions'?' <span class="rp-pd">Do</span>':''}</button>`;
+    const on=_riskSelTab===t[0];
+    return (t[0]==='identify'?'<div class="rpm-grp">The four steps</div>':'')
+      +`<button type="button" role="tab" aria-selected="${on?'true':'false'}" class="rpm-item${on?' on':''}" onclick="_riskDetailTab('${t[0]}')"${tip?` title="${tip}"`:''}>`
+      +`<span class="rpm-n">${n?n:(t[0]==='loop'?'▣':'≡')}</span>`
+      +`<span class="rpm-l">${t[1]}${t[0]==='rating'?' <span class="rp-pd">Plan</span>':t[0]==='actions'?' <span class="rp-pd">Do</span>':''}</span>`
+      +(dotC?`<i class="rpm-dot" style="background:${dotC};"></i>`:'')
+      +`</button>`;
   }).join('');
 
   // The four editing tabs reuse the exact field blocks the old long card had,
@@ -29638,14 +29696,19 @@ function renderRiskProfile(){
   let modal='';
   if(_riskModalOpen && selR){
     modal = `<div id="riskModalOverlay" class="no-print" onmousedown="this._downSelf=(event.target===this)" onmouseup="if(event.target!==this)this._downSelf=false" onclick="if(this._downSelf&&event.target===this)_riskCloseModal();this._downSelf=false;" style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9980;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;">
-    <div style="max-width:1180px;width:100%;margin:auto 0;background:var(--surface,#fff);color:var(--text,#111);border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.4);height:calc(100vh - 40px);max-height:calc(100vh - 40px);display:flex;flex-direction:column;overflow:hidden;">
-      <div class="rp-head" style="padding:12px 16px 0;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <button type="button" class="btn btn-outline btn-xs no-print" title="Previous risk in the list" onclick="_riskModalStep(-1)">‹</button>
-          <button type="button" class="btn btn-outline btn-xs no-print" title="Next risk in the list" onclick="_riskModalStep(1)">›</button>
-          <span style="flex:1;"></span>
-          <button type="button" class="btn btn-ghost btn-xs no-print" title="Close - back to the list (Esc)" onclick="_riskCloseModal()">✕</button>
+    <div class="rpm" role="dialog" aria-label="Risk card">
+      <aside class="rpm-side">
+        <div class="rpm-cap">Risk card</div>
+        <div class="rpm-ref">${esc(_riskRefOf(selR)||'New risk')}</div>
+        <nav class="rp-tabs rpm-nav" role="tablist" aria-orientation="vertical" aria-label="Sections of this risk">${tabBtns}</nav>
+        <div class="rpm-journey">${_riskJourneyLineHTML(selR)}</div>
+        <div class="rpm-move">
+          <button type="button" class="rpm-mv" title="Previous risk in the list" onclick="_riskModalStep(-1)">‹ Previous</button>
+          <button type="button" class="rpm-mv" title="Next risk in the list" onclick="_riskModalStep(1)">Next ›</button>
         </div>
+      </aside>
+      <div class="rpm-main">
+      <div class="rp-head">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
           ${_riskRefChip(selR,'margin-right:8px;flex:0 0 auto;')}
           <input class="rp-name" id="ract-${selR.id}" value="${esc(selR.activity||'')}" placeholder="Name the risk - what we are talking about"${ro?' disabled':''} oninput="updateRiskField('${selR.id}','activity',this.value)" title="The risk's title. Typing here and the Risk title field on the Identify tab are the same thing.">
@@ -29654,6 +29717,7 @@ function renderRiskProfile(){
             ${_riskT5BoxHTML(selR,true)}
             <span id="rprio-${selR.id}">${_riskPrioBadge(selSc.priority, selSc.rating)}</span>
             ${ro?'':`<button class="btn btn-ghost btn-xs no-print" title="Delete this risk" onclick="deleteRiskEntry('${selR.id}')">${_ic('trash',14)}</button>`}
+            <button type="button" class="rpm-x no-print" title="Close - back to the list (Esc)" aria-label="Close" onclick="_riskCloseModal()">✕</button>
           </span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;align-items:center;">
@@ -29666,13 +29730,12 @@ function renderRiskProfile(){
           ${selR.reviewed?`<span class="rc-chip" style="background:#16A34A1a;color:#16A34A;" title="You have marked this risk complete">✓ reviewed</span>`:''}
         </div>
         ${_riskAccHTML(selR, 'acc-card')}
-        ${_riskSelTab==='loop' ? _rsBarHTML(selR) : `<div class="rp-tabs no-print" role="tablist">${tabBtns}</div>`}
-        ${_riskSelTab==='loop' ? '' : _riskJourneyLineHTML(selR)}
       </div>
       <div class="rp-body" id="rpBody" style="flex:1;min-height:0;overflow:auto;padding:14px 16px;">${tabBody(selR)}</div>
       <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);">
         <span>Saves as you type - same autosave as everywhere else</span>
         <button class="btn btn-primary btn-sm" onclick="_riskCloseModal()">Done · back to the list</button>
+      </div>
       </div>
     </div>
   </div>`;
@@ -30965,6 +31028,9 @@ function _discSet(id, val){
   if(row){ const v2=ex[id]; row.style.cssText=_discRowCss(v2===true||v2===false); }
   const st=_discStats(); const prog=document.getElementById('discProg');
   if(prog) prog.textContent=st.answered+'/'+st.total+' answered';
+  const ps=document.getElementById('discProgSide'); if(ps) ps.textContent=st.answered+'/'+st.total+' answered';
+  const nc=document.getElementById('discNavCount'); const pg=_discPages()[_discIdx];
+  if(nc && pg && pg.items){ const a=pg.items.filter(x=>ex[x.id]===true||ex[x.id]===false).length; nc.textContent=a+'/'+pg.items.length; nc.classList.toggle('full', a===pg.items.length); }
   if(!wrap) _discDraw();   // defensive: overlay not open for some reason
 }
 function _discClose(final){
@@ -31021,19 +31087,35 @@ function _discDraw(){
       : '';
     body=page.items.map(qRow).join('')+hiddenNote;
   }
-  ov.innerHTML=`<div style="background:var(--surface,#fff);color:var(--text,#111);border-radius:14px;max-width:760px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(0,0,0,.35);">
-    <div style="padding:16px 20px;border-bottom:1.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+  // The sidebar (Simon, 3 December 2026, as on the risk card): every page, with how much of it is answered.
+  const navOf=(p,i)=>{
+    const on=i===_discIdx;
+    const n=p.sector?0:p.items.length, a=p.sector?0:p.items.filter(it=>ex[it.id]===true||ex[it.id]===false).length;
+    return (i===1?'<div class="rpm-grp">The questions</div>':'')
+      +'<button type="button" class="rpm-item'+(on?' on':'')+'"'+(on?' aria-current="step"':'')+' onclick="_discIdx='+i+'; _discDraw();">'
+      +'<span class="rpm-n">'+(p.sector?'▣':i)+'</span><span class="rpm-l">'+(p.sector?'What the business does':esc(p.d.name))+'</span>'
+      +(p.sector?'':'<span class="dsc-c'+(a===n?' full':'')+'"'+(on?' id="discNavCount"':'')+'>'+a+'/'+n+'</span>')
+      +'</button>';
+  };
+  ov.innerHTML=`<div class="rpm dsc" role="dialog" aria-label="Discovery questions">
+    <aside class="rpm-side">
+      <div class="rpm-cap">Discovery</div>
+      <div class="rpm-ref" id="discProgSide">${st.answered}/${st.total} answered</div>
+      <nav class="rp-tabs rpm-nav" aria-label="Pages of the discovery questions">${pages.map(navOf).join('')}</nav>
+    </aside>
+    <div class="rpm-main">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <div><div style="font-weight:800;font-size:15px;">Discovery - ${title}</div>
       <div style="font-size:11.5px;color:var(--text-muted);">${sub}</div></div>
-      <button class="btn btn-ghost btn-sm" onclick="_discClose(false)">✕ Close</button>
+      <button type="button" class="rpm-x" title="Close - your answers are kept" aria-label="Close" onclick="_discClose(false)">✕</button>
     </div>
     <div style="padding:6px 20px;overflow-y:auto;flex:1;">${body}</div>
-    <div style="padding:12px 20px;border-top:1.5px solid var(--border);display:flex;justify-content:space-between;gap:8px;">
+    <div style="padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;">
       <button class="btn btn-ghost btn-sm" ${_discIdx===0?'disabled':''} onclick="_discIdx--; _discDraw();">← Back</button>
       ${_discIdx<pages.length-1
         ? `<button class="btn btn-primary btn-sm" onclick="_discIdx++; _discDraw();">${page.sector?'Start the questions →':'Next profile →'}</button>`
         : `<button class="btn btn-primary btn-sm" onclick="_discClose(true)">✓ Finish discovery</button>`}
-    </div></div>`;
+    </div></div></div>`;
 }
 function renderRiskReview(){
   renderDiscoveryPanel();

@@ -1,10 +1,10 @@
 // Risk assessment report - the full register through the shared engine.
 // Proves the engine is template-agnostic: no engine changes were needed.
 import { deriveBoard, countPhrase, TIER_COLOURS, docFor } from '../derive.js';
-import { tierWord, dualBar } from '../blocks.js';
+import { tierWord, dualBar, esc, accNoteHTML } from '../blocks.js';
 import { packRows } from '../engine.js';
 import { residualOf, targetOf, tierFor, bandsFrom, producerOf } from '../derive.js';
-import { controlsTextOf, riskRefOf } from '../app-contract.js';
+import { controlsTextOf, riskRefOf, acceptanceLinesOf } from '../app-contract.js';
 
 export function buildRiskAssessment(state, opts = {}) {
   const D = deriveBoard(state, opts);
@@ -28,6 +28,8 @@ export function buildRiskAssessment(state, opts = {}) {
       residual: res, projected: tgt,
       tier: res ? tierFor(res.score, bands) : null,
       controls: controlsTextOf(r).slice(0, 140),
+      // the client's recorded acceptance prints with the risk (3 Dec 2026)
+      acc: acceptanceLinesOf(r, state),
     };
   }).sort((a, b) => ((b.residual && b.residual.score) || 0) - ((a.residual && a.residual.score) || 0));
 
@@ -43,16 +45,21 @@ export function buildRiskAssessment(state, opts = {}) {
     r.ref, r.name, r.assoc,
     { html: dualBar({ residual: r.residual, projected: r.projected, tier: r.tier }) },
     { html: tierWord(r.tier) },
-    r.controls,
+    r.acc.length ? { html: esc(r.controls) + accNoteHTML(r.acc) } : r.controls,
   ]);
 
   // Packed by estimated height, not a row count: a worked client's rows are
   // twice the height of a fixture's, and twelve of them ran 109px past the
   // page edge. Caught by the 'worked' fixture added 2026-09-28.
   const ln = (t, per) => Math.max(1, Math.ceil(String(t || '').length / per));
-  // the Ref column narrowed the rest, so a line holds fewer characters now
-  const rowWeight = (r) => 9 + Math.max(2, ln(r.name, 27), ln(r.assoc, 22), ln(r.controls, 35)) * 14;
-  const slices = packRows(rows, rowWeight, 620, 840);
+  // Line length and line height measured on a real client's register
+  // (3 Dec 2026): a line is 15.2px and holds about 20 characters of risk title,
+  // 18 of associated risk and 28 of controls once words wrap. The old figures
+  // (27 / 22 / 35 at 14px) ran a page 2px past the edge, and 44px once two
+  // acceptance boxes moved a row onto it.
+  const accLn = (r) => r.acc.length ? (1 + r.acc.reduce((n, t) => n + ln(t, 38), 0)) : 0;
+  const rowWeight = (r) => 9 + Math.max(2, ln(r.name, 20), ln(r.assoc, 18), ln(r.controls, 28) + accLn(r)) * 15;
+  const slices = packRows(rows, rowWeight, 840, 840);   // every register page has the same masthead and title
   const pages = [
     {
       label: 'Summary', cover: format === 'signal', blocks: [

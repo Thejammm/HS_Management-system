@@ -37,9 +37,11 @@ const TODAY = new Date().toISOString().slice(0, 10);
 // Edge cases on purpose: severity-4 SIF (the live bug), explicit sif:false
 // override on a severity-5, unrated risk with inherent 5, target-severity-4
 // only, unmapped category, and every hold state the model can produce —
-// held (delivered+signed off), held on acceptance alone at a high band
-// (rule breach), working (open on time), slipping (overdue / unowned /
-// undated), not held (no controls / unrated / no plan).
+// held (delivered+signed off), held on a client acceptance (a Critical with
+// every row accepted, and a High above its target with its controls in place and
+// the rest accepted - Simon's option 1, 3 December 2026), not held when an
+// acceptance still has open work beside it, working (open on time), slipping
+// (overdue / unowned / undated), not held (no controls / unrated / no plan).
 const STATE = {
   riskProfile: [
     { id: 'r1', activity: 'Sev-4 machine risk, action overdue', category: 'Physical', likelihood: '3', severity: '4', inherentL: '4', inherentS: '4', controls: 'guards', controlLevel: 'prevent',
@@ -51,18 +53,25 @@ const STATE = {
     { id: 'r6', activity: 'Unmapped category risk', category: 'Made-up category', likelihood: '3', severity: '3', actions: [] },
     { id: 'r7', activity: 'Held: delivered and signed off', category: 'Physical', likelihood: '4', severity: '5', controls: 'guardrails, permits', controlLevel: 'prevent', reviewed: true,
       actions: [{ id: 'a3', desc: 'Install guardrails', owner: 'AB', due: '2026-01-01', status: 'Complete' }] },
-    { id: 'r8', activity: 'Critical run on acceptance alone', category: 'Physical', likelihood: '4', severity: '5', controls: 'rescue plan', controlLevel: 'protect',
+    { id: 'r8', activity: 'Critical accepted by the client', category: 'Physical', likelihood: '4', severity: '5', controls: 'rescue plan', controlLevel: 'protect',
       actions: [{ id: 'a4', desc: 'Run on current controls', owner: 'SA', due: '2026-01-01', status: 'Accepted' }] },
     { id: 'r9', activity: 'Working: open action on time', category: 'Ergonomic', likelihood: '2', severity: '2', controls: 'training', controlLevel: 'protect',
       actions: [{ id: 'a5', desc: 'Refresher', owner: 'AB', due: '2099-01-01', status: 'In progress' }] },
     { id: 'r10', activity: 'Slipping: open action without owner or date', category: 'Fire', likelihood: '2', severity: '3', controls: 'alarms', controlLevel: 'protect',
       actions: [{ id: 'a6', desc: 'Service alarms', status: 'Not started' }] },
+    { id: 'r11', activity: 'High above target, controls in place, the rest accepted', category: 'Physical', likelihood: '3', severity: '4', targetL: '2', targetS: '3', controls: 'barriers', controlLevel: 'prevent',
+      actions: [{ id: 'c11', desc: 'Barriers at the loading bay', owner: 'AB', status: 'Complete', hideFromPlan: true },
+                { id: 'a11', desc: 'Second barrier', owner: 'AB', due: '2026-01-01', status: 'Accepted', acceptedBy: 'J Board', acceptDate: '2026-11-01', acceptReason: 'Cost out of all proportion' }] },
+    { id: 'r12', activity: 'High accepted in part, work still open', category: 'Physical', likelihood: '3', severity: '4', targetL: '2', targetS: '3', controls: 'barriers', controlLevel: 'prevent',
+      actions: [{ id: 'a12', desc: 'Accepted part', owner: 'AB', due: '2026-01-01', status: 'Accepted', acceptedBy: 'J Board', acceptDate: '2026-11-01', acceptReason: 'Not needed' },
+                { id: 'a13', desc: 'Open part', owner: 'AB', due: '2099-01-01', status: 'In progress' }] },
   ],
   requirements: [{ id: 's1', heading: 'Duty', items: [{ id: 'i1', criteria: [], actions: [{ id: 'ma1', desc: 'Mgmt overdue action', owner: '', due: '2020-07-01', status: 'Not started' }] }] }],
   actionPlan: [
     { id: 'ap1', desc: 'Free overdue, no owner', due: '2020-06-30', status: 'Not started' },
     { id: 'ap2', desc: 'Free undated', status: 'In progress' },
     { id: 'ap3', desc: 'Deleted — must not count', due: '2020-01-01', status: 'Not started', deleted: true },
+    { id: 'ap4', desc: 'Risk accepted with current controls: Board view, revisit in spring', status: 'Accepted', riskId: 'r11', acceptedBy: 'J Board', acceptDate: '2026-11-02', resolvedDate: '2026-11-02' },
   ],
   profiler: { maturity: {}, exposure: {}, judgement: { leadership: { level: 'adequate', note: 'Visible but informal' }, opcontrol: { level: 'weak', note: 'Permits not enforced' } } },
   riskAssurance: { leading: [{ id: 'l1', measure: 'x' }], lagging: [], assurance: [] },
@@ -136,6 +145,8 @@ const app = await page.evaluate((STATE) => {
     sifWords: [ _rt({}, 'flagChipTitle'), _rt({ mode:'ops' }, 'flagChipTitle') ],
     // Every non-inspection action, as the execution plan aggregates them.
     execCount: _execActions().length,
+    // The client's acceptances, printed with each risk: the app's lines.
+    accLines: (S.riskProfile || []).map(r => ({ id: r.id, lines: _riskAccLines(r) })),
   };
 }, STATE);
 await browser.close();
@@ -184,6 +195,8 @@ eq('doc control: risk profile row', dcPick(app.docRisk), dcPick(contract.docFor(
 eq('contract: hold states', app.liveHoldStates, contract.HOLD_STATES);
 eq('contract: hold order', app.liveHoldOrder, contract.HOLD_ORDER);
 eq('contract: maturity domains/items', app.liveDomains, contract.MATURITY_DOMAINS);
+// Acceptance reminder: the app's lines and the report's, word for word.
+eq('acceptance lines per risk', app.accLines, STATE.riskProfile.map(r => ({ id: r.id, lines: contract.acceptanceLinesOf(r, STATE) })));
 // Kept in place: the app's sentences and the report's, word for word.
 eq('kept in place: sentences', app.keptLines,
   [

@@ -347,6 +347,11 @@
 .r-lad-line { display:flex; align-items:center; gap:5px; font-size:8.5px; font-weight:600; white-space:normal; overflow-wrap:anywhere; max-width:100%; padding:1px 0; }
 .r-lad-line i { width:6px; height:6px; border-radius:50%; display:inline-block; flex:0 0 auto; }
 .r-mac { display:inline-block; margin-left:4px; padding:0 4px; font-size:6.5px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; font-style:normal; color:var(--r-muted); border:1px solid #d0d2d6; border-radius:2px; vertical-align:middle; white-space:nowrap; }
+/* The client's recorded acceptance, printed with the risk. Neutral grey, no red. */
+.r-acc { display:block; margin:2px 0 1px 11px; padding:2px 6px; border-left:3px solid #757575; background:#f2f2f3; font-size:7.5px; font-weight:400; font-style:normal; line-height:1.35; color:var(--r-ink); white-space:normal; overflow-wrap:anywhere; text-align:left; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.r-acc-h { display:block; font-size:6.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--r-muted); }
+.r-acc-l { display:block; }
+.r-twin-name .r-acc, td .r-acc { margin-left:0; }
 .r-lad-key { display:flex; gap:14px; flex-wrap:wrap; font-size:8px; color:var(--r-muted); margin-top:5px; }
 .r-lad-key i { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:3px; }
 

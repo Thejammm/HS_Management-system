@@ -4506,6 +4506,27 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
     .t5-sc{display:flex;align-items:center;gap:7px;cursor:pointer;}
     .t5-sf{display:block;margin-top:7px;}
     .t5-sf span{display:block;margin-bottom:2px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);}
+    .t5-sf textarea{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--border);border-radius:0;background:var(--input-bg);color:inherit;font:inherit;font-size:13px;resize:vertical;}
+    .t5-done .t5-acc{display:block;margin:4px auto 0;font-size:11px;text-align:center;}
+    .t5-mknote{display:block;margin-top:3px;font-size:11px;font-weight:600;color:var(--text-muted);}
+    .acc-note{margin:6px 0;padding:6px 10px;border:1px solid var(--border);border-left:4px solid var(--text-muted);background:var(--muted-bg);font-size:12px;line-height:1.45;color:var(--text);}
+    .acc-h{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);}
+    .acc-l{overflow-wrap:anywhere;}
+    .acc-lad{margin:4px 0 0 16px;padding:3px 8px;font-size:11px;}
+    .acc-card{margin:8px 0 0;}
+    .acc-t5{margin:0 0 10px;}
+    .acc-ep{margin:6px 0 2px;}
+    .rem-box{margin:12px 0 4px;padding:8px 12px;border:1px solid var(--border);border-left:4px solid var(--text-muted);background:var(--surface);font-size:12.5px;}
+    .rem-h{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
+    .rem-row{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-top:1px solid var(--border);}
+    .rem-row:first-of-type{border-top:0;}
+    .rem-row input[type=checkbox]{width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer;flex:0 0 auto;}
+    .rem-t{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere;}
+    .rem-m{font-size:11px;color:var(--text-muted);}
+    .rem-none{color:var(--text-muted);padding:2px 0 4px;}
+    .rem-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
+    .rem-add input{flex:1 1 220px;min-width:0;padding:5px 8px;border:1px solid var(--border);border-radius:0;background:var(--input-bg);color:inherit;font:inherit;font-size:12.5px;}
+    .rem-add input:nth-of-type(2){flex:0 1 180px;}
     .t5-sf input,.t5-sf select{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--border);border-radius:0;background:var(--input-bg);color:inherit;font:inherit;font-size:13px;}
     .t5-s2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
     .t5-stick-f{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--border);}
@@ -4937,6 +4958,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
   ══════════════════════════════════════ -->
   <div id="tab-triage" class="tab-panel">
     <div id="triageQueries"></div>
+    <div id="triageNotes"></div>
     <div class="card">
       <div class="card-band"><h3><span class="dot">●</span> Triage</h3></div>
       <div class="card-body">
@@ -15979,6 +16001,7 @@ const COCKPIT_WIDGETS = {
             +(meta?('<div class="ckl-meta">'+meta+'</div>'):'')
             +(pick?('<div class="ckl-pick"><span class="ckl-pick-k">Top 5 action</span><span class="ckl-pick-t">'+esc(String(pick.desc||'').slice(0,160))+'</span>'
               +((pick.owner||pick.due)?('<span class="ckl-pick-m">'+[pick.owner?esc(pick.owner):'', pick.due?('by '+esc(fmtDate(pick.due))):''].filter(Boolean).join(' · ')+'</span>'):'')+'</div>'):'')
+            +_riskAccHTML(z.r, 'acc-lad')
           +'</div>'
           +'<span class="ckl-score" style="background:'+col+';" title="Current rating '+esc(String(z.sc.rating||''))+' ('+esc(band)+')'+((z.sc.l&&z.sc.s)?(' - likelihood '+esc(String(z.sc.l))+' x severity '+esc(String(z.sc.s))):'')+'">'+esc(String(z.sc.rating||''))+'</span>'
           +'<span class="ckl-t5"'+((t5ro&&pick)?' title="One of the five priorities for this month"':'')+'>'+(t5ro?(pick?'✓':'')
@@ -16034,7 +16057,7 @@ const COCKPIT_WIDGETS = {
       const _chosenIds=new Set(); (S.riskProfile||[]).forEach(rr=>{ if((rr.actions||[]).some(a=>!a.deleted&&a.top5===_m5)) _chosenIds.add(rr.id); });
       const chosen=H.rows.filter(z=>_chosenIds.has(z.id)).sort((a,b)=>_riskPrioCmp(a.r,b.r)).slice(0,5).sort((a,b)=>_ladderCmp(a.r,b.r));
       const topIds=top.map(z=>z.id), choIds=chosen.map(z=>z.id);
-      const word=z=>{ const bz=B.rows.find(b=>b.id===z.id); return (bz&&bz.atTarget)?(bz.reviewDue?'controlled - review due':'controlled as reasonably practicable'):(z.breach?'needs attention':z.hold.label.toLowerCase()); };
+      const word=z=>{ if(z.hold && z.hold.accepted) return 'accepted by client'; const bz=B.rows.find(b=>b.id===z.id); return (bz&&bz.atTarget)?(bz.reviewDue?'controlled - review due':'controlled as reasonably practicable'):(z.breach?'needs attention':z.hold.label.toLowerCase()); };
       const atT=z=>{ const bz=B.rows.find(b=>b.id===z.id); return !!(bz&&bz.atTarget); };
       const rvd=z=>{ const bz=B.rows.find(b=>b.id===z.id); return !!(bz&&bz.atTarget&&bz.reviewDue); };
       const fr=(z,i,other)=>{ const c=_RISK_PRIO_COLOR[z.band]||'#9CA3AF';
@@ -19521,30 +19544,76 @@ function _hsLevel(k){ const st=HOLD_STATES[k]; return st ? (st.level+' · '+st.l
 // renaming a state (or rewording a line) changes both together.
 function _bandRule(b){
   return ({ Critical:'requires '+_hsLevel('working')+' or better; first priority for resource',
-    High:'requires '+_hsLevel('working')+' or better; never run on acceptance alone',
+    High:'requires '+_hsLevel('working')+' or better, or a recorded client acceptance',
     Medium:'must never sit at '+_hsLevel('notheld'),
     Low:'managed with routine precautions' })[b]||'';
 }
 const HOLD_ORDER = ['held','working','slipping','notheld'];
+// ACCEPTED BY THE CLIENT (Simon, 3 December 2026: "Clear it but have it recorded
+// against the associated reports so the system looks good but there is always a
+// remainer on pdf's and reports"). Nothing on the risk is open - every row done or
+// accepted - and the client has recorded at least one acceptance. It reads Assured
+// whatever its score against the target: a risk accepted as it stands sits above
+// its target by definition. The acceptance prints with the risk wherever it is
+// shown (_riskAcceptances), so the client is always reminded of it. Mirrored in
+// reports/app-contract.js clientAcceptedOf.
+function _riskClientAccepted(r, plan){
+  plan=plan||_riskPlanState(r);
+  if(plan.k==='accepted') return true;
+  return plan.k==='managed' && (r.actions||[]).some(a=>a && !a.deleted && !a.hideFromPlan && _actionStatus(a)==='Accepted');
+}
+// ── THE ACCEPTED-RISK REMINDER (Simon, 3 December 2026, decisions 7 and 8): each
+//    acceptance on a risk as one line, "Accepted by [who] on [date]: [why]", shown
+//    and printed wherever that risk itself is, and nowhere else - never a company-
+//    wide banner. The risk's own accepted actions (never a control row) and the
+//    Actions-tab actions linked to it. One line per decision: a whole-risk
+//    acceptance keeps its reason in its description, and the open actions it closed
+//    with it (same person, same day, no reason of their own) fold into that line.
+//    Mirrored in reports/app-contract.js riskAcceptancesOf, so the PDFs agree. ──
+const _RISK_ACC_PREFIX='Risk accepted with current controls: ';
+// Why the client accepted: the saved reason, or, for a whole-risk acceptance
+// recorded before the reason was saved, the reason in its wording. One rule for
+// the reminder lines and the acceptance register alike.
+function _acceptWhy(a){
+  const why=String((a&&a.acceptReason)||'').trim(); if(why) return why;
+  const desc=String((a&&a.desc)||'').trim();
+  return desc.indexOf(_RISK_ACC_PREFIX)===0 ? desc.slice(_RISK_ACC_PREFIX.length).trim() : '';
+}
+function _riskAcceptances(r){
+  if(!r) return [];
+  const src=[];
+  (r.actions||[]).forEach(a=>{ if(a && !a.deleted && !a.hideFromPlan && a.status==='Accepted') src.push(a); });
+  (typeof _apList==='function' ? _apList() : []).forEach(a=>{ if(a && !a.deleted && a.riskId && a.riskId===r.id && a.status==='Accepted') src.push(a); });
+  const rows=src.map(a=>{
+    const desc=String(a.desc||'').trim();
+    const why=_acceptWhy(a);
+    return { who:String(a.acceptedBy||'').trim(), date:String(a.acceptDate||'').slice(0,10), why, desc };
+  });
+  const out=[], seen=new Set();
+  rows.forEach(x=>{
+    if(!x.why && rows.some(y=>y!==x && y.why && y.who===x.who && y.date===x.date)) return;
+    const k=x.who+'|'+x.date+'|'+(x.why||x.desc); if(seen.has(k)) return; seen.add(k);
+    out.push(x);
+  });
+  return out.sort((p,q)=>p.date.localeCompare(q.date));
+}
+function _riskAccLine(x){ return 'Accepted'+(x.who?(' by '+x.who):'')+(x.date?(' on '+fmtDate(x.date)):'')+': '+(x.why || ((x.desc||'this action')+' (no reason recorded)')); }
+function _riskAccLines(r){ return _riskAcceptances(r).map(_riskAccLine); }
+function _riskAccHTML(r, cls){
+  const L=_riskAccLines(r); if(!L.length) return '';
+  return '<div class="acc-note'+(cls?(' '+cls):'')+'"><div class="acc-h">Risk accepted by the client</div>'+L.map(t=>'<div class="acc-l">'+esc(t)+'</div>').join('')+'</div>';
+}
 function _riskHold(r){
   const sc=_riskScore(r);
   const plan=_riskPlanState(r);
   const controls=_riskControlStatus(r)!=='None';
+  if(sc.rating && _riskClientAccepted(r, plan)) return Object.assign({}, HOLD_STATES.held, { reasons:['accepted by the client with the current controls'], accepted:true });
   const reasons=[];
   if(!sc.rating) reasons.push('not yet scored');
   if(!controls && sc.rating) reasons.push('above its residual target');
   if(plan.k==='none' && sc.rating && controls) reasons.push('no plan and not accepted');
   if(!sc.rating || !controls || plan.k==='none')
     return Object.assign({}, HOLD_STATES.notheld, { reasons: reasons.length?reasons:['no plan and not accepted'] });
-  if(plan.k==='accepted'){
-    // Acceptance earns Assured only where accepting is a defensible answer.
-    // A High or Critical risk run on acceptance alone is NOT assured: it used
-    // to count as Assured and as needing attention first simultaneously.
-    if(sc.priority==='Critical' || sc.priority==='High'){
-      return Object.assign({}, HOLD_STATES.slipping, { reasons:['formally accepted, but acceptance alone is not a defensible answer for a '+String(sc.priority).toLowerCase()+' risk'], accepted:true });
-    }
-    return Object.assign({}, HOLD_STATES.held, { reasons:['formally accepted with the current controls'], accepted:true });
-  }
   if(plan.k==='managed' && r.reviewed) return Object.assign({}, HOLD_STATES.held, { reasons:['plan delivered and signed off'] });
   const acts=(r.actions||[]).filter(a=>!a.deleted && (a.desc||a.owner||a.due));
   const open=acts.filter(a=>{ const st=_actionStatus(a); return st!=='Complete'&&st!=='Accepted'; });
@@ -19561,9 +19630,10 @@ function _riskHold(r){
   if(plan.k==='managed' && !r.reviewed) return Object.assign({}, HOLD_STATES.working, { reasons:['delivered - awaiting sign-off'] });
   return Object.assign({}, HOLD_STATES.working, { reasons:[open.length+' action'+(open.length!==1?'s':'')+' on time'] });
 }
-// The rule, in words: Critical and High must be Assured or Managed (and
-// never assured on acceptance alone); Medium must not be Uncontrolled; Low is
-// never a breach. Returns the breach description, or null when compliant.
+// The rule, in words: Critical and High must be Assured or Managed (a risk the
+// client has accepted reads Assured, with the acceptance printed against it);
+// Medium must not be Uncontrolled; Low is never a breach. Returns the breach
+// description, or null when compliant.
 function _holdBreach(band, hold){
   // An unrated risk has no band, so nothing here used to match it: it showed as
   // 1 Uncontrolled and yet never needed attention first, and sorted below every
@@ -19571,8 +19641,6 @@ function _holdBreach(band, hold){
   // sized, so say so rather than letting it sit quietly.
   if(!band) return hold.k==='notheld' ? 'not yet scored, so the response cannot be judged' : null;
   if(band==='Critical'||band==='High'){
-    // Named before the generic states, so the specific reason survives.
-    if(hold.accepted) return band+' risk is run on acceptance alone';
     if(hold.k==='slipping'||hold.k==='notheld') return band+' risk is '+hold.label.toLowerCase();
   } else if(band==='Medium'){
     if(hold.k==='notheld') return 'Medium risk is '+hold.label.toLowerCase();
@@ -19622,7 +19690,7 @@ function _rpVerdictBits(M){
   const H = M.H || _holdSummary();
   const pillC = H.pillC;
   const pillT = H.pillT;
-  const pillTip = 'HSG65 - the response must match the size of the risk: every Critical and High risk must be 4 · Assured or 3 · Managed, and never assured on acceptance alone; a Medium risk must not be 1 · Uncontrolled. A risk that falls short needs attention first, named with the reason.';
+  const pillTip = 'HSG65 - the response must match the size of the risk: every Critical and High risk must be 4 · Assured or 3 · Managed; a risk the client has formally accepted reads 4 · Assured, and the acceptance is printed with it on every report that covers it; a Medium risk must not be 1 · Uncontrolled. A risk that falls short needs attention first, named with the reason.';
   const verdictLine = H.verdict;
   const explain = 'Each risk is graded by facts the app records onto the H&S Control Maturity scale: 4 Assured = controls recorded and the plan delivered and signed off (or formally accepted); 3 Managed = owned, dated actions, all on time; 2 Vulnerable = overdue or missing owner/date; 1 Uncontrolled = no controls, or no plan and no acceptance.';
   // The key: what each of the four levels means, in the panel itself rather
@@ -20147,7 +20215,7 @@ function _keptSnapshot(){
     const k=P.stations[4], r=P.r, rt=cap(P.title,120);
     if(P.overall.state==='done') counts.signed++;
     if(k.state==='open'){ counts.delivering++; const at=P.stations.find(s=>s.state!=='done')||P.stations[0];
-      delivering.push({ ref:P.ref, title:cap(P.title,140), where:at.label+' - '+cap(at.summary,140) }); return; }
+      delivering.push({ ref:P.ref, title:cap(P.title,140), where:at.label+' - '+cap(at.summary,140), acc:_riskAccLines(r).map(t=>cap(t,400)) }); return; }
     if(k.state==='done') counts.held++; else if(k.state==='part') counts.checking++; else counts.lapsed++;
     k.lines.forEach(l=>{
       if(l.state==='late'||l.state==='part') attention.push({ ref:P.ref, title:rt, text:cap(l.text,240), meta:cap(l.meta,200), state:l.state, home:l.home||'' });
@@ -20165,6 +20233,7 @@ function _keptSnapshot(){
   const themes=_riskMacroGroups(held, P=>P.r).map(g=>({ name:g.name, letter:(g.k&&typeof _macroLetterRead==='function')?_macroLetterRead(g.k):'',
     risks:g.list.map(P=>({ ref:P.ref, title:cap(P.title,160), band:P.sc.priority||'', rating:P.sc.rating||0,
       overall:String(P.overall.label).replace(/^[✓≈] /,''), state:P.stations[4].state, summary:cap(P.stations[4].summary,160),
+      acc:_riskAccLines(P.r).map(t=>cap(t,400)),
       review:P.r.reviewDue?((_riskReviewDue(P.r)?'Review overdue - was due ':'Next review ')+fmtDate(P.r.reviewDue)):'No review date set',
       lines:P.stations[4].lines.map(l=>({ text:cap(l.text,240), meta:cap(l.meta,200), state:l.state, home:l.home||'' })) })) }))
     // printed in letter order, A B C, the way every AHS document reads; ungrouped last
@@ -20197,6 +20266,7 @@ function _keptDraw(snap){
     g.risks.forEach(R=>{
       K.st.y+=1;
       K.kv('Risk', (R.ref?(R.ref+' - '):'')+R.title+'  -  '+(R.band?(R.band+' '+R.rating):'not rated')+'  -  '+R.overall);
+      _pdfKAcc(K, R.acc||[]);
       K.kv('Kept in place', WORD[R.state]+' - '+R.summary);
       K.kv('Review', R.review);
       K.table([{header:'WHAT KEEPS IT IN PLACE',w:78},{header:'STATUS',w:70},{header:'WHERE IT LIVES',w:30}],
@@ -20205,7 +20275,7 @@ function _keptDraw(snap){
   });
   if((snap.delivering||[]).length){
     K.section('Still being delivered', [120,128,140]);
-    K.table([{header:'REF',w:18},{header:'RISK',w:80},{header:'WHERE IT IS',w:80}], snap.delivering.map(x=>[x.ref||'', x.title, x.where]), {fs:8});
+    K.table([{header:'REF',w:18},{header:'RISK',w:80},{header:'WHERE IT IS',w:80}], snap.delivering.map(x=>[x.ref||'', x.title+((x.acc&&x.acc.length)?('\nRisk accepted by the client:\n'+x.acc.join('\n')):''), x.where]), {fs:8});
   }
   K.st.y+=2;
   K.text('Produced monthly from the risk pathway and kept as it was produced, so twelve of these are the year\'s record of how the controls were held. Monitoring and review of the arrangements that control risk: Management of Health and Safety at Work Regulations 1999, reg 5.', 8.4, {color:GREY});
@@ -20287,6 +20357,7 @@ function downloadPathwayReport(){
       g.list.forEach(P=>{
         K.st.y+=1;
         K.kv('Risk', (P.ref?(P.ref+' - '):'')+P.title+'  -  '+(P.sc.priority?(P.sc.priority+' '+P.sc.rating):'not rated')+'  -  '+String(P.overall.label).replace(/^[✓≈] /,''));
+        _pdfKAcc(K, _riskAccLines(P.r));
         K.kv('Path', P.stations.map(s=>s.label+': '+WORD[s.state]).join('  |  '));
         const rows=[];
         P.stations.forEach(s=>{ s.lines.forEach((l,i)=>{ const c=RGB[l.state||'open']; const rec=!!(l.at&&l.at>=since);
@@ -21091,7 +21162,7 @@ function _riskActionsHTML(r, dis, which){
           : (dis?'':`<button type="button" class="btn btn-ghost btn-xs no-print" style="color:#B45309;padding:1px 6px;" title="No evidence linked yet - add the document that shows how this is now managed" onclick="_promptActionEvidenceById('${r.id}','${a.id}')">＋📎</button>`))
       : '';
     return `<tr>
-      <td><textarea${dis} rows="2" id="actd-${r.id}-${a.id}" placeholder="${which==='ctl'?'High level control - in risk-assessment language':'Action description'}" oninput="updateRiskAction('${r.id}','${a.id}','desc',this.value)">${esc(a.desc||'')}</textarea>${which==='ctl'?_ctlLinkLineHTML(r,a,dis):_actForSelectHTML(r,a,dis,ctls)}</td>
+      <td><textarea${dis} rows="2" id="actd-${r.id}-${a.id}" placeholder="${which==='ctl'?'High level control - in risk-assessment language':'Action description'}" oninput="updateRiskAction('${r.id}','${a.id}','desc',this.value)">${esc(a.desc||'')}</textarea>${which==='ctl'?_ctlLinkLineHTML(r,a,dis):_actForSelectHTML(r,a,dis,ctls)}${(!dis && !a.hideFromPlan && st!=='Complete' && st!=='Accepted' && _remShow())?`<button type="button" class="t5-link t5-mknote no-print" onclick="remFromAction('${r.id}','${a.id}')" title="A reminder, not a control: it comes off the plan and stops holding the risk open. Only you see notes.">Make this a note</button>`:''}</td>
       <td>${_ownerCellHTML(r.id, a.id, a.owner, dis)}</td>
       <td><input type="date"${dis} value="${esc(a.due||'')}" onchange="updateRiskAction('${r.id}','${a.id}','due',this.value)"></td>
       <td>${_riskEnoughHTML(r)}</td>
@@ -21138,7 +21209,7 @@ function openAcceptRisk(id){
   ov.innerHTML=`<div style="background:var(--surface,#fff);color:var(--text,#111);border-radius:14px;max-width:520px;width:100%;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.35);">
     <div style="font-weight:800;font-size:15px;margin-bottom:6px;">Accept this risk</div>
     <div style="font-size:12.5px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">Accepting means the business runs <b>${esc(r.activity||r.hazard||'this risk')}</b> with the current controls and no further action. It is recorded on the acceptance register with who and why, and the risk stays on the profile to be reviewed like any other.</div>
-    ${(function(){ const b=_riskScore(r).priority; return (b==='High'||b==='Critical')?`<div style="background:#DC26261a;border:1px solid #DC262655;border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.5;margin-bottom:12px;"><b>This is a ${b} risk.</b> The rule is that High and Critical risks are never run on acceptance alone - accepting it will flag it as <b>needs attention first</b> on the cockpit and the board report until it has a delivered plan.</div>`:''; })()}
+    ${(function(){ const b=_riskScore(r).priority; return (b==='High'||b==='Critical')?`<div style="background:var(--muted-bg);border:1px solid var(--border);border-left:4px solid var(--text-muted);padding:9px 12px;font-size:12px;line-height:1.5;margin-bottom:12px;"><b>This is a ${b} risk.</b> The acceptance is recorded and will be printed on every report that covers this risk, so the client is always reminded of it.</div>`:''; })()}
     ${openActs.length?`<div style="background:#D977061a;border:1px solid #D9770655;border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.5;margin-bottom:12px;">
       This risk still has <b>${openActs.length} open action${openActs.length!==1?'s':''}</b>. A risk with open actions stays "in plan" even after acceptance.
       <label style="display:flex;gap:7px;align-items:flex-start;margin-top:7px;cursor:pointer;"><input type="checkbox" id="arClose" checked style="margin-top:2px;">
@@ -21169,12 +21240,13 @@ function confirmAcceptRisk(id){
     (r.actions||[]).forEach(a=>{
       if(a.deleted || !(a.desc||a.owner||a.due)) return;
       const st=_actionStatus(a);
-      if(st!=='Complete' && st!=='Accepted'){ a.status='Accepted'; a.acceptDate=today; a.acceptedBy=who; }
+      if(st!=='Complete' && st!=='Accepted'){ a.status='Accepted'; a.acceptDate=today; a.acceptedBy=who; a.acceptReason=why; }
     });
   }
+  // the reason is saved as the register reads it, not only in the wording (3 Dec 2026)
   r.actions.push({ id:'act_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
     desc:'Risk accepted with current controls: '+why, owner:who, due:'', priority:'',
-    status:'Accepted', acceptDate:today, acceptedBy:who });
+    status:'Accepted', acceptDate:today, acceptedBy:who, acceptReason:why });
   _stamp(r,'updated');
   const ov=document.getElementById('acceptRiskOv'); if(ov) ov.remove();
   saveData(); renderRiskProfile(); if(typeof renderRiskJourney==='function') renderRiskJourney();
@@ -22275,7 +22347,7 @@ function renderActionPlanTab(){
         <input type="text"${dis} value="${esc(a.acceptedBy||'')}" placeholder="Accepted by (name / role)" oninput="updateAcceptField('${x.kind}','${x.id}','${x.riskId||''}','acceptedBy',this.value)" style="flex:1;min-width:150px;">
         <input type="date"${dis} value="${esc(a.acceptDate||'')}" onchange="updateAcceptField('${x.kind}','${x.id}','${x.riskId||''}','acceptDate',this.value)">
       </div>
-      <textarea${dis} rows="2" placeholder="Reason for accepting the risk (e.g. the cost of the control is disproportionate to the risk)" oninput="updateAcceptField('${x.kind}','${x.id}','${x.riskId||''}','acceptReason',this.value)" style="margin-top:8px;width:100%;">${esc(a.acceptReason||'')}</textarea>
+      <textarea${dis} rows="2" placeholder="Reason for accepting the risk (e.g. the cost of the control is disproportionate to the risk)" oninput="updateAcceptField('${x.kind}','${x.id}','${x.riskId||''}','acceptReason',this.value)" style="margin-top:8px;width:100%;">${esc(_acceptWhy(a))}</textarea>
     </div></div>`; }).join('')}
     <div style="margin-top:6px;"><button class="btn btn-ghost btn-sm no-print" onclick="downloadRiskAcceptanceReport()">⭳ Acceptance register PDF</button></div>
     </div></div>` : '';
@@ -23731,6 +23803,22 @@ function _mkPdf(titleText, client, d, subtitle){
     doc.setFont('helvetica','normal'); doc.setFontSize(7.5); let kx=ML; segs.forEach(s=>{ doc.setFillColor(s.color[0],s.color[1],s.color[2]); doc.rect(kx,st.y-2.6,2.6,2.6,'F'); doc.setTextColor(110,116,126); const t=A(s.label); doc.text(t,kx+4,st.y); kx+=4+doc.getTextWidth(t)+7; }); st.y+=4; doc.setFont('helvetica','normal'); };
   st.y=_pdfMasthead(doc, ML, RM, titleText, subtitle, client, d);
   return { doc, ML, RM, TOP, BOT, CW, st, A, ensure, text, section, tiles, table, bars, kv, verdictBox, heroSplit, whatBlocks, segBar };
+}
+// The client's recorded acceptance of a risk in a _mkPdf report, as the row under the
+// risk's own line: the heading wraps in the label column, the lines sit in the value
+// column, a grey rule down the left. Neutral, never red (Simon, 3 December 2026).
+function _pdfKAcc(K, lines){
+  if(!lines || !lines.length) return;
+  const doc=K.doc, lw=42, vx=K.ML+lw;
+  doc.setFont('helvetica','bold'); doc.setFontSize(7.4); const lab=doc.splitTextToSize('RISK ACCEPTED BY THE CLIENT', lw-5);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.6); const val=[]; lines.forEach(t=>doc.splitTextToSize(K.A(t), K.CW-lw).forEach(x=>val.push(x)));
+  const h=Math.max(lab.length*3.2, val.length*4.1)+1;
+  K.ensure(h+1);
+  const y0=K.st.y;
+  doc.setFillColor(117,117,117); doc.rect(K.ML, y0-3, 0.7, h, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(7.4); doc.setTextColor(106,108,110); lab.forEach((x,i)=>doc.text(x, K.ML+2.5, y0+i*3.2));
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.6); doc.setTextColor(40,40,40); val.forEach((x,i)=>doc.text(x, vx, y0+i*4.1));
+  K.st.y=y0+h+1.2;
 }
 // Risk exposure (distribution of severity, NOT an L×S average) vs management maturity.
 function _riskVsMaturity(){
@@ -25733,6 +25821,14 @@ async function buildActionSheetPDF(sid){
         const tw2=bold.widthOfTextAtSize(tg2,6.6)+12; page.drawRectangle({x:MR-tw2,y:t-13,width:tw2,height:13,color:BAND.Critical}); page.drawText(tg2,{x:MR-tw2+6,y:t-9.2,size:6.6,font:bold,color:WHITE}); } }
     clip(wrap(gName(g),bold,16,CW),3,bold,16,CW).forEach(ln=>{ const t=take(19.5); page.drawText(ln,{x:ML,y:t-16,size:16,font:bold,color:INK}); });
     skip(6);
+    // the client's recorded acceptance, under the risk's name: grey rule, no red (3 Dec 2026)
+    if(r){ const accL=_riskAccLines(r);
+      if(accL.length){ const ax=ML+9, lines=[]; accL.forEach(t=>wrap(t,font,8.6,CW-9).forEach(s=>lines.push(s)));
+        const ah=13+lines.length*11.5, t=take(ah);
+        page.drawRectangle({x:ML,y:t-ah,width:2.4,height:ah,color:GREY});
+        caps('Risk accepted by the client', ax, t-8, { size:6.6, color:GREY });
+        lines.forEach((s,i)=>page.drawText(s,{x:ax,y:t-19.5-i*11.5,size:8.6,font,color:INK}));
+        skip(10); } }
 
     if(r){
       // ── the journey: today -> the scale -> once the control is in place ──
@@ -26255,7 +26351,7 @@ function _t5Render(){
   const ov=document.getElementById('t5Ov'); if(!ov) return;
   if(_t5Sent){ ov.innerHTML=_t5SentHTML(); return; }
   const top=ov.scrollTop, w=_t5W(), ro=_roLocked(), dis=ro?' disabled':'';
-  ov.querySelectorAll('.t5-newr textarea,.t5-newr input').forEach(e=>{ if(e.value) _t5Typed[e.id]=e.value; else delete _t5Typed[e.id]; });
+  ov.querySelectorAll('.t5-newr textarea,.t5-newr input,.rem-add input').forEach(e=>{ if(e.value) _t5Typed[e.id]=e.value; else delete _t5Typed[e.id]; });
   if(_t5At>=w.items.length) _t5At=Math.max(0,w.items.length-1);
   const base=w.baseId ? _asSheet(w.baseId) : null;
   const from=base ? ('From sheet '+base.no+', '+(base.meetingDate?'reviewed ':'sent ')+fmtDate(base.meetingDate||base.issuedAt)) : 'First sheet';
@@ -26314,9 +26410,11 @@ function _t5PageHTML(w, it, i, ro, dis){
     n++; return _t5RowHTML(i, x, n, ro, dis);
   }).join('');
   const more=(r && !ro) ? _t5NewRowHTML(i, '', 'm', 'Add another action') : '';
-  return '<section class="t5-page"><div class="t5-kicks"><div class="t5-kick">'+esc(kick)+(why?('<span class="t5-why-p">'+esc(why)+'</span>'):'')+'</div>'+off+'</div><h2 class="t5-h"'+((r&&_riskFullTip(r))?(' title="'+esc(_riskFullTip(r))+'"'):'')+'>'+(r?_riskRefChip(r):'')+esc(name)+'</h2>'+top
+  const acc=r ? _riskAccHTML(r, 'acc-t5') : '';
+  return '<section class="t5-page"><div class="t5-kicks"><div class="t5-kick">'+esc(kick)+(why?('<span class="t5-why-p">'+esc(why)+'</span>'):'')+'</div>'+off+'</div><h2 class="t5-h"'+((r&&_riskFullTip(r))?(' title="'+esc(_riskFullTip(r))+'"'):'')+'>'+(r?_riskRefChip(r):'')+esc(name)+'</h2>'+top+acc
     +'<table class="t5-table"><colgroup><col style="width:31%"><col style="width:17%"><col style="width:12%"><col style="width:9%"><col style="width:26%"><col style="width:5%"></colgroup>'
     +'<thead><tr><th>How we fix it</th><th>Who</th><th>By when</th><th>Is it enough</th><th>Comments</th><th class="t5-c">Done</th></tr></thead><tbody>'+html+more+'</tbody></table>'
+    +(r ? _remBlockHTML(r, 't5') : '')
     +'<div class="t5-pager">'+(i>0?'<button type="button" class="btn btn-ghost btn-sm" onclick="t5Go('+(i-1)+')">Previous risk</button>':'<span></span>')
     +(i<w.items.length-1?'<button type="button" class="btn btn-outline btn-sm" onclick="t5Go('+(i+1)+')">Next risk</button>':'<span></span>')+'</div></section>';
 }
@@ -26327,13 +26425,23 @@ function _t5RowHTML(i, x, n, ro, dis){
   const a=x.a, aid=_asQ(x.aid), st=_actionStatus(a), closed=_actClosed(a), done=(st==='Complete');
   const lives=closed ? _asStickWords(a) : '';
   const ask=(done && !ro && !_embedIsSet(a)) ? ('<button type="button" class="t5-link" onclick="t5StickAsk('+i+','+aid+')">Where does this live now?</button>') : (lives?('<div class="t5-st">'+esc(lives)+'</div>'):'');
+  const accBy=(st==='Accepted' && String(a.acceptedBy||'').trim()) ? ('<div class="t5-st">Accepted by '+esc(String(a.acceptedBy).trim())+'</div>') : '';
+  const fr=(!closed && !ro) ? _t5RiskOfRow(i, a) : null;
+  const mkNote=(fr && _remShow()) ? ('<button type="button" class="t5-link t5-mknote" onclick="t5MakeNote('+i+','+aid+')" title="A reminder, not work on the risk: it comes off the risk’s actions and stops holding the risk open. Only you see notes.">Make this a note</button>') : '';
   return '<tr class="t5-row'+(closed?' t5-closed':'')+'" id="t5r-'+esc(x.aid)+'">'
-    +'<td><div class="t5-act"><span class="t5-no">'+n+'</span><div><div class="t5-desc">'+esc(x.text||'')+(x.own?' <span class="t5-pri">Priority</span>':'')+'</div><div class="t5-st" id="t5s-'+esc(x.aid)+'">'+esc(_t5StatusWords(a))+'</div>'+ask+'</div></div></td>'
+    +'<td><div class="t5-act"><span class="t5-no">'+n+'</span><div><div class="t5-desc">'+esc(x.text||'')+(x.own?' <span class="t5-pri">Priority</span>':'')+'</div><div class="t5-st" id="t5s-'+esc(x.aid)+'">'+esc(_t5StatusWords(a))+'</div>'+accBy+ask+mkNote+'</div></div></td>'
     +'<td>'+_t5OwnerHTML(i, x.aid, a.owner, ro)+'</td>'
     +'<td><input type="date" id="t5d-'+esc(x.aid)+'"'+dis+' value="'+esc(String(a.due||''))+'" onchange="t5Due('+i+','+aid+',this.value)"></td>'
     +'<td>'+_riskEnoughHTML((_t5W().items[i]) ? _execRiskOf({ ref:_t5W().items[i].ref }) : null)+'</td>'
     +'<td><textarea rows="'+_t5CmtRows(a.meetingComment)+'" id="t5c-'+esc(x.aid)+'"'+dis+' placeholder="Comments" oninput="this.rows=_t5CmtRows(this.value)" onchange="t5Comment('+i+','+aid+',this.value)">'+esc(a.meetingComment||'')+'</textarea></td>'
-    +'<td class="t5-c t5-done"><input type="checkbox" id="t5t-'+esc(x.aid)+'" aria-label="Done"'+(closed?' checked':'')+((ro||st==='Accepted')?' disabled':'')+(st==='Accepted'?' title="The risk is accepted on the plan"':'')+' onchange="t5Done('+i+','+aid+',this.checked)"></td></tr>';
+    +'<td class="t5-c t5-done"><input type="checkbox" id="t5t-'+esc(x.aid)+'" aria-label="Done"'+(closed?' checked':'')+((ro||st==='Accepted')?' disabled':'')+(st==='Accepted'?' title="The risk is accepted on the plan"':'')+' onchange="t5Done('+i+','+aid+',this.checked)">'
+    +((!closed && !ro) ? ('<button type="button" class="t5-link t5-acc" onclick="t5AcceptAsk('+i+','+aid+')" title="The client accepts the risk as it stands, with no further action. It goes on the acceptance register.">Accept</button>') : '')+'</td></tr>';
+}
+// The risk a Top 5 row's action sits on, when the action is one of the risk's own
+// (a note can only be made from one of those).
+function _t5RiskOfRow(i, a){
+  const it=_t5W().items[i], r=it ? _execRiskOf({ ref:it.ref }) : null;
+  return (r && a && (r.actions||[]).indexOf(a)>=0 && !a.hideFromPlan) ? r : null;
 }
 // A row to say what is being done, who and by when - three boxes, then Add.
 function _t5NewRowHTML(i, cid, k, ph){
@@ -26448,6 +26556,170 @@ function t5Done(i, aid, on){
   saveData();
   _t5Render();
   if(on){ if(!_embedIsSet(f.a)) _t5StickOpen(f.a, f.r); else if(f.r) _maybeRescore(f.r.id); }
+}
+// ── ACCEPT IN THE LIVE TOP 5 (Simon, 3 December 2026: "when i go into each risk
+//    from the top five view that isnt an option and it needs to be"). The client
+//    accepts the item with the current controls and no further action. Who and why
+//    are both needed, as on a returned sheet: the client is the duty holder, and it
+//    goes on the acceptance register. It writes through the plan's own path, so tab
+//    4, the execution plan and every other screen see it. Taking it back is done
+//    where the app already allows it: the status on the risk card. ──
+function t5AcceptAsk(i, aid){
+  if(_blockIfReadOnly()) return;
+  const f=_t5Find(i, aid); if(!f || _actClosed(f.a)) return;
+  t5AcceptClose();
+  const ov=document.createElement('div'); ov.id='t5AccOv'; ov.className='t5-stick-ov';
+  ov.innerHTML='<div class="t5-stick-p" role="dialog" aria-label="Client accepts this"><div class="t5-stick-h">Client accepts this</div>'
+    +'<div class="t5-stick-a">'+esc(String(f.a.desc||'').slice(0,160))+'</div>'
+    +'<div style="font-size:12.5px;line-height:1.5;">Record that the client accepts this with the current controls and no further action. It goes on the acceptance register.</div>'
+    +'<label class="t5-sf"><span>Who at the client accepts it</span><input id="t5AccWho" list="ownPeople" autocomplete="off"></label>'
+    +'<label class="t5-sf"><span>Why</span><textarea id="t5AccWhy" rows="3"></textarea></label>'
+    +'<div class="t5-stick-f"><button type="button" class="btn btn-ghost btn-sm" onclick="t5AcceptClose()">Cancel</button><button type="button" class="btn btn-primary btn-sm" onclick="t5AcceptSave('+i+','+_asQ(aid)+')">Record acceptance</button></div></div>';
+  _backdropClose(ov, t5AcceptClose);
+  document.body.appendChild(ov);
+  _ownerListEnsure();
+  const w=document.getElementById('t5AccWho'); if(w) w.focus();
+}
+function t5AcceptClose(){ const ov=document.getElementById('t5AccOv'); if(ov) ov.remove(); }
+function t5AcceptSave(i, aid){
+  if(_blockIfReadOnly()) return;
+  const f=_t5Find(i, aid); if(!f || _actClosed(f.a)){ t5AcceptClose(); return; }
+  const whoEl=document.getElementById('t5AccWho'), whyEl=document.getElementById('t5AccWhy');
+  const by=String((whoEl&&whoEl.value)||'').trim(), why=String((whyEl&&whyEl.value)||'').trim();
+  if(!by){ showToast('Say who at the client accepts it - the client is the duty holder','info'); if(whoEl) whoEl.focus(); return; }
+  if(!why){ showToast('Say why it is accepted - it goes on the acceptance register','info'); if(whyEl) whyEl.focus(); return; }
+  const tag=_t5Tag(f.w);
+  _t5Quiet=true;
+  if(f.w.closed[f.a.id]===undefined) f.w.closed[f.a.id]=f.a.status||'Not started';      // the row stays where it is for the rest of the meeting
+  _asPutAction(f.it, f, 'status', 'Accepted');
+  f.a.acceptedBy=by; f.a.acceptDate=f.w.meetingDate||_asToday(); f.a.acceptReason=why;
+  _logAdd(f.a,'accepted',tag+'Risk accepted by '+by+': '+why);
+  // no control flip: accepting is deciding not to do it, so the control it was
+  // for is not "in place" - the same as an acceptance on a returned sheet
+  setTimeout(()=>{ _t5Quiet=false; },400);
+  t5AcceptClose();
+  saveData();
+  _t5Render();
+  showToast('✓ Accepted by '+by+' - on the Risk Acceptance Register','success',5000);
+  if(f.r) _maybeRescore(f.r.id);
+}
+function t5MakeNote(i, aid){
+  if(_blockIfReadOnly()) return;
+  const f=_t5Find(i, aid); if(!f) return;
+  const r=_t5RiskOfRow(i, f.a); if(!r) return;
+  remFromAction(r.id, f.a.id);
+}
+// ── NOTES ON A RISK (Simon, 3 December 2026: "these may be just simple tasks and
+//    just need to be noted down so i can remember what i need to do or ask someone
+//    else to do but then close the risk"). A note is a reminder, not a control. It
+//    lives in r.remNotes, apart from r.actions, so nothing that counts open work,
+//    grades a risk or prints a report ever sees it. Always private to the
+//    consultant: hidden in the client and employee views and never printed. Each
+//    note: { id, text, who, createdAt, createdBy, doneAt, fromAction } - open while
+//    doneAt is empty; fromAction keeps the action it came from, history and all. ──
+function _remNotes(r){ return (r && Array.isArray(r.remNotes)) ? r.remNotes : []; }
+function _remOpen(r){ return _remNotes(r).filter(n=>n && !n.doneAt); }
+function _remShow(){ return _isConsultantish() && (typeof _viewMode==='undefined' || _viewMode==='consultant'); }
+function _remRisk(rid){ return (S.riskProfile||[]).find(x=>x && x.id===rid) || null; }
+function _remId(){ return 'rn_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function _remRefresh(){
+  try{ if(document.getElementById('t5Ov')) _t5Render(); }catch(e){}
+  try{ _keepScroll(renderRiskProfile); }catch(e){}
+  try{ const t=document.getElementById('tab-triage'); if(t && t.classList.contains('active')) renderTriage(); }catch(e){}
+}
+// An open action on the plan becomes a note: its words and owner go with it.
+// Never a control row, never closed work, and this month's Top 5 only on a yes.
+function remFromAction(rid, aid){
+  if(_blockIfReadOnly() || !_remShow()) return;
+  const r=_remRisk(rid); if(!r || !Array.isArray(r.actions)) return;
+  const k=r.actions.findIndex(x=>x && x.id===aid); if(k<0) return;
+  const a=r.actions[k];
+  if(a.deleted || a.hideFromPlan || _actClosed(a)) return;
+  if(a.top5 && a.top5===_top5Month() && !confirm('This action is one of this month’s Top 5. Make it a note anyway?\n\nIt comes off this month’s Top 5.')) return;
+  const text=String(a.desc||'').trim();
+  const n={ id:_remId(), text, who:String(a.owner||'').trim(), createdAt:new Date().toISOString(), createdBy:(_actor().name||''), doneAt:'', fromAction:JSON.parse(JSON.stringify(a)) };
+  if(!Array.isArray(r.remNotes)) r.remNotes=[];
+  r.remNotes.push(n);
+  r.actions.splice(k,1);
+  _logAdd(r,'comment','Action changed to a note: '+text.slice(0,160));
+  _stamp(r,'updated'); saveData();
+  try{ _refreshActionViews(); }catch(e){}
+  _remRefresh();
+  showToast('Now a note on the risk - only you see it, and it does not hold the risk open','success',5000);
+  _maybeRescore(r.id);
+}
+// A note goes back on the plan as a new open action, under its old control if that is still there.
+function remToAction(rid, nid){
+  if(_blockIfReadOnly() || !_remShow()) return;
+  const r=_remRisk(rid); if(!r) return;
+  const k=_remNotes(r).findIndex(n=>n && n.id===nid); if(k<0) return;
+  const n=r.remNotes[k];
+  if(!Array.isArray(r.actions)) r.actions=[];
+  const a={ id:'act_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), desc:String(n.text||'').slice(0,240), owner:String(n.who||''), due:'', status:'Not started', priority:_suggestPriority(r) };
+  const was=n.fromAction && n.fromAction.forCtl; if(was && _riskCtlRows(r).some(c=>c.id===was)) a.forCtl=was;
+  _stamp(a,'created'); r.actions.push(a); r.raised=(r.raised||0)+1;
+  _logAdd(a,'raised','Made an action from a note');
+  r.remNotes.splice(k,1);
+  _logAdd(r,'comment','Note made an action: '+String(n.text||'').slice(0,160));
+  _stamp(r,'updated'); saveData();
+  try{ _refreshActionViews(); }catch(e){}
+  _remRefresh();
+  showToast('Now an open action on the plan','success');
+}
+function remDone(rid, nid, on){
+  if(_blockIfReadOnly() || !_remShow()) return;
+  const r=_remRisk(rid); if(!r) return;
+  const n=_remNotes(r).find(x=>x && x.id===nid); if(!n) return;
+  if(on){ n.doneAt=new Date().toISOString(); n.doneBy=_actor().name||''; } else { n.doneAt=''; delete n.doneBy; }
+  _stamp(r,'updated'); saveData(); _remRefresh();
+}
+function remAdd(rid, where){
+  if(_blockIfReadOnly() || !_remShow()) return;
+  const r=_remRisk(rid); if(!r) return;
+  const tEl=document.getElementById('remT-'+where+'-'+rid), wEl=document.getElementById('remW-'+where+'-'+rid);
+  const text=String((tEl&&tEl.value)||'').trim();
+  if(!text){ showToast('Write the note first','info'); if(tEl) tEl.focus(); return; }
+  if(!Array.isArray(r.remNotes)) r.remNotes=[];
+  r.remNotes.push({ id:_remId(), text:text.slice(0,500), who:_ownersOf(String((wEl&&wEl.value)||'')).join(', '), createdAt:new Date().toISOString(), createdBy:(_actor().name||''), doneAt:'', fromAction:null });
+  if(tEl) tEl.value=''; if(wEl) wEl.value='';
+  try{ delete _t5Typed['remT-'+where+'-'+rid]; delete _t5Typed['remW-'+where+'-'+rid]; }catch(e){}
+  _stamp(r,'updated'); saveData(); _remRefresh();
+}
+// The block on the risk card and on the risk's Top 5 page. Nothing at all in the
+// client or employee view; in a read-only dial-in the list shows without its buttons.
+function _remBlockHTML(r, where){
+  if(!r || !_remShow()) return '';
+  const ro=_roLocked(), q=s=>'\''+String(s).replace(/[^a-z0-9_]/gi,'')+'\'';
+  const list=_remOpen(r);
+  const rows=list.map(n=>'<div class="rem-row">'
+    +(ro?'':'<input type="checkbox" aria-label="Done" title="Done - clears the note" onchange="remDone('+q(r.id)+','+q(n.id)+',this.checked)">')
+    +'<div class="rem-t"><div>'+esc(n.text||'')+'</div><div class="rem-m">'+[n.who?esc(n.who):'', 'Noted '+esc(fmtDate(String(n.createdAt||'').slice(0,10)))].filter(Boolean).join(' · ')+'</div></div>'
+    +(ro?'':'<button type="button" class="btn btn-ghost btn-xs" onclick="remToAction('+q(r.id)+','+q(n.id)+')" title="Puts this back on the plan as an open action">Make this an action</button>')+'</div>').join('');
+  const add=ro?'':('<div class="rem-add"><input type="text" id="remT-'+where+'-'+String(r.id).replace(/[^a-z0-9_]/gi,'')+'" placeholder="Add a note" onkeydown="if(event.key===\'Enter\'){event.preventDefault();remAdd('+q(r.id)+','+q(where)+');}">'
+    +'<input type="text" id="remW-'+where+'-'+String(r.id).replace(/[^a-z0-9_]/gi,'')+'" list="ownPeople" placeholder="Who (optional)">'
+    +'<button type="button" class="btn btn-outline btn-xs" onclick="remAdd('+q(r.id)+','+q(where)+')">Add a note</button></div>');
+  return '<div class="rem-box no-print"><div class="rem-h">Notes (only you see these)</div>'
+    +(rows || '<div class="rem-none">No open notes on this risk.</div>')+add+'</div>';
+}
+// Every open note across the profile, for Triage - so none is lost when its risk closes.
+function _renderTriageNotes(){
+  const el=document.getElementById('triageNotes'); if(!el) return;
+  if(!_remShow()){ el.innerHTML=''; return; }
+  const ro=_roLocked(), q=s=>'\''+String(s).replace(/[^a-z0-9_]/gi,'')+'\'', rows=[];
+  _riskDisplayOrder().forEach(r=>{ if(!r || r.deleted) return; _remOpen(r).forEach(n=>rows.push({ r, n })); });
+  const td='padding:6px 8px;border-top:1px solid var(--border);vertical-align:top;';
+  el.innerHTML='<div class="card" style="margin-bottom:16px;"><div class="card-band"><h3><span class="dot">●</span> Risk notes</h3><span class="badge badge-muted">'+rows.length+'</span></div><div class="card-body">'
+    +'<div style="font-size:12.5px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">Reminders noted on the risks. A note does not hold a risk open, so it stays here until you tick it done. Only you see these. Consultant only.</div>'
+    +(rows.length
+      ? ('<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="width:44px;padding:4px 8px;">Done</th><th style="text-align:left;padding:4px 8px;">Risk</th><th style="text-align:left;padding:4px 8px;">Note</th><th style="text-align:left;padding:4px 8px;">Who</th><th style="text-align:left;padding:4px 8px;">Written</th></tr></thead><tbody>'
+        +rows.map(z=>'<tr><td style="'+td+'text-align:center;">'+(ro?'':'<input type="checkbox" aria-label="Done" onchange="remDone('+q(z.r.id)+','+q(z.n.id)+',this.checked)">')+'</td>'
+          +'<td style="'+td+'"><button type="button" class="t5-link" onclick="_gotoRisk('+q(z.r.id)+')">'+esc(((_riskRefOf(z.r)?(_riskRefOf(z.r)+' '):'')+_riskShort(z.r)))+'</button></td>'
+          +'<td style="'+td+'">'+esc(z.n.text||'')+'</td>'
+          +'<td style="'+td+'">'+(z.n.who?esc(z.n.who):'<span class="slt-muted">not named</span>')+'</td>'
+          +'<td style="'+td+'white-space:nowrap;">'+esc(fmtDate(String(z.n.createdAt||'').slice(0,10)))+'</td></tr>').join('')
+        +'</tbody></table>')
+      : '<div class="slt-muted">No open notes on any risk.</div>')
+    +'</div></div>';
 }
 // What is being done, who, by when: a real action on the risk, in the shape a new
 // action on the risk takes, under its group when it answers a gap.
@@ -27714,7 +27986,8 @@ function _epRiskHeadHTML(r){
     +'<h4 class="ep-rb-t" title="'+esc(_riskFullTitle(r))+'">'+esc(_riskShort(r))+'</h4>'
     +(under?'<span class="rs-chip" title="Its current rating is at or below its target">Under control</span>':'')
     +'<span class="ep-rb-sc" title="'+esc(tip)+'">'+esc(_epRiskScoreWords(r))+'</span></div>'
-    +'<div class="ep-rb-w" title="'+esc(wrong||'Nothing written on the risk yet')+'"><b>What’s wrong</b> '+esc(wrong||'Not yet written on the risk')+'</div>';
+    +'<div class="ep-rb-w" title="'+esc(wrong||'Nothing written on the risk yet')+'"><b>What’s wrong</b> '+esc(wrong||'Not yet written on the risk')+'</div>'
+    +_riskAccHTML(r,'acc-ep');
 }
 function _epPlanHead(){
   return '<thead><tr><th class="ep-n">No.</th><th>How we fix it</th><th>Who</th><th>By when</th><th title="Does the risk\'s current rating meet its target yet? Read from the risk, and it changes when the risk is re-scored.">Is it enough</th>'
@@ -27777,6 +28050,9 @@ async function buildActionPlanPDF(){
     const lines=Math.max(how.length,who.length)*LH, dueH=LH+(late||!a.due?SLH:0), enH=LH+sub.length*SLH;
     return { x, how, who, e, sub, late, h:Math.max(lines,dueH,enH)+9 }; };
   // the block's head: reference, title, current to target, one line of what is wrong
+  // the client's recorded acceptance, under the risk's head on its first page (3 Dec 2026): grey, never red
+  const accLinesOf=g=>{ const out=[]; if(g.r) _riskAccLines(g.r).forEach(t=>wrap(t,font,7.8,CW-30).forEach(s=>out.push(s))); return out; };
+  const accH=g=>{ const n=accLinesOf(g).length; return n?(13+n*9.6):0; };
   const drawHead=(g,cont)=>{ const top=y, r=g.r; let tx=ML+10;
     if(r){ const ref=A(_riskRefOf(r)); page.drawText(ref,{x:tx,y:top-13,size:8,font:bold,color:ACD}); tx+=bold.widthOfTextAtSize(ref,8)+8; }
     const now=r?_riskScore(r):{}, tgt=r?_riskTarget(r):{};
@@ -27790,7 +28066,12 @@ async function buildActionPlanPDF(){
     const wr=r?_epRiskWrongLine(r):'Actions raised outside the risk profile, such as assurance and accreditation';
     const lab='WHAT\'S WRONG'; page.drawText(lab,{x:ML+10,y:top-25,size:6.2,font:bold,color:ACD});
     const lx=ML+10+bold.widthOfTextAtSize(lab,6.2)+5; page.drawText(fit(wr||'Not yet written on the risk',font,7.8,MR-8-lx),{x:lx,y:top-25,size:7.8,font,color:GREY});
-    y=top-HEADH; };
+    y=top-HEADH;
+    if(!cont){ const al=accLinesOf(g), ah=accH(g); if(al.length){ const t=y;
+      page.drawRectangle({x:ML+10,y:t-ah+4,width:2,height:ah-5,color:GREY});
+      page.drawText('RISK ACCEPTED BY THE CLIENT',{x:ML+17,y:t-8,size:6.2,font:bold,color:GREY});
+      al.forEach((ln,i)=>page.drawText(ln,{x:ML+17,y:t-17.5-i*9.6,size:7.8,font,color:INK}));
+      y=t-ah; } } };
   const tHead=()=>{ const t=y; page.drawRectangle({x:ML,y:t-THEAD,width:CW,height:THEAD,color:LIGHT});
     HEADS.forEach((h,i)=>page.drawText(A(h).toUpperCase(),{x:CX[i]+(i?6:5),y:t-11.5,size:6.6,font:bold,color:ACD}));
     page.drawLine({start:{x:ML,y:t-THEAD},end:{x:MR,y:t-THEAD},thickness:1.1,color:ACC}); y=t-THEAD; };
@@ -27816,8 +28097,8 @@ async function buildActionPlanPDF(){
   if(!groups.length) page.drawText('No actions on the plan.',{x:ML,y:y-12,size:9,font,color:GREY});
   groups.forEach(g=>{
     const ms=g.rows.map(x=>measure(Object.assign({},x,{ r:g.r })));
-    const whole=HEADH+THEAD+ms.reduce((n,m)=>n+m.h,0);
-    if(y-whole<BOT){ if(whole<=TOP-BOT) addPage(); else if(y-(HEADH+THEAD+ms[0].h)<BOT) addPage(); }
+    const whole=HEADH+accH(g)+THEAD+ms.reduce((n,m)=>n+m.h,0);
+    if(y-whole<BOT){ if(whole<=TOP-BOT) addPage(); else if(y-(HEADH+accH(g)+THEAD+ms[0].h)<BOT) addPage(); }
     let segTop=y, first=true;
     drawHead(g,false); tHead();
     ms.forEach(m=>{
@@ -28877,6 +29158,7 @@ function renderRiskProfile(){
             <div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin:2px 0 8px;">DO - the policy, process and procedure machinery that puts each control in place. Owner and date are the delegation and the timescale: this is telling someone exactly what to do to fix it.</div>
           <div style="font-size:11.5px;color:var(--text-muted);margin:2px 0 8px;">Everything here is on the client execution plan, carrying this risk as its source.</div>
           ${_riskActionsHTML(r,dis,'plan')}
+          ${_remBlockHTML(r,'card')}
         </div>
         <div style="margin:14px 0;">
           <label class="field-label">${esc(_rt(r,'linked'))} <span class="fl-hint" title="The underlying documents this profile summarises - assessments, surveys, contracts, training records, etc.">(?)</span></label>
@@ -28943,6 +29225,7 @@ function renderRiskProfile(){
           ${_riskFlagOn(selR)?`<span class="rc-chip" style="background:#DC26261a;color:#DC2626;" title="${esc(_rt(selR,'flagChipTitle'))}">${esc(_rt(selR,'flagChip'))}</span>`:''}
           ${selR.reviewed?`<span class="rc-chip" style="background:#16A34A1a;color:#16A34A;" title="You have marked this risk complete">✓ reviewed</span>`:''}
         </div>
+        ${_riskAccHTML(selR, 'acc-card')}
         ${_riskSelTab==='loop' ? _rsBarHTML(selR) : `<div class="rp-tabs no-print" role="tablist">${tabBtns}</div>`}
         ${_riskSelTab==='loop' ? '' : _riskJourneyLineHTML(selR)}
       </div>
@@ -29210,6 +29493,7 @@ function buildRiskProfileReportPDF(){
         :(_pdfCtl==='Partial'?'No residual target set - set the line the controls are working to'
         :'Uncontrolled - above the residual target, or not yet scored'),
         _pdfCtl==='In place'?(_riskReviewDue(r)?[180,83,9]:[22,131,71]):(_pdfCtl==='Partial'?[180,83,9]:[185,28,28]));
+      field('Risk accepted by the client', _riskAccLines(r).join('\n'));
       if(r.reviewDue&&!_riskReviewDue(r)) field('Next review', fd(r.reviewDue));
       const plan=_riskPlanState(r), tgtP=_riskTarget(r);
       const fmtR=(s)=> s.rating ? (s.l+'x'+s.s+'='+s.rating+' ('+s.priority+')') : '-';
@@ -35601,6 +35885,7 @@ function triageDelete(id){
 }
 function renderTriage(){
   try{ _renderTriageQueries(); }catch(e){ console.error('client queries', e); }
+  try{ _renderTriageNotes(); }catch(e){ console.error('risk notes', e); }
   const el=document.getElementById('triageList'); if(!el) return;
   const list=_triageMeetings(), ro=_roLocked();
   if(!list.length){ el.innerHTML='<div class="slt-muted">Nothing in Triage. Minutes taken with ✎ Minutes on the Risk ladder land here when you press Triage.</div>'; return; }
@@ -40444,7 +40729,7 @@ function buildFeedbackReportPDF(){
   const priRisks=(S.riskProfile||[]).map(r=>({r,sc:_riskScore(r)})).filter(x=>x.sc.priority==='Critical'||x.sc.priority==='High').sort((a,b)=>(b.sc.rating||0)-(a.sc.rating||0));
   if(priRisks.length){
     K.table([{header:'RISK',w:104},{header:'PRIORITY',w:34},{header:'CONTROLS',w:40}],
-      priRisks.map(x=>[{text:x.r.activity||x.r.hazard||'Risk', bold:true}, {text:x.sc.priority+' '+x.sc.rating, bold:true, color:x.sc.priority==='Critical'?RED:AMBER}, {text:_riskControlsText(x.r).text||'-', color:GREY}]),
+      priRisks.map(x=>[{text:x.r.activity||x.r.hazard||'Risk', bold:true}, {text:x.sc.priority+' '+x.sc.rating, bold:true, color:x.sc.priority==='Critical'?RED:AMBER}, {text:(_riskControlsText(x.r).text||'-')+(_riskAccLines(x.r).length?('\nRisk accepted by the client:\n'+_riskAccLines(x.r).join('\n')):''), color:GREY}]),
       {headFill:NAVY, headText:[255,255,255]});
   } else K.text('No critical or high risks recorded.', 9.5, {color:GREY});
   // Management system gaps (table)
@@ -41007,7 +41292,7 @@ function buildRiskAcceptanceRegisterPDF(){
   K.section('Accepted risks', NAVY);
   K.table(
     [{header:'RISK / ACTION',w:64},{header:'SOURCE',w:30},{header:'ACCEPTED BY',w:34},{header:'REASON',w:70},{header:'DATE',w:22}],
-    list.map(x=>{ const a=x.ref; return [ a.desc||'(no description)', {text:x.source, color:[130,130,130]}, a.acceptedBy?a.acceptedBy:{text:'not recorded', color:AMBER}, a.acceptReason?a.acceptReason:{text:'not recorded', color:AMBER}, {text:fd(a.acceptDate), color:[100,100,100]} ]; }),
+    list.map(x=>{ const a=x.ref; return [ a.desc||'(no description)', {text:x.source, color:[130,130,130]}, a.acceptedBy?a.acceptedBy:{text:'not recorded', color:AMBER}, _acceptWhy(a)?_acceptWhy(a):{text:'not recorded', color:AMBER}, {text:fd(a.acceptDate), color:[100,100,100]} ]; }),
     {headFill:NAVY, headText:[255,255,255]}
   );
   K.section('Client acknowledgement', NAVY);

@@ -8,7 +8,7 @@
 // does not (house rule: a report may never count differently from a screen).
 // ══════════════════════════════════════════════════════════════
 import { deriveBoard, bandsFrom, tierFor, residualOf, targetOf, inherentOf } from './derive.js';
-import { macroOf, macroKeyOf, macroLetterOf, riskRefOf, controlsTextOf, controlsListOf, controlStatusOf, holdOf, sifOf, sifWordOf, reviewDueOf, embedLinesOf, embedIsSet, HOLD_STATES } from './app-contract.js';
+import { macroOf, macroKeyOf, macroLetterOf, riskRefOf, controlsTextOf, controlsListOf, controlStatusOf, holdOf, sifOf, sifWordOf, reviewDueOf, embedLinesOf, embedIsSet, HOLD_STATES, acceptanceLinesOf } from './app-contract.js';
 
 const str = (v) => String(v == null ? '' : v).trim();
 const live = (a) => a && !a.deleted && !a.hideFromPlan && (a.desc || a.owner || a.due);
@@ -135,6 +135,8 @@ function riskRowOf(r, state, bands, acts, sign, opts) {
     openRows: open.map(x => ({ desc: str(x.a.desc), owner: str(x.a.owner), due: str(x.a.due) })),
     kept, heldCount: done.filter(x => embedIsSet(x.a)).length,
     evidence, policies,
+    // the client's recorded acceptance, printed with the risk (3 Dec 2026)
+    acc: acceptanceLinesOf(r, state),
   };
 }
 

@@ -55,6 +55,21 @@ const longnames = {
     { id: 'c2', date: '2026-08-12', topic: 'Start', feedback: 'Yard lighting on the north side is poor in the early starts and the walkway markings have faded badly' } ] },
 };
 
+// Every risk accepted by the client, with long reasons and some risks
+// carrying two acceptances: the reminder prints under the risk wherever it
+// is shown (ladder, five lists, briefing, register, management plan), so it
+// must still fit the page (Simon, 3 December 2026).
+const WHY = 'The board has weighed the remaining cost of a further engineered control against the small reduction it would bring and accepts the risk with the current controls, to be looked at again at the next annual review';
+const accepted = {
+  company: { legalName: 'Accepted-risk Ltd' },
+  riskProfile: LONG.concat(LONG, ['Design risk management and CDM duties on client building projects', 'Principal designer coordination during the pre-construction phase']).map((n, i) => ({ id: 'q' + i, activity: n, category: 'Physical', likelihood: '3', severity: String(4 + (i % 2)), targetL: '2', targetS: '3',
+    controls: 'Existing barriers, permits and supervision', controlLevel: 'prevent',
+    actions: [
+      { id: 'q' + i + 'c', desc: 'Barriers and permits in place', owner: 'AB', status: 'Complete', hideFromPlan: true },
+      { id: 'q' + i + 'a', desc: 'Second engineered barrier', owner: 'AB', due: '2026-01-01', status: 'Accepted', acceptedBy: 'Managing Director', acceptDate: '2026-08-01', acceptReason: WHY },
+    ].concat(i % 3 === 0 ? [{ id: 'q' + i + 'b', desc: 'Automatic interlock', owner: 'AB', due: '2026-01-01', status: 'Accepted', acceptedBy: 'Operations Director', acceptDate: '2026-08-20', acceptReason: WHY.slice(0, 120) }] : []) })),
+};
+
 const MIME = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 const srv = http.createServer((req, res) => {
   const p = path.join(PUB, decodeURIComponent(req.url.split('?')[0]));
@@ -72,7 +87,7 @@ await page.emulateMediaType('print');
 // close-out records, evidence and policies. The three original fixtures have
 // short cells, which is why this check passed while the management plan was
 // running 700px past its own footer (Simon caught it, not the check).
-const STATES = { empty: fixture('empty'), typical: fixture('typical'), oversized: fixture('oversized'), worked: fixture('worked'), longnames };
+const STATES = { empty: fixture('empty'), typical: fixture('typical'), oversized: fixture('oversized'), worked: fixture('worked'), longnames, accepted };
 let bad = 0, pagesChecked = 0;
 for (const reportId of Object.keys(REPORTS)) {
   for (const f of (REPORTS[reportId].formats || [{ id: undefined }])) {

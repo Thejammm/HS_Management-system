@@ -187,6 +187,7 @@ export function buildManagementPlan(state, opts = {}) {
       : ('With the controls below in place it sits at ' + now + ' out of 25 - ' + band + '.');
     if (!r.target) return lead + ' No target has been agreed for it yet.';
     if (atTarget(r)) return lead + ' That is the level the plan was written to reach, so this risk is being carried as low as is reasonably practicable.';
+    if (r.hold && r.hold.accepted) return lead + ' The target was ' + r.target.score + '; the client has accepted the risk at this level, as recorded below.';
     return lead + ' The plan is written to bring it down to ' + r.target.score + '.';
   };
   // One card per risk, laid out as rows. The theme rides on the card, the way
@@ -197,7 +198,7 @@ export function buildManagementPlan(state, opts = {}) {
       sif: r.fatal, sifWord: r.sifWord, scoreHtml: scoreHtml(r), stands: standsSay(r),
       controls: (r.controlsList || []).slice(0, CAP_CONTROLS).map(t => cut(t, CAP_CONTROL_LEN)),
       kept: r.kept.map(l => ({ label: l.label, text: l.text })),
-      keptNote: keptNote(r), keptWarn: !!r.actsDone, proof: proofList(r) };
+      keptNote: keptNote(r), keptWarn: !!r.actsDone, proof: proofList(r), acc: r.acc || [] };
   };
   // How tall a card will be, roughly, in px. Every row is full width behind a
   // 108px label gutter, so one measure serves them all. Calibrated against
@@ -211,6 +212,7 @@ export function buildManagementPlan(state, opts = {}) {
     if (c.band) h += 44;            // the lettered section band above it
     if (c.assoc) h += rowH(lineCount(c.assoc));
     h += rowH(1 + lineCount(c.stands));
+    if (c.acc.length) h += rowH(c.acc.reduce((t, x) => t + lineCount(x, 100), 0));
     h += rowH(c.controls.length ? c.controls.reduce((t, x) => t + lineCount(x, 100), 0) : 1);
     h += rowH(c.kept.length ? c.kept.reduce((t, k) => t + lineCount(k.text, 92), 0) : lineCount(c.keptNote));
     h += rowH(c.proof.length ? c.proof.reduce((t, x) => t + lineCount(x, 100), 0) : 1);

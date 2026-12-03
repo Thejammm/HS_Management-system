@@ -362,8 +362,14 @@ test('H&S control maturity grades every level and catches both breach kinds', ()
   const state = { riskProfile: [
     // held: plan delivered (all Complete) + signed off
     { id: 'h1', activity: 'Held risk', category: 'Physical', likelihood: '4', severity: '5', controls: 'guards', reviewed: true, actions: [{ desc: 'Fit guards', owner: 'AB', due: '2026-01-01', status: 'Complete' }] },
-    // breach: critical band run on acceptance alone
+    // held: a critical risk the client has accepted (Simon, 3 December 2026, option 1)
     { id: 'h2', activity: 'Accepted critical', category: 'Physical', likelihood: '4', severity: '5', controls: 'rescue plan', actions: [{ desc: 'Run as is', owner: 'SA', due: '2026-01-01', status: 'Accepted' }] },
+    // held: a high risk above its target, its control in place and the rest accepted - the target does not stop it
+    { id: 'h6', activity: 'Accepted high above target', category: 'Physical', likelihood: '3', severity: '4', targetL: '2', targetS: '3', controls: 'barriers', actions: [
+      { desc: 'Barriers', owner: 'AB', status: 'Complete', hideFromPlan: true }, { desc: 'Second barrier', owner: 'AB', due: '2026-01-01', status: 'Accepted', acceptedBy: 'J Board', acceptReason: 'Cost out of all proportion' }] },
+    // not held + breach: an acceptance with work still open beside it is not an accepted risk
+    { id: 'h7', activity: 'Accepted in part', category: 'Physical', likelihood: '3', severity: '4', targetL: '2', targetS: '3', controls: 'barriers', actions: [
+      { desc: 'Accepted part', owner: 'AB', due: '2026-01-01', status: 'Accepted' }, { desc: 'Open part', owner: 'AB', due: '2099-01-01', status: 'In progress' }] },
     // working: open action, owned, dated, on time
     { id: 'h3', activity: 'Being worked', category: 'Ergonomic', likelihood: '2', severity: '2', controls: 'training', actions: [{ desc: 'Refresher', owner: 'AB', due: '2099-01-01' }] },
     // slipping + breach: high band with an overdue action
@@ -372,22 +378,26 @@ test('H&S control maturity grades every level and catches both breach kinds', ()
     { id: 'h5', activity: 'Not held', category: 'Fire', likelihood: '2', severity: '2', controls: '', actions: [] },
   ] };
   const D = deriveBoard(state, { today: '2026-08-18' });
-  assert.equal(D.holdS.total, 5);
-  // h2 is a CRITICAL risk run on acceptance alone. It used to count as
-  // 4 Assured and as needing attention first at the same time, so the cockpit
-  // could read "all risks assured" beside "1 needs attention first".
-  // Acceptance earns Assured only where accepting is a defensible answer.
-  assert.equal(D.holdS.held, 1);        // 4 Assured: h1 only, delivered + signed off
+  assert.equal(D.holdS.total, 7);
+  // A recorded client acceptance clears a High or Critical risk from "needs
+  // attention" (Simon's decision 7, option 1, 3 December 2026): nothing open on
+  // it and at least one acceptance reads 4 Assured, whatever the target says.
+  assert.equal(D.holdS.held, 3);        // 4 Assured: h1 signed off, h2 and h6 accepted by the client
   assert.equal(D.holdS.working, 1);     // h3
-  assert.equal(D.holdS.slipping, 2);    // h4 overdue, h2 accepted-but-critical
-  assert.equal(D.holdS.notheld, 1);     // h5
+  assert.equal(D.holdS.slipping, 1);    // h4 overdue
+  assert.equal(D.holdS.notheld, 2);     // h5 no controls, h7 above target with work open
+  const row = id => D.holdS.rows.find(x => x.id === id);
+  assert.equal(row('h2').hold.accepted, true);
+  assert.equal(row('h6').hold.accepted, true);
+  assert.ok(!row('h7').hold.accepted);
   const kinds = D.holdS.breaches.map(b => b.breach).join(' | ');
-  assert.match(kinds, /run on acceptance alone/);   // h2: named before the generic state, so the precise reason survives
+  assert.doesNotMatch(kinds, /acceptance/);        // an acceptance is never a breach now
   assert.match(kinds, /is vulnerable/i);           // h4: high band at 2 Vulnerable
+  assert.match(kinds, /is uncontrolled/i);         // h7: high band above its target, work open
   assert.equal(D.holdS.breaches.length, 2);         // h5 is Low — no Medium/High rule engaged
-  assert.match(D.holdS.verdict, /1 of 5 risks identified/);
-  // Plan delivery: closed = every action complete; accepted is a caveat.
-  assert.equal(D.planDone, 1);                      // h1 (all actions Complete)
+  assert.match(D.holdS.verdict, /3 of 7 risks identified/);
+  // Plan delivery: closed = every action complete or accepted with some delivered; all-accepted is a caveat.
+  assert.equal(D.planDone, 2);                      // h1, and h6 (control in place, the rest accepted)
   assert.equal(D.planAccepted, 1);                  // h2 (all actions Accepted)
 });
 
@@ -471,4 +481,28 @@ test('ladder and twin panels render review due in amber wording', () => {
   assert.ok(lad.includes('color:#B45309') && lad.includes('controlled - review due'), 'ladder chip amber, key names the state');
   const twin = twinPanels({ left: { title: 'L', rows: [{ name: 'Fire', band: 'LOW', bandColour: '#16A34A', word: 'controlled - review due', atTarget: true, reviewDue: true }] }, right: { title: 'R', rows: [] } });
   assert.ok(twin.includes('color:#B45309') && twin.includes('controlled - review due'), 'twin row amber');
+});
+
+// Simon, 3 December 2026: a risk the client has accepted carries the
+// acceptance wherever the risk is printed, and the consultant's private notes
+// on a risk are never printed anywhere.
+test('accepted risk: the acceptance prints with the risk in every report; notes never print', () => {
+  const WHY = 'Doors replaced in the spring refit';
+  const state = { company: { legalName: 'Acceptance Ltd' }, riskProfile: [
+    { id: 'k1', activity: 'Fire at the office', category: 'Fire', likelihood: '3', severity: '4', targetL: '2', targetS: '3', controls: 'alarm', controlLevel: 'prevent',
+      remNotes: [{ id: 'n1', text: 'PRIVATE NOTE ON K1', who: 'SA', createdAt: '2026-12-01' }],
+      actions: [ { id: 'c1', desc: 'Alarm serviced', owner: 'AB', status: 'Complete', hideFromPlan: true },
+                 { id: 'a1', desc: 'Replace the old fire doors', owner: 'AB', due: '2026-01-01', status: 'Accepted', acceptedBy: 'Ann Reed', acceptDate: '2026-11-20', acceptReason: WHY, top5: '2026-12' } ] },
+    { id: 'k2', activity: 'Road collision driving for work', category: 'Physical', likelihood: '3', severity: '4', targetL: '2', targetS: '2',
+      remNotes: [{ id: 'n2', text: 'PRIVATE NOTE ON K2', who: 'SA', createdAt: '2026-12-01' }],
+      actions: [ { id: 'a2', desc: 'Check licences', owner: 'AB', due: '2099-01-01', status: 'In progress' } ] } ] };
+  const line = 'Accepted by Ann Reed on 20 Nov 2026: ' + WHY;
+  for (const id of Object.keys(REPORTS)) for (const f of (REPORTS[id].formats || [{ id: undefined }])) {
+    const html = reportHTML(buildReport(state, id, { period: 'Q4 2026', today: '2026-12-03', format: f.id }));
+    assert.ok(!html.includes('PRIVATE NOTE'), id + '/' + (f.id || 'default') + ': a private note was printed');
+    assert.ok(html.includes(line), id + '/' + (f.id || 'default') + ': the acceptance is missing');
+    assert.ok(!/#DC2626|#B91C1C|rgb\(220,\s*38,\s*38\)/i.test((html.match(/<span class="r-acc">[\s\S]*?<\/span><\/span>/g) || []).join('')), id + ': red in an acceptance box');
+  }
+  const board = reportHTML(buildReport(state, 'board-report', { period: 'Q4 2026', today: '2026-12-03' }));
+  assert.ok(board.includes('accepted by client'), 'the five lists say accepted by client for the accepted Top 5 risk');
 });

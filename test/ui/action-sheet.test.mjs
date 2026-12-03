@@ -265,7 +265,7 @@ const BAND = { Critical: 'DC2626', High: 'EA580C', Medium: 'F59E0B', Low: '16A34
   const iP = iOf(x => U(x) === 'PURPOSE'), iG = iOf(x => /^SUMMARY OF (PRIORITY )?RISKS$/.test(U(x))), iW = iOf(x => U(x) === 'RESPONSE REQUIRED'), iH = iOf(x => U(x) === 'RISK RATING KEY'), iT = iOf(x => U(x) === 'RECOMMENDED ACTIONS');
   R.ok(iP >= 0 && iP < iG && iG < iW && iW < iH && iH < iT, 'the cover reads like a procedure: Purpose, Summary of priority risks, Response required, Risk rating key');
   const all = S_.join(' ');
-  R.ok(['first priority for resource', 'never run on acceptance alone', 'must never sit at 1', 'managed with routine precautions'].every(p => new RegExp(p.replace(/ /g, '\\s+'), 'i').test(all))
+  R.ok(['first priority for resource', 'or a recorded client acceptance', 'must never sit at 1', 'managed with routine precautions'].every(p => new RegExp(p.replace(/ /g, '\\s+'), 'i').test(all))
     && ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].every(b => all.toUpperCase().indexOf(b) >= 0) && ['16-25', '10-15', '5-9', '1-4'].every(r => all.indexOf(r) >= 0),
     'how to read the scores: the four bands with their ranges, in the risk ladder’s own words');
   R.ok(!S_.some(x => /in place today/i.test(x)) && !S_.some(x => /what happened/i.test(x)), '"In place today" and "What happened" are gone from the sheet');

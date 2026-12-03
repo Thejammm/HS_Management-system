@@ -1,8 +1,8 @@
 // Board report template - Signal (data-forward) and Brief (editorial) formats.
 // Both build the SAME content; format changes the skin class only.
 import { deriveBoard, deriveBoardExtras, boardModelOf, bandsFrom, noneOrCount, countPhrase, hasHave, TIER_COLOURS, TIER_ORDER, HOLD_STATES, HOLD_ORDER, docFor, producerOf , trainingRowsOf, depPartsWordsOf } from '../derive.js';
-import { holdWorstFirst, macroOf } from '../app-contract.js';
-import { esc, tierWord, planBar } from '../blocks.js';
+import { holdWorstFirst, macroOf, acceptanceLinesOf } from '../app-contract.js';
+import { esc, tierWord, planBar, accNoteHTML } from '../blocks.js';
 import { paginateRows } from '../engine.js';
 // The accreditation core sets globalThis.AccredCore - the same rules the
 // Accreditation tab uses, so the report and the app can never disagree.
@@ -154,7 +154,7 @@ export function buildBoardReport(state, opts = {}) {
   if (D.overdue) decisions.push({ text: 'Reset owners and dates on the ' + countPhrase(D.overdue, 'overdue action', 'overdue actions') + '.', rationale: 'Overdue actions with no intervention become evidence of a plan the organisation does not follow.' });
   // Numbers only on the front page - the named list gets its own page so ten
   // of them can never crowd the position (Simon).
-  if (D.holdS.breaches.length) { decisions.push({ text: 'Direct that the ' + countPhrase(D.holdS.breaches.length, 'risk needing attention first', 'risks needing attention first') + ' ' + (D.holdS.breaches.length === 1 ? 'is' : 'are') + ' dealt with this month. The named list follows this page.', rationale: 'The response must match the size of the risk: Critical and High risks assured or managed - never assured on acceptance alone; Medium risks never left uncontrolled.' }); }
+  if (D.holdS.breaches.length) { decisions.push({ text: 'Direct that the ' + countPhrase(D.holdS.breaches.length, 'risk needing attention first', 'risks needing attention first') + ' ' + (D.holdS.breaches.length === 1 ? 'is' : 'are') + ' dealt with this month. The named list follows this page.', rationale: 'The response must match the size of the risk: Critical and High risks assured or managed, or formally accepted by the client; Medium risks never left uncontrolled.' }); }
   if (!decisions.length) decisions.push({ text: D.empty ? 'Commission completion of the risk profile before the next board cycle.' : 'Note the position and maintain the current programme.', rationale: D.empty ? 'No decision can be soundly made from an incomplete profile.' : 'No exception requires a board decision this period.' });
 
   // Where the risks stand - real counts in the four factual states. The
@@ -934,7 +934,7 @@ export function buildBoardReport(state, opts = {}) {
       { type: 'dataTable', title: 'H&S control maturity - what each level means',
         cols: [ { header: 'Level', w: '18%' }, { header: 'Risks', w: '10%' }, { header: 'What it means', w: '72%' } ],
         rows: holdRows,
-        footnote: 'Graded on recorded facts, not opinion. The response must match the size of the risk: Critical and High risks must be 4 · Assured or 3 · Managed on time, and never assured on acceptance alone; Medium risks must not be left 1 · Uncontrolled.' },
+        footnote: 'Graded on recorded facts, not opinion. The response must match the size of the risk: Critical and High risks must be 4 · Assured or 3 · Managed on time; a risk the client has formally accepted reads 4 · Assured, with the acceptance printed against it; Medium risks must not be left 1 · Uncontrolled.' },
       judRows.length
         ? { type: 'dataTable', title: 'Consultant judgement - the six areas of the management system, in words',
             cols: [ { header: 'Area', w: '28%' }, { header: 'Judgement', w: '16%' }, { header: 'Consultant’s note', w: '56%' } ],
@@ -1000,7 +1000,7 @@ export function buildBoardReport(state, opts = {}) {
   if (!hide.riskLadder) {
     // Each band label explains what the level DEMANDS - the same rule the
     // breach logic enforces - and the tenant's own score range.
-    const LMEAN = { Critical: 'requires 3 · Managed or better; first priority for resource', High: 'requires 3 · Managed or better; never run on acceptance alone', Medium: 'must never sit at 1 · Uncontrolled', Low: 'managed with routine precautions' };
+    const LMEAN = { Critical: 'requires 3 · Managed or better; first priority for resource', High: 'requires 3 · Managed or better, or a recorded client acceptance', Medium: 'must never sit at 1 · Uncontrolled', Low: 'managed with routine precautions' };
     const lb = bandsFrom(state);
     const LRANGE = { Critical: lb.crit + '-25', High: lb.high + '-' + (lb.crit - 1), Medium: lb.med + '-' + (lb.high - 1), Low: '1-' + (lb.med - 1) };
     // One line per risk means a big register cannot fit one page: pack at
@@ -1008,16 +1008,21 @@ export function buildBoardReport(state, opts = {}) {
     const LAD_LINES = 22;
     const ladById = {}; ((state && state.riskProfile) || []).forEach(r => { if (r) ladById[r.id] = r; });
     const allRungs = TIER_ORDER.map(band => ({ band, colour: TIER_COLOURS[band], sub: LMEAN[band], range: LRANGE[band],
-      chips: B.rows.filter(z => z.tier === band).map(z => ({ name: z.name, dot: z.unc ? '#DC2626' : (z.part ? '#F59E0B' : (z.reviewDue ? '#D97706' : '#16A34A')), tick: z.atTarget, reviewDue: !!z.reviewDue, macro: macroOf(ladById[z.id], state) })) }));
+      chips: B.rows.filter(z => z.tier === band).map(z => ({ name: z.name, dot: z.unc ? '#DC2626' : (z.part ? '#F59E0B' : (z.reviewDue ? '#D97706' : '#16A34A')), tick: z.atTarget, reviewDue: !!z.reviewDue, macro: macroOf(ladById[z.id], state), acc: acceptanceLinesOf(ladById[z.id], state) })) }));
     const ladSlices = []; let _cur = []; let _used = 0;
     const _pushSlice = () => { if (_cur.length) { ladSlices.push(_cur); _cur = []; _used = 0; } };
+    // A risk the client has accepted carries its acceptance under its name:
+    // the heading plus each line (wrapped at about 110 characters) counts
+    // toward the page as well as the name itself.
+    const _lines = c => 1 + ((c.acc && c.acc.length) ? (1 + c.acc.reduce((n, t) => n + Math.max(1, Math.ceil(String(t).length / 110)), 0)) : 0);
     allRungs.forEach(r => {
       let chips = r.chips.slice(); let first = true;
       do {
         if (_used >= LAD_LINES) _pushSlice();
-        const take = chips.splice(0, Math.max(1, Math.min(chips.length, LAD_LINES - _used)));
+        const take = [];
+        while (chips.length && (!take.length || _used + _lines(chips[0]) <= LAD_LINES)) { const c = chips.shift(); take.push(c); _used += _lines(c); }
+        if (!take.length) _used += 1;
         _cur.push({ band: r.band + (first ? '' : ' (cont.)'), colour: r.colour, sub: first ? r.sub : '', range: first ? r.range : '', count: first ? r.chips.length : '', chips: take });
-        _used += Math.max(1, take.length);
         first = false;
       } while (chips.length);
     });
@@ -1036,8 +1041,8 @@ export function buildBoardReport(state, opts = {}) {
     const topIds = new Set(top.map(z => z.id));
     const bmById = {}; B.rows.forEach(z => { bmById[z.id] = z; });
     const fvById = {}; ((state && state.riskProfile) || []).forEach(r => { if (r) fvById[r.id] = r; });
-    const word = z => (bmById[z.id] && bmById[z.id].atTarget) ? (bmById[z.id].reviewDue ? 'controlled - review due' : 'controlled as reasonably practicable') : (z.breach ? 'needs attention' : z.hold.label.toLowerCase());
-    const li = z => ({ name: String(z.name), band: (z.band || '-').toUpperCase(), bandColour: TIER_COLOURS[z.band] || '#b7b7ba', word: word(z), atTarget: !!(bmById[z.id] && bmById[z.id].atTarget), reviewDue: !!(bmById[z.id] && bmById[z.id].reviewDue), macro: macroOf(fvById[z.id], state) });
+    const word = z => (z.hold && z.hold.accepted) ? 'accepted by client' : (bmById[z.id] && bmById[z.id].atTarget) ? (bmById[z.id].reviewDue ? 'controlled - review due' : 'controlled as reasonably practicable') : (z.breach ? 'needs attention' : z.hold.label.toLowerCase());
+    const li = z => ({ name: String(z.name), band: (z.band || '-').toUpperCase(), bandColour: TIER_COLOURS[z.band] || '#b7b7ba', word: word(z), atTarget: !!(bmById[z.id] && bmById[z.id].atTarget), reviewDue: !!(bmById[z.id] && bmById[z.id].reviewDue), macro: macroOf(fvById[z.id], state), acc: acceptanceLinesOf(fvById[z.id], state) });
     fiveBlocks.push({ type: 'twinPanels',
       left:  { title: 'Highest-rated risks', rows: top.map(z => Object.assign(li(z), { both: chosenIds.has(z.id) })), empty: 'No rated risks.' },
       right: { title: 'This month’s five priorities', rows: chosen.map(z => Object.assign(li(z), { both: topIds.has(z.id) })), empty: 'Populated from this month’s Top 5 on the client execution plan.' },
@@ -1068,7 +1073,14 @@ export function buildBoardReport(state, opts = {}) {
     const cut = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? (s.slice(0, n - 1) + '…') : s; };
     const notes = (lines) => ({ type: 'notesLines', title: 'Notes from the meeting', lines: lines || 4 });
     const holdCols = [ { header: 'Risk', w: '56%' }, { header: 'Band', w: '14%' }, { header: 'Controls', w: '30%' } ];
-    const holdRow = z => [ cut(z.name, 80), z.band || '-', z.hold ? (z.hold.level + ' · ' + z.hold.label) : '-' ];
+    const rpById = {}; ((state && state.riskProfile) || []).forEach(r => { if (r) rpById[r.id] = r; });
+    // A risk the client has accepted carries the acceptance in its own cell.
+    const riskCell = (z, n) => { const L = acceptanceLinesOf(rpById[z.id], state); return L.length ? { html: esc(cut(z.name, n)) + accNoteHTML(L) } : cut(z.name, n); };
+    const holdRow = z => [ riskCell(z, 80), z.band || '-', z.hold ? (z.hold.level + ' · ' + z.hold.label) : '-' ];
+    // A briefing item is one page, so its risk tables take rows while they fit:
+    // an accepted risk carries its acceptance in the cell and weighs more.
+    const rowLines = z => { const L = acceptanceLinesOf(rpById[z.id], state); return 2 + (L.length ? (1 + L.reduce((n, t) => n + Math.ceil(String(t).length / 80), 0)) : 0); };
+    const fitRows = (list, max, budget) => { const out = []; let used = 0; for (const z of list) { if (out.length >= max) break; const w = rowLines(z); if (out.length && used + w > budget) break; out.push(z); used += w; } return out; };
     const byName = re => D.holdS.rows.filter(z => re.test(String(z.name || ''))).sort(holdWorstFirst);
     const item = (n, headline, blocks) => {
       const a = AG[n - 1];
@@ -1123,13 +1135,14 @@ export function buildBoardReport(state, opts = {}) {
     const openActs = {};
     ((state && state.riskProfile) || []).forEach(r => { if (r) openActs[r.id] = (r.actions || []).filter(a => a && !a.deleted && a.status !== 'Complete' && a.status !== 'Accepted').length; });
     const rk = D.holdS.rows.slice().sort(holdWorstFirst);
+    const rkFit = fitRows(rk, 10, 20);
     const p3 = item(3, B.total ? (B.total + ' significant risk' + (B.total !== 1 ? 's' : '') + ' - ' + B.unc + ' uncontrolled, ' + B.atTgt + ' at target.') : 'No risks recorded yet.', [
       { type: 'distributionBars', title: 'How many risks sit in each band (with controls in place)', items: ['Critical', 'High', 'Medium', 'Low'].map(t => ({ label: t, n: D.byTier[t], colour: TIER_COLOURS[t] })) },
       rk.length
         ? { type: 'dataTable', title: 'The principal risks - worst first',
             cols: [ { header: 'Risk', w: '48%' }, { header: 'Band', w: '12%' }, { header: 'Controls', w: '26%' }, { header: 'Open actions', w: '14%' } ],
-            rows: rk.slice(0, 10).map(z => [ cut(z.name, 80), z.band || '-', z.hold ? (z.hold.level + ' · ' + z.hold.label) : '-', String(openActs[z.id] || 0) ]),
-            footnote: rk.length > 10 ? ('The 10 worst of ' + rk.length + ' - the risk ladder in the board report names every one.') : undefined }
+            rows: rkFit.map(z => [ riskCell(z, 80), z.band || '-', z.hold ? (z.hold.level + ' · ' + z.hold.label) : '-', String(openActs[z.id] || 0) ]),
+            footnote: rk.length > rkFit.length ? ('The ' + rkFit.length + ' worst of ' + rk.length + ' - the risk ladder in the board report names every one.') : undefined }
         : { type: 'textBlock', title: 'The principal risks', body: 'No risks are recorded yet.' },
       notes(3) ]);
 
@@ -1147,7 +1160,7 @@ export function buildBoardReport(state, opts = {}) {
             cols: [ { header: 'Activity', w: '24%' }, { header: 'Site / project', w: '30%' }, { header: 'Done', w: '14%' }, { header: 'By', w: '14%' }, { header: 'Outcome', w: '18%' } ],
             rows: cdm.latest.slice(0, 4).map(v => [ v.kind, cut(v.site || '-', 40), fmtD(v.actual), cut(v.by || '-', 20), cut(v.outcome || '-', 24) ]) }
         : { type: 'textBlock', title: 'Design reviews and CDM audits', body: 'None recorded yet. Where the business designs or manages construction work, design reviews and CDM audits belong on the Process assurance plan - they are the evidence that health and safety is considered in design.' },
-      desRisks.length ? { type: 'dataTable', title: 'Design and CDM risks on the profile', cols: holdCols, rows: desRisks.slice(0, 5).map(holdRow) } : null,
+      desRisks.length ? { type: 'dataTable', title: 'Design and CDM risks on the profile', cols: holdCols, rows: fitRows(desRisks, 5, 10).map(holdRow) } : null,
       notes(3) ]);
 
     // 5 · projects and sites - the inspection reports read on the Documents tab
@@ -1243,7 +1256,7 @@ export function buildBoardReport(state, opts = {}) {
         { value: String(oh.act.length), label: 'Outcomes to act on', tone: oh.act.length ? 'warn' : 'ok' },
         { value: String(ohIll), label: 'Ill-health events', note: 'on the incident register', tone: ohIll ? 'warn' : 'ok' } ] },
       wellRisks.length
-        ? { type: 'dataTable', title: 'Wellbeing risks on the profile - stress, workstations, fatigue', cols: holdCols, rows: wellRisks.slice(0, 5).map(holdRow) }
+        ? { type: 'dataTable', title: 'Wellbeing risks on the profile - stress, workstations, fatigue', cols: holdCols, rows: fitRows(wellRisks, 5, 10).map(holdRow) }
         : { type: 'textBlock', title: 'Wellbeing risks on the profile', body: 'No risk on the profile is about stress, workstations or fatigue. Work-related stress and display screen work are risks most businesses carry - worth confirming they have been assessed.' },
       { type: 'textBlock', title: 'Wellbeing initiatives', body: wellIssued.length
         ? cut(countPhrase(wellIssued.length, 'item', 'items') + ' on the sign-off register: ' + wellIssued.map(p => p.title).join('; ') + '.', 300)

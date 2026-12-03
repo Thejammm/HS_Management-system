@@ -306,6 +306,15 @@ export function journeyStrip({ fillPct, tgtPct, colour, counts, loop, note, atLi
   </div>`;
 }
 
+// The client's recorded acceptance of a risk, printed with that risk wherever
+// it is shown (Simon, 3 December 2026). Neutral grey, never a banner; the
+// same heading and wording as the app's box. Spans, so it sits inside a
+// table cell, a ladder line or a panel row.
+export function accNoteHTML(lines) {
+  if (!lines || !lines.length) return '';
+  return '<span class="r-acc"><span class="r-acc-h">Risk accepted by the client</span>' + lines.map(t => '<span class="r-acc-l">' + esc(t) + '</span>').join('') + '</span>';
+}
+
 // Named risks on the Critical-to-Low scale; the dot carries the controls
 // judgement (red none / amber partly / green in place), a tick = at target.
 export function riskLadder({ rungs, unrated }) {
@@ -314,7 +323,7 @@ export function riskLadder({ rungs, unrated }) {
     return `<div class="r-lad-row" style="background:linear-gradient(100deg,${r.colour}${wa},${r.colour}08 62%,transparent);border-radius:4px;">
       <span class="r-lad-frame"><i class="r-lad-rail" style="background:${r.colour}55"></i><i class="r-lad-rail r-lad-rail2" style="background:${r.colour}55"></i><i class="r-lad-bar" style="background:${r.colour}"></i></span>
       <span class="r-lad-label"><b style="color:${r.colour}">${(r.count === 0 || r.count) ? `<i style="font-size:13px;font-style:normal;">${esc(String(r.count))}</i> ` : ''}${esc(String(r.band).toUpperCase())}</b><i class="r-lad-range"> · score ${esc(r.range || '')}</i><span class="r-lad-sub">${esc(r.sub || '')}</span></span>
-      <span class="r-lad-chips">${r.chips.length ? r.chips.map(c => `<span class="r-lad-line"${c.reviewDue ? ' style="color:#B45309"' : (c.dot === '#16A34A' ? ' style="color:#16A34A"' : '')}><i style="background:${c.dot}"></i>${esc(c.name)}${c.macro ? `<em class="r-mac">${esc(c.macro)}</em>` : ''}</span>`).join('') : '<span class="r-footnote">None at this level.</span>'}</span>
+      <span class="r-lad-chips">${r.chips.length ? r.chips.map(c => `<span class="r-lad-line"${c.reviewDue ? ' style="color:#B45309"' : (c.dot === '#16A34A' ? ' style="color:#16A34A"' : '')}><i style="background:${c.dot}"></i>${esc(c.name)}${c.macro ? `<em class="r-mac">${esc(c.macro)}</em>` : ''}</span>${accNoteHTML(c.acc)}`).join('') : '<span class="r-footnote">None at this level.</span>'}</span>
     </div>`; }).join('');
   const key = `<div class="r-lad-key"><span><i style="background:#DC2626"></i>uncontrolled</span><span><i style="background:#F59E0B"></i>no residual target set</span><span><i style="background:#16A34A"></i>controlled as reasonably practicable</span><span><i style="background:#D97706"></i>controlled - review due</span></div>`;
   return `<div class="r-lad">${rows || '<div class="r-footnote">No rated risks yet.</div>'}
@@ -352,6 +361,7 @@ export function planRisk({ rows, footnote }) {
     ${r.assoc ? row('What could happen', '', `<div class="r-mp-say">${esc(r.assoc)}</div>`) : ''}
     ${row('Where it stands', 'likelihood x severity',
        `<div class="r-mp-score">${r.scoreHtml}</div><div class="r-mp-say">${esc(r.stands)}</div>`)}
+    ${r.acc && r.acc.length ? row('Risk accepted by the client', 'the recorded decision', bullets(r.acc, '')) : ''}
     ${row('What we do about it', 'controls in place', bullets(r.controls, 'Nothing is recorded yet.'))}
     ${row('What keeps it that way', 'so it stays done',
        r.kept && r.kept.length
@@ -367,7 +377,7 @@ export function twinPanels({ left, right, footnote }) {
     ${p.rows.length ? p.rows.map((r, i) => `<div class="r-twin-row">
       <b class="r-twin-rank">${i + 1}</b>
       <i class="r-twin-both"${r.both ? '' : ' style="visibility:hidden"'}>&#9679;</i>
-      <span class="r-twin-name"${r.reviewDue ? ' style="color:#B45309"' : (r.atTarget ? ' style="color:#16A34A"' : '')}>${esc(r.name)}${r.macro ? `<em class="r-mac">${esc(r.macro)}</em>` : ''}</span>
+      <span class="r-twin-name"${r.reviewDue ? ' style="color:#B45309"' : (r.atTarget ? ' style="color:#16A34A"' : '')}>${esc(r.name)}${r.macro ? `<em class="r-mac">${esc(r.macro)}</em>` : ''}${accNoteHTML(r.acc)}</span>
       <span class="r-twin-band" style="background:${r.bandColour}">${esc(r.band)}</span>
       <span class="r-twin-word"${r.reviewDue ? ' style="color:#B45309;font-weight:700"' : (r.atTarget ? ' style="color:#16A34A;font-weight:700"' : '')}>${esc(r.word)}</span>
     </div>`).join('') : `<div class="r-footnote">${esc(p.empty || 'Nothing yet.')}</div>`}</div>`;

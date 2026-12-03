@@ -316,6 +316,15 @@ export function planStateOf(r) {
   if (acts.every(a => actionStatusOf(a) === 'Accepted')) return 'accepted';
   return 'managed';
 }
+// Port of the app's _riskClientAccepted: nothing on the risk is open and the
+// client has recorded at least one acceptance (Simon, 3 December 2026). It reads
+// Assured whatever its score against the target, and the acceptance prints with
+// the risk wherever it is shown.
+export function clientAcceptedOf(r, plan) {
+  plan = plan || planStateOf(r);
+  if (plan === 'accepted') return true;
+  return plan === 'managed' && ((r && r.actions) || []).some(a => a && !a.deleted && !a.hideFromPlan && actionStatusOf(a) === 'Accepted');
+}
 const intScore = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 1 && n <= 5 ? n : null; };
 export function holdOf(r, opts = {}) {
   const today = opts.today || new Date().toISOString().slice(0, 10);
@@ -323,21 +332,13 @@ export function holdOf(r, opts = {}) {
   const rated = !!(l && sv);
   const plan = planStateOf(r);
   const controls = controlStatusOf(r) !== 'None';
+  if (rated && clientAcceptedOf(r, plan)) return Object.assign({}, HOLD_STATES.held, { reasons: ['accepted by the client with the current controls'], accepted: true });
   const reasons = [];
   if (!rated) reasons.push('not yet scored');
   if (!controls && rated) reasons.push('above its residual target');
   if (plan === 'none' && rated && controls) reasons.push('no plan and not accepted');
   if (!rated || !controls || plan === 'none')
     return Object.assign({}, HOLD_STATES.notheld, { reasons: reasons.length ? reasons : ['no plan and not accepted'] });
-  if (plan === 'accepted') {
-    // A High or Critical risk run on acceptance alone is NOT assured: it used
-    // to count as Assured and as needing attention first at the same time.
-    const band = opts.band || null;
-    if (band === 'Critical' || band === 'High') {
-      return Object.assign({}, HOLD_STATES.slipping, { reasons: ['formally accepted, but acceptance alone is not a defensible answer for a ' + String(band).toLowerCase() + ' risk'], accepted: true });
-    }
-    return Object.assign({}, HOLD_STATES.held, { reasons: ['formally accepted with the current controls'], accepted: true });
-  }
   if (plan === 'managed' && r.reviewed) return Object.assign({}, HOLD_STATES.held, { reasons: ['plan delivered and signed off'] });
   const acts = ((r.actions) || []).filter(a => a && !a.deleted && (a.desc || a.owner || a.due));
   const open = acts.filter(a => { const st = actionStatusOf(a); return st !== 'Complete' && st !== 'Accepted'; });
@@ -358,7 +359,6 @@ export function holdBreachOf(band, hold) {
   // Uncontrolled on screen, yet never needing attention first.
   if (!band) return hold.k === 'notheld' ? 'not yet scored, so the response cannot be judged' : null;
   if (band === 'Critical' || band === 'High') {
-    if (hold.accepted) return band + ' risk is run on acceptance alone';
     if (hold.k === 'slipping' || hold.k === 'notheld') return band + ' risk is ' + hold.label.toLowerCase();
   } else if (band === 'Medium') {
     if (hold.k === 'notheld') return 'Medium risk is ' + hold.label.toLowerCase();
@@ -451,6 +451,37 @@ export function embedLinesOf(o) {
   if (e.owner) out.push({ label: 'Owned by', text: e.owner.name + (e.owner.role ? (' - ' + e.owner.role) : ''), home: EMBED_HOMES.owner });
   return out;
 }
+
+// ── The client's recorded acceptances on one risk - verbatim port of the
+//    app's _riskAcceptances / _riskAccLine. Printed with the risk wherever it
+//    is shown, never as a banner (Simon, 3 December 2026). A whole-risk
+//    acceptance keeps its reason in the description and closes the other
+//    rows with no reason: those fold into the one line with the reason. ──
+export const RISK_ACC_HEADING = 'Risk accepted by the client';
+const RISK_ACC_PREFIX = 'Risk accepted with current controls: ';
+export function riskAcceptancesOf(r, state) {
+  if (!r) return [];
+  const src = [];
+  (r.actions || []).forEach(a => { if (a && !a.deleted && !a.hideFromPlan && a.status === 'Accepted') src.push(a); });
+  ((state && Array.isArray(state.actionPlan)) ? state.actionPlan : []).forEach(a => { if (a && !a.deleted && a.riskId && a.riskId === r.id && a.status === 'Accepted') src.push(a); });
+  const rows = src.map(a => {
+    const desc = String(a.desc || '').trim();
+    let why = String(a.acceptReason || '').trim();
+    if (!why && desc.indexOf(RISK_ACC_PREFIX) === 0) why = desc.slice(RISK_ACC_PREFIX.length).trim();
+    return { who: String(a.acceptedBy || '').trim(), date: String(a.acceptDate || '').slice(0, 10), why, desc };
+  });
+  const out = [], seen = new Set();
+  rows.forEach(x => {
+    if (!x.why && rows.some(y => y !== x && y.why && y.who === x.who && y.date === x.date)) return;
+    const k = x.who + '|' + x.date + '|' + (x.why || x.desc); if (seen.has(k)) return; seen.add(k);
+    out.push(x);
+  });
+  return out.sort((p, q) => p.date.localeCompare(q.date));
+}
+export function acceptanceLineOf(x) {
+  return 'Accepted' + (x.who ? (' by ' + x.who) : '') + (x.date ? (' on ' + embedDate(x.date)) : '') + ': ' + (x.why || ((x.desc || 'this action') + ' (no reason recorded)'));
+}
+export function acceptanceLinesOf(r, state) { return riskAcceptancesOf(r, state).map(acceptanceLineOf); }
 
 export const REPORT_DOC_CODES = {
   companyProfile: 'CP', policySignoff: 'PSO', boardReport: 'BR', riskProfile: 'RP',

@@ -19,6 +19,7 @@ const ExcelJS = require('exceljs');
 const JSZip = require('jszip');
 const { parse, buildReport, buildFresh, peek } = require('../../lib/training-xlsx.js');
 
+// Since the subject menu (Simon, Dec 2026) the training matrix sits under People and training, so the suite opens that part of the screen.
 const R = reporter('Training matrix - leavers move to the Left tab on export');
 const { browser, page, errors } = await openApp({ width: 1366, height: 900 });
 const D = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
@@ -74,7 +75,7 @@ const idOf = last => page.evaluate(l => (S.trainingData.people.find(p => p.lastN
 const txt = c => { const v = c.value; if (v instanceof Date) return v.toISOString().slice(0, 10); if (v && typeof v === 'object') return JSON.stringify(v); return v == null ? '' : String(v); };
 const names = ws => { const out = []; ws.eachRow((row, r) => { if (r > 1 && txt(row.getCell(1))) out.push(txt(row.getCell(1))); }); return out.join(','); };
 
-await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring');
+await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring:training');
 await bridge();
 // ── upload: the matrix reads straight in ──
 await upload(FILE);
@@ -109,7 +110,7 @@ await upload(FILE);
 }
 // ── reload ──
 await page.reload({ waitUntil: 'networkidle0' }); await page.waitForFunction('typeof S === "object" && typeof switchTab === "function"'); await wait(page, 300);
-await page.evaluate(() => switchTab('monitoring')); await wait(page, 300); await bridge();
+await page.evaluate(() => switchTab('monitoring:training')); await wait(page, 300); await bridge();
 // ── export ──
 {
   await toasts();
@@ -153,7 +154,7 @@ await page.evaluate(() => switchTab('monitoring')); await wait(page, 300); await
 }
 // ── first use ──
 {
-  await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring'); await bridge();
+  await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring:training'); await bridge();
   const t = await page.evaluate(() => ({ none: document.getElementById('tab-monitoring').innerText.includes('No training data yet'), exp: !!document.querySelector('#tab-monitoring button[onclick="trainingExportXlsx()"]') }));
   R.ok(t.none && !t.exp, 'with no matrix yet there is nothing to export');
 }

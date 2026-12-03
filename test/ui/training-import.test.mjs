@@ -22,6 +22,7 @@ const require = createRequire(import.meta.url);
 const ExcelJS = require('exceljs');
 const { parse, layout, buildReport, buildFresh, peek } = require('../../lib/training-xlsx.js');
 
+// Since the subject menu (Simon, Dec 2026) the training matrix sits under People and training, so the suite opens that part of the screen.
 const R = reporter('Training matrix import - pick the tab, tick the tabs');
 const { browser, page, errors } = await openApp({ width: 1366, height: 900 });
 const D = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
@@ -89,7 +90,7 @@ const wiz = () => page.evaluate(() => { const ov = document.getElementById('xlsx
 const step2 = async () => { await page.waitForSelector('#xlsxMapOv #_mwGo', { timeout: 10000 }); await wait(page, 250); };
 const matrix = () => page.evaluate(() => ({ people: S.trainingData.people.length, tables: [...document.querySelectorAll('#tab-monitoring [data-keepscroll^="trn-"]')].map(d => ({ label: d.previousElementSibling.innerText.replace(/\s+/g, ' ').trim(), heads: [...d.querySelectorAll('thead th')].map(t => t.innerText.trim()).filter(Boolean), names: [...d.querySelectorAll('tbody tr td:first-child')].map(t => t.innerText.trim()) })) }));
 
-await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring');
+await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring:training');
 await bridge();
 // ══ 1. three dated tabs of one list ══
 await upload(DATED);
@@ -133,7 +134,7 @@ await upload(DATED);
 }
 // ── reload, then the same workbook again ──
 await page.reload({ waitUntil: 'networkidle0' }); await page.waitForFunction('typeof S === "object" && typeof switchTab === "function"'); await wait(page, 300);
-await page.evaluate(() => switchTab('monitoring')); await wait(page, 300); await bridge();
+await page.evaluate(() => switchTab('monitoring:training')); await wait(page, 300); await bridge();
 {
   const m = await matrix(); R.ok(m.people === 6 && m.tables.length === 2, 'after a reload the matrix is as left');
   calls.length = 0; await upload(DATED); await step2();
@@ -175,7 +176,7 @@ await page.evaluate(() => switchTab('monitoring')); await wait(page, 300); await
 }
 // ── first use ──
 {
-  await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring'); await bridge();
+  await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring:training'); await bridge();
   const t = await page.evaluate(() => ({ none: document.getElementById('tab-monitoring').innerText.includes('No training data yet'), up: !!document.querySelector('#tab-monitoring button[onclick="trainingUploadXlsx()"]') }));
   R.ok(t.none && t.up, 'with no matrix yet the upload is offered');
   await upload(DATED);

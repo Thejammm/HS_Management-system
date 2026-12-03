@@ -14,6 +14,7 @@
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, reporter } from './harness.mjs';
 
+// Since the subject menu (Simon, Dec 2026) Training records sits under People and training, so the suite opens that part of the screen.
 const R = reporter('Training records - one tile per employee, linked to sign-off');
 const { browser, page, errors } = await openApp();
 
@@ -25,7 +26,7 @@ await seed(page, {
       { id: 'c1', title: 'Electric and hybrid vehicle safety', type: 'Training / CPD', delivered: '2026-09-10', riskIds: [], source: { kind: 'cpdtopic', id: 'mvr-ev' } },
       { id: 'c2', title: 'H&S learning - September 2026', type: 'Training / CPD', delivered: '2026-09-12', riskIds: [], source: { kind: 'cpd', id: '2026-09' } } ],
     staff: [{ id: 's1', name: 'Mick Kane', role: 'Workshop Supervisor' }, { id: 's2', name: 'Priya Nair', role: 'Technician' }, { id: 's3', name: 'Chloe Barrett', role: 'Office' }],
-    signed: {}, log: [], logMigrated: true } }, 'documents');
+    signed: {}, log: [], logMigrated: true } }, 'documents:trn');
 await page.evaluate(() => { _psoRecord('s1', 'c1', 'acknowledged', { method: 'link' }); _psoRebuildSigned(); renderTrnRegister(); });
 await wait(page, 300);
 
@@ -88,7 +89,7 @@ await wait(page, 300);
     switchTab('signoff'); renderPolicySignoff();
     const cell = (sid, pid) => { const i = document.querySelector('#signoffContainer input[onchange*="\'' + sid + '\',\'' + pid + '\'"]'); return i ? { on: i.checked, file: /on file/.test(i.parentElement.innerText) } : null; };
     out.before = cell('s1', 'c2'); out.priyaBefore = cell('s2', 'c1'); out.polCol = cell('s1', 'p1');
-    switchTab('documents');
+    switchTab('documents:trn');
     const btn = [...document.querySelectorAll('#trn-s1 .trn-line button')].find(b => /Record as done/.test(b.textContent)); btn.click();
     const e = _psoTrail().filter(x => x.staffId === 's1' && x.policyId === 'c2').pop() || {};
     out.entry = { method: e.method, evidence: e.evidence, decl: e.declaration, how: PSO_HOW[e.method] };
@@ -110,7 +111,7 @@ await wait(page, 300);
 {
   const t = await page.evaluate(() => {
     const out = {};
-    switchTab('documents');
+    switchTab('documents:trn');
     const un = _trnrState().find(e => e.file === 'scan0002.png');
     const sel = document.querySelector('#trn-unmatched select'); sel.value = 's3'; sel.dispatchEvent(new Event('change'));
     out.moved = !document.getElementById('trn-unmatched') && [...document.querySelectorAll('#trn-s3 .trn-file')].some(f => /scan0002/.test(f.textContent));

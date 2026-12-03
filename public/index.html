@@ -3375,6 +3375,81 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
   </div>
 </div>
 
+<style>
+/* ══ The subject menu (redesign, 3 Dec 2026, the agreed draft 4b): a dark brand-grey bar with the
+      header's white fading into it, square and flat, teal for the open subject. ══ */
+:root{ --sj-side:#3d3d3d; --sj-side2:#4b4b4b; --sj-t:#dcdcdc; --sj-l:#555555; }
+[data-theme="dark"]{ --sj-side:#2a2a2a; --sj-side2:#3a3a3a; --sj-l:#444444; }
+#subjNav,#subjBar{ display:none; }
+body.subj-on .sidebar{ background:var(--sj-side); border-right-color:var(--sj-side); padding-top:0; }
+body.subj-on .sidebar::before{ content:''; display:block; height:30px; margin:0 -12px 8px; background:linear-gradient(180deg,var(--surface),var(--sj-side)); }
+body.subj-on .sidebar-nav{ display:none; }
+body.subj-on #subjNav{ display:flex; flex-direction:column; gap:1px; }
+.sj-item{ display:flex; align-items:center; gap:11px; width:100%; padding:8px 10px; margin:0; background:none; border:0; border-left:3px solid transparent; border-radius:0; color:var(--sj-t); font-family:inherit; font-size:13.5px; font-weight:500; line-height:1.3; text-align:left; cursor:pointer; }
+.sj-item svg{ width:17px; height:17px; flex:0 0 17px; }
+.sj-item:hover{ background:var(--sj-side2); color:#fff; }
+.sj-item.on{ background:var(--sj-side2); color:#fff; border-left-color:var(--accent); font-weight:600; }
+.sj-item.on svg{ color:var(--accent); }
+.sj-item:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.sj-cnt{ margin-left:auto; font-size:10.5px; font-weight:700; background:#c93c3c; color:#fff; padding:0 6px; line-height:17px; }
+.sj-grp{ font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#b5b5b5; padding:16px 13px 5px; border-top:1px solid var(--sj-l); margin-top:10px; }
+.sj-grp small{ display:block; font-weight:400; letter-spacing:0; text-transform:none; font-size:11px; margin-top:1px; }
+body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
+.sj-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+.sj-head{ display:flex; align-items:center; gap:10px; }
+.sj-head h1{ margin:0; font-size:22px; font-weight:700; letter-spacing:-.01em; color:var(--text); }
+.sj-head svg{ width:22px; height:22px; color:var(--accent-dark); }
+.sj-desc{ color:var(--text-muted); font-size:13px; margin-top:2px; }
+.sj-qa{ display:flex; gap:8px; flex-wrap:wrap; }
+.sj-tabs{ display:flex; flex-wrap:wrap; margin-top:14px; border-bottom:2px solid var(--text); }
+.sj-tabs button{ font-family:inherit; font-size:12.5px; font-weight:600; padding:9px 14px; background:var(--surface); border:1px solid var(--border); border-bottom:0; margin:0 -1px 0 0; border-radius:0; color:var(--text-muted); cursor:pointer; }
+.sj-tabs button:hover{ color:var(--text); }
+.sj-tabs button.on{ background:var(--text); border-color:var(--text); color:var(--surface); }
+/* Agreed removals (3 Dec 2026): the Overall H&S position and the risk summary tiles on the risk
+   profile, and its second Add an issue (the one on This month stays). */
+#riskScorePanel,#riskDashboard,#addIssueBtn{ display:none!important; }
+@media (max-width:900px){ body.subj-on .sidebar::before{ display:none; } }
+@media print{ #subjBar{ display:none!important; } }
+</style>
+<style>
+/* ══ This month (the agreed draft 4b): square, flat and ruled, uppercase labels. ══ */
+.tm-who{ font-size:12px; color:var(--text-muted); margin:-6px 0 12px; }
+.tm-banner{ background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--warning); padding:12px 16px; display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.tm-banner b{ display:block; font-size:14px; } .tm-banner span{ color:var(--text-muted); font-size:13px; }
+.tm-banner .btn{ margin-left:auto; border-radius:0; }
+.tm-kpis{ display:grid; grid-template-columns:repeat(4,1fr); background:var(--surface); border:1px solid var(--border); margin-bottom:14px; }
+.tm-kpi{ padding:12px 16px; border-right:1px solid var(--border); min-width:0; } .tm-kpi:last-child{ border-right:0; }
+.tm-kpi .l{ font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); }
+.tm-kpi .v{ font-size:26px; font-weight:700; line-height:1.2; color:var(--text); } .tm-kpi .v.bad{ color:var(--danger); }
+.tm-kpi .s{ font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tm-panel{ background:var(--surface); border:1px solid var(--border); margin-bottom:14px; }
+.tm-ph{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:11px 16px; border-bottom:1px solid var(--border); }
+.tm-ph b{ font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--text); } .tm-ph span{ font-size:11.5px; color:var(--text-muted); }
+.tm-areas{ display:grid; grid-template-columns:repeat(4,1fr); }
+.tm-ar{ padding:12px 16px 13px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); min-width:0; }
+.tm-ar:nth-child(4n){ border-right:0; } .tm-ar:nth-last-child(-n+4){ border-bottom:0; }
+.tm-ar.go{ cursor:pointer; } .tm-ar.go:hover{ background:var(--muted-bg); } .tm-ar.go:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.tm-ar .n{ font-size:11.5px; color:var(--text-muted); display:flex; justify-content:space-between; gap:6px; min-height:34px; }
+.tm-ar .n i{ font-style:normal; font-size:9.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
+.tm-ar .v{ font-size:22px; font-weight:700; margin-top:2px; color:var(--text); } .tm-ar .v small{ font-size:11.5px; font-weight:400; color:var(--text-muted); }
+.tm-bar{ height:5px; background:var(--muted-bg); margin:6px 0 5px; } .tm-bar i{ display:block; height:100%; }
+.tm-ar .f{ font-size:11px; color:var(--text-muted); }
+.tm-two{ display:grid; grid-template-columns:1.15fr 1fr; gap:14px; align-items:start; } .tm-two.one{ grid-template-columns:1fr; }
+.tm-li{ display:flex; gap:10px; padding:9px 16px; border-top:1px solid var(--border); align-items:flex-start; } .tm-ph + .tm-li{ border-top:0; }
+.tm-sq{ width:8px; height:8px; margin-top:6px; flex:0 0 8px; }
+.tm-t{ flex:1; min-width:0; } .tm-d{ font-weight:600; font-size:13px; color:var(--text); }
+.tm-src{ font-size:10px; color:var(--text-muted); letter-spacing:.06em; text-transform:uppercase; margin-top:1px; }
+.tm-li.done .tm-d{ color:var(--text-muted); text-decoration:line-through; }
+.tm-r{ font-size:11.5px; color:var(--text-muted); white-space:nowrap; } .tm-r.bad{ color:var(--danger); font-weight:600; }
+.tm-ask{ display:flex; gap:6px; margin-top:6px; } .tm-ask input{ flex:1; min-width:0; }
+.tm-pf{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 16px; border-top:1px solid var(--border); background:var(--muted-bg); font-size:11.5px; color:var(--text-muted); }
+.tm-pf input{ flex:1; min-width:0; }
+.tm-ask input, .tm-pf input{ font:inherit; font-size:12.5px; padding:6px 8px; border:1px solid var(--border); border-radius:0; background:var(--input-bg,var(--surface)); color:var(--text); }
+.tm-ask .btn, .tm-pf .btn{ border-radius:0; }
+.tm-none{ padding:14px 16px; color:var(--text-muted); font-size:13px; }
+@media (max-width:1100px){ .tm-areas{ grid-template-columns:repeat(2,1fr); } .tm-ar:nth-child(4n){ border-right:1px solid var(--border); } .tm-ar:nth-child(2n){ border-right:0; } .tm-ar:nth-last-child(-n+4){ border-bottom:1px solid var(--border); } .tm-ar:nth-last-child(-n+2){ border-bottom:0; } .tm-two{ grid-template-columns:1fr; } }
+@media (max-width:640px){ .tm-kpis{ grid-template-columns:repeat(2,1fr); } .tm-kpi:nth-child(2){ border-right:0; } .tm-kpi:nth-child(-n+2){ border-bottom:1px solid var(--border); } .tm-areas{ grid-template-columns:1fr; } .tm-ar{ border-right:0!important; } }
+</style>
 <!-- ══════════ APP SHELL: SIDEBAR + CONTENT ══════════ -->
 <div class="app-shell">
 <aside class="sidebar no-print" id="sidebar">
@@ -3394,7 +3469,9 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
     <div class="nav-phase" style="--ph:#0E8F7E"><div class="nav-phase-label"><b>4</b> Monitor</div><button class="tab-btn" data-tab="monitoring" onclick="switchTab('monitoring')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Assurance records</button><button class="tab-btn" data-tab="siteinsp" onclick="switchTab('siteinsp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg> Process assurance <span class="tb-badge" id="badgeSiteInsp"></span></button><div class="nav-phase-note" id="navLinkedNote">Inspection app (linked clients)</div><button class="tab-btn" data-tab="actions" onclick="switchTab('actions')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Actions <span class="tb-badge" id="badgeActions"></span></button><button class="tab-btn" data-tab="monthly" onclick="switchTab('monthly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg> Monthly report</button></div>
     <div class="nav-phase" style="--ph:#16A34A"><div class="nav-phase-label"><b>5</b> Review</div><button class="tab-btn" data-tab="journey" onclick="switchTab('journey')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg> Risk pathway</button><button class="tab-btn" data-consultant data-tab="review" onclick="switchTab('review')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Consultant review <span class="tb-badge" id="badgeReview"></span></button><button class="tab-btn" data-tab="reports" onclick="switchTab('reports')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> Reports</button><button class="tab-btn" data-tab="cas" onclick="switchTab('cas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg> Accreditation</button></div>
     <div class="nav-phase nav-phase-tools"><div class="nav-phase-label">Tools</div><button class="tab-btn" data-tab="setup" onclick="switchTab('setup')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</button><button class="tab-btn" data-tab="links" onclick="switchTab('links')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Quick links</button><button class="tab-btn" data-consultant data-tab="audit" onclick="switchTab('audit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Consultants audit</button><button class="tab-btn" data-consultant data-tab="triage" onclick="switchTab('triage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> Triage</button><button class="tab-btn" data-tab="admin" id="navAdmin" data-consultant="1" onclick="switchTab('admin')" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.4-7.66 8.95a1 1 0 0 1-.67 0C7.5 20.4 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Admin</button></div>
+    <div class="nav-phase"><button class="tab-btn" data-tab="month" onclick="switchTab('month')">This month</button><button class="tab-btn" data-tab="sheets" onclick="switchTab('sheets')">Sheets</button><button class="tab-btn" data-consultant data-tab="restore" onclick="switchTab('restore')">Restore and bin</button></div>
   </nav>
+  <div id="subjNav" class="no-print" role="navigation" aria-label="Subjects"></div>
 </aside>
 <div class="sidebar-sizer no-print" id="sidebarSizer" title="Drag to make the sidebar wider or narrower (double-click to reset)"></div>
 <div class="sidebar-backdrop no-print" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
@@ -3429,6 +3506,8 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
 </div>
 
 <main>
+  <div id="subjBar" class="no-print"></div>
+  <div id="tab-month" class="tab-panel"><div id="monthRoot"></div></div>
 
   <!-- ══════════════════════════════════════
        TAB 0 - COCKPIT (client home)
@@ -3796,7 +3875,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
   </div>
 
   <div id="tab-risk" class="tab-panel">
-    <div class="card no-print" style="margin-bottom:14px;">
+    <div class="card no-print" data-sub="register" style="margin-bottom:14px;">
       <div class="card-body" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">
         <div style="flex:1 1 340px;font-size:13px;color:var(--text-muted);line-height:1.55;" id="riskRegisterIntro">
           <strong style="color:var(--text);">This screen builds the client's risk picture.</strong>
@@ -3810,11 +3889,11 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
     </div>
 
     <!-- SUMMARIES - always at the top -->
-    <div id="discoveryPanel"></div>
-    <div id="riskScorePanel"></div>
-    <div id="riskDashboard"></div>
+    <div id="discoveryPanel" data-sub="discovery"></div>
+    <div id="riskScorePanel" data-sub="gone"></div>
+    <div id="riskDashboard" data-sub="gone"></div>
 
-    <div id="riskRegisterView">
+    <div id="riskRegisterView" data-sub="register">
       <!-- 1 · Add & complete the risks -->
       <details class="coll wf-sec" id="wfRegister">
         <summary><h3>Risks - add &amp; complete the profile</h3><span class="coll-meta" id="wfRegisterMeta"></span></summary>
@@ -4102,7 +4181,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
   </div>
 
   <div id="tab-documents" class="tab-panel">
-    <div class="card no-print" style="margin-bottom:18px;">
+    <div class="card no-print" data-sub="docs" style="margin-bottom:18px;">
       <div class="card-band"><h3><span class="dot">●</span> Document register</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm no-print" onclick="suggestDocumentsFromApp()" title="Build the register list from what the app already holds for this client - policy, insurance, registers and reports. You fill in locations and review dates.">⚙ Suggest from the app</button>
@@ -4114,12 +4193,12 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
         <div id="docSummary" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"></div>
       </div>
     </div>
-    <div id="documentsContainer"></div>
-    <div id="evidenceRegister"></div>
+    <div id="documentsContainer" data-sub="docs"></div>
+    <div id="evidenceRegister" data-sub="evidence"></div>
 
     <!-- Risk assessment register (moved here from Assurance records so staff
          logins can read it - the Documents tab is in the employee view) -->
-    <div class="card no-print" style="margin:26px 0 16px;" id="raRegTools">
+    <div class="card no-print" style="margin:26px 0 16px;" id="raRegTools" data-sub="ra">
       <div class="card-band"><h3><span class="dot">●</span> Risk assessment register</h3>
         <span class="badge badge-muted" id="raRegBadge"></span>
       </div>
@@ -4146,12 +4225,12 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
         </div>
       </div>
     </div>
-    <div id="raRegisterContainer"></div>
+    <div id="raRegisterContainer" data-sub="ra"></div>
 
     <!-- Inspection reports (Simon, 2026-09-29): the RA register's folder index,
          for the client's folder of inspection reports - each PDF is read on
          this computer and its tile carries the report's own summary. -->
-    <div class="card no-print" style="margin:26px 0 16px;" id="insrTools">
+    <div class="card no-print" style="margin:26px 0 16px;" id="insrTools" data-sub="insr">
       <div class="card-band"><h3><span class="dot">●</span> Inspection reports</h3>
         <span class="badge badge-muted" id="insrBadge"></span>
       </div>
@@ -4176,12 +4255,12 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
         </div>
       </div>
     </div>
-    <div id="insrContainer"></div>
+    <div id="insrContainer" data-sub="insr"></div>
 
     <!-- Training records (Simon, 2026-09-30): the third folder index - the
          client's training records and certificates, one tile per employee on
          the sign-off register, against the CPD and training issued there. -->
-    <div class="card no-print" style="margin:26px 0 16px;" id="trnrTools">
+    <div class="card no-print" style="margin:26px 0 16px;" id="trnrTools" data-sub="trn">
       <div class="card-band"><h3><span class="dot">●</span> Training records</h3>
         <span class="badge badge-muted" id="trnrBadge"></span>
       </div>
@@ -4207,7 +4286,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
         </div>
       </div>
     </div>
-    <div id="trnrContainer"></div>
+    <div id="trnrContainer" data-sub="trn"></div>
   </div>
 
   <!-- ══════════════════════════════════════
@@ -4227,10 +4306,10 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
        TAB - CAS / ACCREDITATION
   ══════════════════════════════════════ -->
   <div id="tab-cas" class="tab-panel">
-    <div id="accredJourney"></div>
-    <div id="membershipsPanel"></div>
-    <div id="evidenceAuditContainer"></div>
-    <details id="casLegacy">
+    <div id="accredJourney" data-sub="accred"></div>
+    <div id="membershipsPanel" data-sub="certs"></div>
+    <div id="evidenceAuditContainer" data-sub="accred"></div>
+    <details id="casLegacy" data-sub="accred">
       <summary>Common Assessment Standard (Build UK) - the earlier criterion-by-criterion assessment</summary>
     <div class="card no-print" style="margin-bottom:18px;">
       <div class="card-band"><h3><span class="dot">●</span> Accreditation readiness</h3>
@@ -4247,7 +4326,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
     </div>
     <div id="casContainer"></div>
     </details>
-    <div id="approvedPartner"></div>
+    <div id="approvedPartner" data-sub="partner"></div>
   </div>
 
   <!-- ══════════════════════════════════════
@@ -4910,7 +4989,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
     .ql-empty{grid-column:1/-1;color:var(--text-muted);font-size:13px;}
   </style>
   <div id="tab-monitoring" class="tab-panel">
-    <div class="card no-print" style="margin-bottom:18px;">
+    <div class="card no-print" data-sub="figures" style="margin-bottom:18px;">
       <div class="card-band"><h3><span class="dot">●</span> Assurance records</h3>
         <span class="badge badge-muted">Monthly capture, quarterly review</span>
       </div>
@@ -4934,13 +5013,13 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
         </div>
       </div>
     </div>
-    <div id="monitoringContainer"></div>
-    <div id="riskAssurance"></div>
-    <div id="incidentPanel"></div>
-    <div id="decisionPanel"></div>
-    <div id="supplyPanel"></div>
-    <div id="ohPanel"></div>
-    <div id="bsPanel"></div>
+    <div id="monitoringContainer" data-sub="figures statutory training" data-sjsplit></div>
+    <div id="riskAssurance" data-sub="indicators"></div>
+    <div id="incidentPanel" data-sub="incidents"></div>
+    <div id="decisionPanel" data-sub="meetings"></div>
+    <div id="supplyPanel" data-sub="supply"></div>
+    <div id="ohPanel" data-sub="oh"></div>
+    <div id="bsPanel" data-sub="bs"></div>
     <!-- The Risk assessment register lived here; it now sits at the bottom of
          the Documents tab, where employee logins can read it too. -->
   </div>
@@ -5070,8 +5149,8 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
        TAB 3 - MONTHLY REPORT
   ══════════════════════════════════════ -->
   <div id="tab-monthly" class="tab-panel">
-    <div id="serviceCalendar"></div>
-    <div class="card no-print" style="margin-bottom:20px;">
+    <div id="serviceCalendar" data-sub="cal"></div>
+    <div class="card no-print" data-sub="insp" style="margin-bottom:20px;">
       <div class="card-band"><h3><span class="dot">●</span> Report filters</h3></div>
       <div class="card-body">
         <div class="field-grid" style="margin-bottom:14px;">
@@ -5131,7 +5210,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
     </div>
 
     <!-- PDF options panel - shown before generating -->
-    <div id="pdfOptionsPanel" style="display:none;margin-bottom:20px;">
+    <div id="pdfOptionsPanel" data-sub="insp" style="display:none;margin-bottom:20px;">
       <div class="card">
         <div class="card-band"><h3><span class="dot">●</span> PDF report options</h3></div>
         <div class="card-body">
@@ -5175,7 +5254,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
       </div>
     </div>
 
-    <div id="monthlyContainer"></div>
+    <div id="monthlyContainer" data-sub="insp"></div>
   </div>
 
 
@@ -5515,6 +5594,12 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
       </div>
     </div>
 
+    </div> <!-- /consultantContent -->
+  </div> <!-- /tab-setup -->
+
+  <!-- ══════════ RESTORE AND BIN (redesign, Dec 2026): every way back in one place ══════════ -->
+  <div id="tab-restore" class="tab-panel">
+    <div id="restoreData"></div>
       <!-- ══════════ RESTORE A PREVIOUS VERSION ══════════ -->
       <div class="card no-print" style="margin-bottom:18px;">
         <div class="card-band"><h3><span class="dot">●</span> Restore a previous version</h3></div>
@@ -5529,9 +5614,11 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
           <div id="restorePointsBody"><div class="ck-pending">Not loaded yet.</div></div>
         </div>
       </div>
+    <div id="restoreBin"></div>
+  </div>
 
-    </div> <!-- /consultantContent -->
-  </div> <!-- /tab-setup -->
+  <!-- ══════════ SHEETS: the Top 5, Legal duties and Risk action sheets ══════════ -->
+  <div id="tab-sheets" class="tab-panel"><div id="sheetsHost"></div></div>
 
   <!-- ══════════ ADMIN TAB (consultant only) ══════════ -->
   <style>
@@ -6498,7 +6585,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   populateBrandingForm();
   renderManagerDashboard(); // hidden by default - shown when signed in
   applyViewMode();          // show the view switch (consultant default)
-  switchTab('cockpit');     // open on the Cockpit, not the Inspection tab
+  switchTab(_homeTab());    // open on This month (the cockpit where the subject menu is off), not the Inspection tab
 
   // ── Auth boot: see if a session cookie is still valid ──
   // The Sign In button is shown by default; if we find a session, we
@@ -6619,6 +6706,9 @@ function toggleSidebar(force){
   if(bd) bd.classList.toggle('open', open);
 }
 function switchTab(id) {
+  // 'monitoring:bs' opens that part of a split screen (the subject menu); the part is
+  // read once by _sjSync, then dropped.
+  if(typeof id==='string' && id.indexOf(':')>0){ const p=id.split(':'); id=p[0]; _sjWant=p[1]||''; }
   // The employee view never leaves its own tabs, whatever link was clicked.
   if(typeof _empView==='function' && _empView() && typeof EMPLOYEE_TABS!=='undefined' && !EMPLOYEE_TABS.includes(id)) return;
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
@@ -6655,6 +6745,10 @@ function switchTab(id) {
   if(id==='audit')    { renderAuditSections(); populateAuditForm(); if(typeof renderAuditProgress==='function') renderAuditProgress(); }
   if(id==='setup')    { showSetupTab(); }
   if(id==='admin')    { renderAdminPane(); }
+  if(id==='restore')  { renderRestoreTab(); }
+  if(id==='month')    { renderThisMonth(); }
+  if(id==='sheets')   { renderSheetsTab(); }
+  try{ _sjSync(id); }catch(e){ console.error('subject menu', e); }   // the subject menu follows, and shows only the part of a split screen the tab is about
   try{ window._sectionRail && window._sectionRail.build(); }catch(e){}
 }
 
@@ -14792,14 +14886,14 @@ function applyViewMode(){
   });
   const active = document.querySelector('.tab-btn.active');
   if(insp && active && !EMPLOYEE_TABS.includes(active.getAttribute('data-tab'))){ switchTab('signoff'); }
-  if(mode==='management' && active && active.getAttribute('data-tab')==='admin'){ switchTab('cockpit'); }
+  if(mode==='management' && active && active.getAttribute('data-tab')==='admin'){ switchTab(_homeTab()); }
   if(active){
     const _at=active.getAttribute('data-tab');
     // Settings is consultant furniture, so the client and employee views are
     // sent away from it - but NOT the signed-out offline copy, which is the
     // consultant's own. Testing "not a consultant" would have evicted that too.
     const _hideSetup = insp || ((Auth.user()?.role||'consultant') !== 'consultant');
-    if(_at==='inspection' || (_at==='setup' && _hideSetup) || (!_linkedShow && (_at==='actions'||(_at==='monthly'&&!_hasPkg)))) switchTab(insp?'signoff':'cockpit');
+    if(_at==='inspection' || (_at==='setup' && _hideSetup) || (!_linkedShow && (_at==='actions'||(_at==='monthly'&&!_hasPkg)))) switchTab(insp?'signoff':_homeTab());
   }
   if(insp){ const cp=document.getElementById('consultantPicker'); if(cp) cp.classList.remove('on'); }
   const ib=document.getElementById('inspectorBar'); if(ib) ib.classList.toggle('on', insp && _canSwitchView());
@@ -14816,6 +14910,7 @@ function applyViewMode(){
   try{ if(typeof renderRaRegister==='function') renderRaRegister(); }catch(e){}             // RA register locks down in the employee view
   try{ if(typeof renderInsrRegister==='function') renderInsrRegister(); }catch(e){}         // so do the inspection reports
   try{ if(typeof renderTrnRegister==='function') renderTrnRegister(); }catch(e){}           // and the training records hide
+  try{ _sjApplyMode(); }catch(e){ console.error('subject menu', e); }   // the subject menu follows the view
 }
 
 // Consultant dial-in is READ-WRITE: when Simon picks a client to work on, his
@@ -14946,7 +15041,7 @@ async function enterConsultantView(tenantId, name, config){
   _applyConsultantChrome();
   _stopOwnPoll();            // dial-in uses its own read-only poll
   _startConsultantPoll();
-  switchTab('cockpit');
+  switchTab(_homeTab());
   showToast('✎ Working on ' + name,'info');
 }
 
@@ -15242,7 +15337,7 @@ function _pkgCard(dis){
         <div class="co-field"><label>Package</label><div class="fs-seg">${btns}</div></div>
         <div class="co-field"><label>Calendar starts</label><input type="month" value="${esc(c.start)}"${dis || (cons ? '' : ' disabled')} onchange="setPkg('start',this.value)"></div>
       </div>
-      ${c.id ? `<div style="margin-top:10px;"><button type="button" class="acj-link" onclick="switchTab('monthly')">Open the service calendar on the Monthly tab</button></div>` : ''}
+      ${c.id ? `<div style="margin-top:10px;"><button type="button" class="acj-link" onclick="switchTab('monthly:cal')">Open the service calendar</button></div>` : ''}
     </div></div>`;
 }
 function setPkg(field, v){
@@ -15770,12 +15865,12 @@ const COCKPIT_WIDGETS = {
   riskMaturityOnly: { id:'riskMaturityOnly', label:'H&S control maturity (only)', group:'Feature', defaultOff:true, render:x=>`<div class="ckx-panel" style="margin-bottom:18px;"><div data-riskpanel="maturity">${_riskPanelHTML({heading:true,only:'maturity'})}</div></div>` },
   cardBuildSafety: { id:'cardBuildSafety', label:'Building safety', group:'Card', defaultOff:true, render:x=>{
       const st=(typeof _bsStats==='function')?_bsStats():{total:0};
-      if(!st.total) return _ckMod('Building safety', _ckPend('No building has been through the higher-risk test.')+'<button class="ck-link" onclick="switchTab(\'monitoring\')">Open the register</button>');
+      if(!st.total) return _ckMod('Building safety', _ckPend('No building has been through the higher-risk test.')+'<button class="ck-link" onclick="switchTab(\'monitoring:bs\')">Open the register</button>');
       if(!st.inScope) return _ckMod('Building safety', `
         <div class="ck-row"><span>Assessed</span><span style="font-weight:600;">${st.total} building${st.total!==1?'s':''}</span></div>
         <div class="ck-row"><span>Higher-risk</span><span style="color:var(--success);font-weight:600;">none in scope</span></div>
         ${st.unknown?`<div class="ck-row"><span>Not yet tested</span><span style="color:var(--warning);font-weight:600;">${st.unknown}</span></div>`:''}
-        <button class="ck-link" onclick="switchTab('monitoring')">Open the register</button>`);
+        <button class="ck-link" onclick="switchTab('monitoring:bs')">Open the register</button>`);
       return _ckMod('Building safety', `
         <div class="ck-row"><span>Higher-risk buildings</span><span style="font-weight:600;">${st.inScope} of ${st.total}</span></div>
         <div class="ck-row"><span>Duties outstanding</span><span style="color:${st.gaps?'var(--danger)':'inherit'};font-weight:600;">${st.gaps}</span></div>
@@ -15785,30 +15880,30 @@ const COCKPIT_WIDGETS = {
     } },
   cardHealthSurv: { id:'cardHealthSurv', label:'Health surveillance', group:'Card', defaultOff:true, render:x=>{
       const st=(typeof _ohStats==='function')?_ohStats():{total:0};
-      if(!st.total) return _ckMod('Health surveillance', _ckPend('Nobody is on the register yet.')+'<button class="ck-link" onclick="switchTab(\'monitoring\')">Open the register</button>');
+      if(!st.total) return _ckMod('Health surveillance', _ckPend('Nobody is on the register yet.')+'<button class="ck-link" onclick="switchTab(\'monitoring:oh\')">Open the register</button>');
       return _ckMod('Health surveillance', `
         <div class="ck-row"><span>Under surveillance</span><span style="font-weight:600;">${st.people} employee${st.people!==1?'s':''}</span></div>
         <div class="ck-row"><span>Overdue</span><span style="color:${st.overdue?'var(--danger)':'inherit'};font-weight:600;">${st.overdue}${st.soon?(' · '+st.soon+' due soon'):''}</span></div>
         <div class="ck-row"><span>Outcomes to act on</span><span style="color:${st.needsAction?'var(--warning)':'inherit'};font-weight:600;">${st.needsAction}</span></div>
-        <button class="ck-link" onclick="switchTab('monitoring')">Open the register</button>`);
+        <button class="ck-link" onclick="switchTab('monitoring:oh')">Open the register</button>`);
     } },
   cardSupply:     { id:'cardSupply', label:'Supply chain', group:'Card', defaultOff:true, render:x=>{
       const st=(typeof _supplyStats==='function')?_supplyStats():{total:0};
-      if(!st.total) return _ckMod('Supply chain', _ckPend('No partners on the register yet.')+'<button class="ck-link" onclick="switchTab(\'monitoring\')">Open the register</button>');
+      if(!st.total) return _ckMod('Supply chain', _ckPend('No partners on the register yet.')+'<button class="ck-link" onclick="switchTab(\'monitoring:supply\')">Open the register</button>');
       return _ckMod('Supply chain', `
         <div class="ck-row"><span>On the register</span><span style="font-weight:600;">${st.total}${st.approved?(' · '+st.approved+' approved'):''}</span></div>
         <div class="ck-row"><span>Insurance expired</span><span style="color:${st.insExpired?'var(--danger)':'inherit'};font-weight:600;">${st.insExpired}${st.insSoon?(' · '+st.insSoon+' expiring'):''}</span></div>
         <div class="ck-row"><span>Checks outstanding</span><span style="color:${st.incomplete?'var(--warning)':'inherit'};font-weight:600;">${st.incomplete}</span></div>
-        <button class="ck-link" onclick="switchTab('monitoring')">Open the register</button>`);
+        <button class="ck-link" onclick="switchTab('monitoring:supply')">Open the register</button>`);
     } },
   cardDecisions:  { id:'cardDecisions', label:'Management decisions', group:'Card', defaultOff:true, render:x=>{
       const st=(typeof _decisionStats==='function')?_decisionStats():{total:0};
-      if(!st.total) return _ckMod('Management decisions', _ckPend('No decisions recorded yet.')+'<button class="ck-link" onclick="switchTab(\'monitoring\')">Open the register</button>');
+      if(!st.total) return _ckMod('Management decisions', _ckPend('No decisions recorded yet.')+'<button class="ck-link" onclick="switchTab(\'monitoring:meetings\')">Open the register</button>');
       return _ckMod('Management decisions', `
         <div class="ck-row"><span>Recorded</span><span style="font-weight:600;">${st.total}</span></div>
         <div class="ck-row"><span>Still open</span><span style="color:${st.open?'var(--warning)':'inherit'};font-weight:600;">${st.open}${st.overdue?(' · '+st.overdue+' overdue'):''}</span></div>
         <div class="ck-row"><span>Delivered</span><span style="color:${st.pctDelivered===100?'var(--success)':'inherit'};font-weight:600;">${st.delivered}${st.pctDelivered!=null?(' · '+st.pctDelivered+'%'):''}</span></div>
-        <button class="ck-link" onclick="switchTab('monitoring')">Open the register</button>`);
+        <button class="ck-link" onclick="switchTab('monitoring:meetings')">Open the register</button>`);
     } },
   cardRiskPriorities:{ id:'cardRiskPriorities', label:'Risk priorities', group:'Card', render:x=>{
       const nSif=x.RD.sif.length, nUnc=x.RD.sifUncontrolled.length;
@@ -15834,8 +15929,8 @@ const COCKPIT_WIDGETS = {
         <div class="ck-row"><span>Near misses (${x.monLabel})</span><span style="font-weight:600;">${x.monData.nearMisses??'-'}</span></div>
         <div class="ck-row"><span>RIDDORs</span><span style="color:${(+x.monData.riddors)?'var(--danger)':'inherit'};font-weight:600;">${x.monData.riddors??'-'}</span></div>
         <div class="ck-row"><span>Lost-time injuries</span><span style="color:${(+x.monData.lostTime)?'var(--danger)':'inherit'};font-weight:600;">${x.monData.lostTime??'-'}</span></div>
-        <button class="ck-link" onclick="switchTab('monitoring')">Open monitoring</button>`
-      : _ckPend('No indicators recorded for '+x.monLabel+' yet.') + `<button class="ck-link" onclick="switchTab('monitoring')">Open monitoring</button>`) },
+        <button class="ck-link" onclick="switchTab('monitoring:figures')">Open monitoring</button>`
+      : _ckPend('No indicators recorded for '+x.monLabel+' yet.') + `<button class="ck-link" onclick="switchTab('monitoring:figures')">Open monitoring</button>`) },
   cardAccreditation:{ id:'cardAccreditation', label:'Accreditation readiness', group:'Card', render:x=>_ckMod('Accreditation readiness', x.cas.assessed ? `
         <div class="ck-big" style="color:${x.cas.pctReady==null?'inherit':x.cas.pctReady>=80?'var(--success)':x.cas.pctReady>=50?'var(--warning)':'var(--danger)'};">${x.cas.pctReady==null?'-':x.cas.pctReady+'%'}</div>
         <div class="ck-row"><span>Ready</span><span style="font-weight:600;">${x.cas.ready} of ${x.cas.assessable}</span></div>
@@ -17542,15 +17637,20 @@ function _raiseFlash(btnId){
     setTimeout(()=>{ const b2=document.getElementById(btnId); if(b2){ b2.classList.remove('btn-raised'); b2.textContent=old; } }, 2600);
   }, 30);
 }
+// A free action on the plan (not tied to a risk or a duty): the one way it is made.
+function _execAddFree(desc, source, label){
+  if(!Array.isArray(S.actionPlan)) S.actionPlan=[];
+  const it={ id:_reqUid('act'), desc:String(desc).trim(), owner:'', due:'', status:'Not started', priority:'', source:source||'Added directly', sourceLabel:label||'' };
+  if(typeof _stamp==='function') _stamp(it,'created');
+  S.actionPlan.push(it);
+  return it;
+}
 function raiseExecAction(source, label, btnId){
   if(_blockIfReadOnly()) return;
   const desc = (typeof prompt==='function') ? prompt('What action needs doing? (You can set the target date in the execution plan.)', '') : '';
   if(desc===null) return;                 // cancelled
   if(!String(desc).trim()){ if(typeof showToast==='function') showToast('No description entered - nothing added','info'); return; }
-  if(!Array.isArray(S.actionPlan)) S.actionPlan=[];
-  const it={ id:_reqUid('act'), desc:String(desc).trim(), owner:'', due:'', status:'Not started', priority:'', source:source||'Added directly', sourceLabel:label||'' };
-  if(typeof _stamp==='function') _stamp(it,'created');
-  S.actionPlan.push(it);
+  _execAddFree(desc, source, label);
   saveData(); _refreshActionViews();
   if(typeof showToast==='function') showToast('✓ Action added to the execution plan - set its target date there','success');
   _raiseFlash(btnId);
@@ -17569,6 +17669,7 @@ function _refreshActionViews(){
   try{ if(active('tab-requirements') && typeof renderRequirements==='function') _keepScroll(renderRequirements); }catch(e){}
   try{ if(active('tab-review') && typeof _revActBodyHTML==='function'){ const t=document.getElementById('revActBody'); if(t) t.innerHTML=_revActBodyHTML(); } }catch(e){}
   try{ if(active('tab-works') && typeof renderWorksNow==='function') _keepScroll(renderWorksNow); }catch(e){}
+  try{ if(active('tab-month') && typeof renderThisMonth==='function') _keepScroll(renderThisMonth); }catch(e){}
   try{ if(active('tab-ladder') && typeof renderLadder==='function') _keepScroll(renderLadder); }catch(e){}
   updateActionBadges();
 }
@@ -17879,8 +17980,7 @@ function renderExecPlan(){
         <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">The work the business has closed off - something to be proud of, and the evidence behind the way each risk is now managed. Nothing here is ever deleted. Open any one of them to see, or record, what keeps it in place.</div>
         ${fDelivered.length?epTable(fDelivered.slice().sort((a,b)=>String(b.resolvedDate||'').localeCompare(String(a.resolvedDate||''))),true):`<div class="ck-pending" style="padding:4px 0;">Nothing delivered matches the filters.</div>`}
       </div>
-    </div>`:''}
-    ${_deletedActionsHTML()}`;
+    </div>`:''}`;
 }
 // How the plan is read. View state only, never saved - like the column filters.
 var _epGroupBy='risk';      // one block a risk, in the ladder's order (Simon, 6 Nov 2026). Risk theme, Target date and Risk level are a click away
@@ -20414,7 +20514,7 @@ function _complScored(RD){
   sig.push(_complSignal(true,reqPend,'legal duties not yet assessed','Legal duties',"switchTab('requirements')"));
   const as=S.riskAssurance||{}; const monPop=['leading','lagging','assurance'].some(k=>Array.isArray(as[k])&&as[k].length);
   sig.push({ scored:true, clear:monPop, count:'-', label:'monitoring indicators not populated', goLabel:'Set indicators',
-    go:"switchTab('monitoring'); setTimeout(()=>{ const el=document.getElementById('riskAssurance'); if(el) el.scrollIntoView({behavior:'smooth'}); },350)" });
+    go:"switchTab('monitoring:indicators'); setTimeout(()=>{ const el=document.getElementById('riskAssurance'); if(el) el.scrollIntoView({behavior:'smooth'}); },350)" });
   return sig;
 }
 // Listed, never counted - see the note above. Each is wrapped because it walks
@@ -27536,6 +27636,346 @@ function _navBuild(){
 }
 
 // ══════════════════════════════════════════════════════════════
+//  THE SUBJECT MENU (Simon, 3 December 2026: Compass was "far too complex to
+//  step into"; the agreed draft 4b). The sidebar is named by subject, one
+//  level, about a dozen items, and each subject opens a strip of tabs. Every
+//  tab is a screen, or one part of a screen, that already exists: nothing is
+//  rebuilt, only the way in changes.
+//  - The old buttons stay in the page, hidden, and remain the one place that
+//    says who may see what (applyViewMode): a tab shows only when its old
+//    button would have.
+//  - A split screen (Assurance records, Documents, Accreditation, the Risk
+//    profile, the Monthly report) shows only the part its tab is about: each
+//    part carries data-sub, and the panel carries data-sjsub while it is open.
+//  - The staff view keeps the old list, unchanged.
+// ══════════════════════════════════════════════════════════════
+// tabs: [label, panel, part of the panel (data-sub), shown only when ('linked' | 'pkg')]
+const SUBJECTS=[
+  { k:'month', n:'This month', ic:'month', d:'Where the client stands, what is with them and what to ask next.', dc:'Where you stand and what we have asked you to do.', tabs:[['This month','month']] },
+  { k:'asks', n:'Asks and actions', ic:'asks', badge:'badgeExecPlan', d:'Everything asked of the client, the sheets that go to them and the meetings.', tabs:[['Plan','execplan'],['Sheets','sheets'],['Meetings','monitoring','meetings'],['From inspections','actions']] },
+  { k:'risks', n:'Risks', ic:'risk', d:'The risk register, the ranking and each risk’s pathway.', tabs:[['Register','risk','register'],['Ranking','ladder'],['Pathway','journey']] },
+  { k:'legal', n:'Legal duties', ic:'legal', d:'The duties that apply to the business and whether each is met.', tabs:[['Legal duties','requirements']] },
+  { k:'checks', n:'Checks and inspections', ic:'checks', badge:'badgeSiteInsp', d:'Statutory checks, inspections, process assurance, the supply chain and building safety.', tabs:[['Statutory checks','monitoring','statutory'],['Process assurance','siteinsp'],['Inspections','monthly','insp','linked'],['Inspection reports','documents','insr'],['Supply chain','monitoring','supply'],['Building safety','monitoring','bs']] },
+  { k:'incidents', n:'Incidents', ic:'incident', d:'The incident register, the monthly figures and the indicators.', tabs:[['Incident register','monitoring','incidents'],['Monthly figures','monitoring','figures'],['Indicators','monitoring','indicators']] },
+  { k:'people', n:'People and training', ic:'people', d:'Sign-offs, training, toolbox talks, CPD and health surveillance.', tabs:[['Sign-off register','signoff'],['Training matrix','monitoring','training'],['Training records','documents','trn'],['Toolbox talks','toolbox'],['CPD library','cpd'],['Health surveillance','monitoring','oh']] },
+  { k:'docs', n:'Documents', ic:'doc', d:'The document register and the risk assessment register.', tabs:[['Document register','documents','docs'],['Risk assessment register','documents','ra']] },
+  { k:'company', n:'The company', ic:'company', d:'Who they are, what the discovery questions found and how they work now.', tabs:[['Company setup','company'],['Discovery questions','risk','discovery'],['How we work now','works']] },
+  { k:'accred', n:'Accreditation', ic:'accred', d:'The accreditation journey, the evidence register and the certificates held.', tabs:[['Accreditation','cas','accred'],['Evidence register','documents','evidence'],['Certificates held','cas','certs']] },
+  { k:'reports', n:'Reports', ic:'reports', d:'Every report and PDF.', tabs:[['All reports','reports']] },
+  { k:'notes', n:'Notes and review', ic:'notes', desk:true, d:'Your own notes, reviews and audits. The client never sees these.', tabs:[['Triage','triage'],['Consultant review','review'],['Consultants audit','audit'],['Maturity level','maturity'],['Approved Partner evidence','cas','partner'],['Cockpit','cockpit']] },
+  { k:'settings', n:'Settings and admin', ic:'settings', desk:true, d:'Settings, logins, linked apps, the AHS service and every way back.', tabs:[['Settings','setup'],['Admin','admin'],['Quick links','links'],['AHS service','monthly','cal','pkg'],['Restore and bin','restore'],['How to use Compass','howto']] }
+];
+// What a link from another screen opens when it names a split screen and no tab.
+const _SJ_DEF={ monitoring:'statutory', documents:'docs', cas:'accred', risk:'register', monthly:'insp' };
+const _SJ_IC={
+  month:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  asks:'<path d="M11 6h10M11 12h10M11 18h10"/><path d="m3 6 2 2 3-3M3 12l2 2 3-3M3 18l2 2 3-3"/>',
+  risk:'<path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.01"/>',
+  legal:'<path d="M12 3v18M6 21h12M4 7h16"/><path d="m4 7-2.5 6h5L4 7zM20 7l-2.5 6h5L20 7z"/>',
+  checks:'<rect x="5" y="4" width="14" height="17"/><path d="M9 2h6v4H9z"/><path d="m9 13 2 2 4-4"/>',
+  incident:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v.01"/>',
+  people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.8 3.5 6"/>',
+  doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/>',
+  company:'<path d="M4 21V5h10v16M14 9h6v12M2 21h20M8 9h2M8 13h2M8 17h2"/>',
+  accred:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+  reports:'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+  notes:'<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  settings:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><path d="M15 4v4M9 10v4M17 16v4"/>'
+};
+function _sjIcon(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">'+(_SJ_IC[k]||'')+'</svg>'; }
+let _sjCur={ k:'month', i:0 };   // the open subject and tab (its index in SUBJECTS[].tabs)
+let _sjWant='';                  // the part a link asked for (switchTab('monitoring:bs')), read once
+let _sjClick=null;               // set by a click in the menu, so switchTab knows which tab was meant
+function _sjOn(){ return _viewMode!=='employee'; }
+function _sjBtnShown(p){ const b=document.querySelector('.tab-btn[data-tab="'+p+'"]'); return !!b && b.style.display!=='none'; }
+function _sjWhen(w){
+  if(w==='linked') return (typeof _inspInUse==='function') ? _inspInUse() : false;
+  if(w==='pkg') return !!(S.accred && S.accred.package && S.accred.package.id);
+  return true;
+}
+function _sjTabs(s){ return s.tabs.map((t,i)=>({ n:t[0], p:t[1], sub:t[2]||'', i })).filter(t=>_sjBtnShown(t.p) && _sjWhen(s.tabs[t.i][3])); }
+function _sjSubjects(){ return SUBJECTS.filter(s=>(!s.desk || _viewMode==='consultant') && _sjTabs(s).length); }
+function _sjLabel(t){ return (t.p==='works' && typeof _wkTitle==='function') ? _wkTitle() : t.n; }
+function sjOpen(k, i){
+  const s=SUBJECTS.find(x=>x.k===k); if(!s) return;
+  const tabs=_sjTabs(s); if(!tabs.length) return;
+  const t=tabs.find(x=>x.i===i) || tabs[0];
+  _sjClick={ k, i:t.i };
+  try{ switchTab(t.p); } finally { _sjClick=null; }
+  window.scrollTo(0,0);
+}
+// Called at the end of every switchTab.
+function _sjSync(id){
+  const panel=document.getElementById('tab-'+id);
+  const asked=_sjWant; _sjWant='';
+  if(!_sjOn()){ document.querySelectorAll('.tab-panel[data-sjsub]').forEach(p=>p.removeAttribute('data-sjsub')); _sjDraw(); return; }
+  let pick=_sjClick;
+  if(!pick){
+    // A link from another screen (or a screen repainting itself). Already on this
+    // screen: stay on the open tab. Otherwise open the usual part of it (the
+    // register, for the risk profile), in the open subject if it has that part,
+    // else wherever it lives.
+    const subs=_sjSubjects(), cur=SUBJECTS.find(s=>s.k===_sjCur.k), curOk=!!cur && subs.includes(cur);
+    const ot=curOk ? cur.tabs[_sjCur.i] : null;
+    if(!asked && ot && ot[1]===id && _sjTabs(cur).some(t=>t.i===_sjCur.i)) pick={ k:cur.k, i:_sjCur.i };
+    else {
+      const want=asked || _SJ_DEF[id] || '';
+      const all=[]; (curOk ? [cur].concat(subs.filter(s=>s!==cur)) : subs).forEach(s=>_sjTabs(s).filter(t=>t.p===id).forEach(t=>all.push({ k:s.k, t })));
+      const h=all.find(x=>x.t.sub===want) || all[0];
+      if(h) pick={ k:h.k, i:h.t.i };
+    }
+  }
+  if(pick) _sjCur={ k:pick.k, i:pick.i };
+  const cs=SUBJECTS.find(s=>s.k===_sjCur.k), ct=cs && cs.tabs[_sjCur.i];
+  document.querySelectorAll('.tab-panel[data-sjsub]').forEach(p=>{ if(p!==panel) p.removeAttribute('data-sjsub'); });
+  if(panel){
+    const part=(ct && ct[1]===id) ? (ct[2]||'') : (_SJ_DEF[id] || '');
+    if(part) panel.setAttribute('data-sjsub', part); else panel.removeAttribute('data-sjsub');
+  }
+  _sjDraw();
+}
+function _sjDraw(){
+  const on=_sjOn(); document.body.classList.toggle('subj-on', on);
+  _sjDrawNav(); _sjDrawBar();
+}
+function _sjDrawNav(){
+  const nav=document.getElementById('subjNav'); if(!nav) return;
+  if(!_sjOn()){ nav.innerHTML=''; return; }
+  const list=_sjSubjects();
+  const item=s=>{
+    const b=s.badge && document.getElementById(s.badge);
+    const n=(b && b.style.display!=='none') ? String(b.textContent||'').trim() : '';
+    return '<button type="button" class="sj-item'+(s.k===_sjCur.k?' on':'')+'" data-sj="'+s.k+'" onclick="sjOpen(\''+s.k+'\')"'+(s.k===_sjCur.k?' aria-current="page"':'')+'>'+_sjIcon(s.ic)+'<span>'+esc(s.n)+'</span>'+((n && n!=='0')?'<span class="sj-cnt">'+esc(n)+'</span>':'')+'</button>';
+  };
+  const main=list.filter(s=>!s.desk), desk=list.filter(s=>s.desk);
+  nav.innerHTML=main.map(item).join('')+(desk.length?'<div class="sj-grp">Your desk<small>Only you see these</small></div>'+desk.map(item).join(''):'');
+}
+function _sjDrawBar(){
+  const bar=document.getElementById('subjBar'); if(!bar) return;
+  const s=_sjOn() ? SUBJECTS.find(x=>x.k===_sjCur.k) : null;
+  bar.classList.toggle('on', !!s);
+  if(!s){ bar.innerHTML=''; return; }
+  const tabs=_sjTabs(s);
+  let qa='';
+  if(s.k==='month'){   // the live Top 5 and Add an issue sit on This month (they follow the same view rules as before)
+    const t5=document.getElementById('t5Btn'), ad=document.getElementById('qaBtn');
+    if(!_roLocked()) qa+='<button type="button" class="btn btn-outline btn-sm" onclick="sjOpen(\'incidents\',0); addIncident();" title="Open a new incident or near miss on the register">＋ Record an incident</button>';
+    if(ad && ad.style.display!=='none') qa+='<button type="button" class="btn btn-outline btn-sm" onclick="quickAddIssue()" title="Capture an issue in one line - it goes on the register to be assessed">＋ Add an issue</button>';
+    if(t5 && t5.style.display!=='none') qa+='<button type="button" class="btn btn-primary btn-sm" onclick="openLiveTop5()" title="The five risks in front of the leadership team, edited live in the meeting">Top 5 meeting</button>';
+  }
+  bar.innerHTML='<div class="sj-top"><div><div class="sj-head">'+_sjIcon(s.ic)+'<h1>'+esc(s.n)+'</h1></div><div class="sj-desc">'+esc((_viewMode==='management' && s.dc) ? s.dc : s.d)+'</div></div>'+(qa?'<div class="sj-qa">'+qa+'</div>':'')+'</div>'
+    +(tabs.length>1?'<div class="sj-tabs" role="tablist">'+tabs.map(t=>'<button type="button" role="tab" aria-selected="'+(t.i===_sjCur.i?'true':'false')+'" class="'+(t.i===_sjCur.i?'on':'')+'" onclick="sjOpen(\''+s.k+'\','+t.i+')">'+esc(_sjLabel(t))+'</button>').join('')+'</div>':'');
+}
+// Called at the end of applyViewMode: the view may have changed what can be seen.
+function _sjApplyMode(){
+  _sjInit();
+  const a=document.querySelector('.tab-panel.active'); const id=a ? a.id.replace(/^tab-/,'') : 'cockpit';
+  if(_sjOn()){
+    const list=_sjSubjects();
+    if(!list.some(s=>_sjTabs(s).some(t=>t.p===id)) && list.length){ sjOpen(list[0].k); return; }
+  }
+  _sjSync(id);
+}
+function _sjInit(){
+  if(_sjInit.done) return; _sjInit.done=true;
+  // One rule per part: while a split screen shows part X, its other parts (and a
+  // split container's other children) are hidden.
+  const parts=[...new Set(SUBJECTS.flatMap(s=>s.tabs.map(t=>t[2]).filter(Boolean)))];
+  const css=parts.map(v=>'.tab-panel[data-sjsub="'+v+'"] > :not([data-sub~="'+v+'"]), .tab-panel[data-sjsub="'+v+'"] [data-sjsplit] > :not([data-sub~="'+v+'"])').join(',\n')+'{display:none!important;}';
+  const st=document.createElement('style'); st.id='sjSubCss'; st.textContent=css; document.head.appendChild(st);
+  // The menu's counts follow the old badges as they change.
+  try{
+    const mo=new MutationObserver(()=>{ if(_sjOn()) _sjDrawNav(); });
+    SUBJECTS.forEach(s=>{ const b=s.badge && document.getElementById(s.badge); if(b) mo.observe(b,{ childList:true, characterData:true, subtree:true, attributes:true }); });
+  }catch(e){}
+}
+// ── Restore and bin: every way back in one place ──
+function renderRestoreTab(){
+  const d=document.getElementById('restoreData');
+  if(d){
+    const nonC=((Auth.user()?.role||'consultant')!=='consultant');
+    d.innerHTML='<div class="card no-print" style="margin-bottom:18px;"><div class="card-band"><h3><span class="dot">●</span> Backup, export and import</h3></div><div class="card-body">'
+      +'<div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px;max-width:70ch;">Backup (JSON) downloads one file of everything held here. Export client downloads this client alone, in the form Import reads back. Take a backup before any import or reset.</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      +'<button type="button" class="btn btn-primary btn-sm" onclick="exportEverything()">⭳ Backup (JSON)</button>'
+      +'<button type="button" class="btn btn-outline btn-sm" onclick="exportClient()">⭳ Export client</button>'
+      +'<button type="button" class="btn btn-outline btn-sm" onclick="importData()">⭱ Import</button>'
+      +(nonC?'':'<button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="resetAppData()">Reset</button>')
+      +'</div></div></div>';
+  }
+  const b=document.getElementById('restoreBin');
+  if(b){
+    let h=''; try{ h+=_binHTML(); }catch(e){} try{ h+=_deletedActionsHTML(); }catch(e){}
+    b.innerHTML=h || '<div class="card"><div class="card-band"><h3><span class="dot">●</span> Recently deleted</h3></div><div class="card-body"><div class="ck-pending">Nothing has been deleted.</div></div></div>';
+  }
+}
+// ── Sheets: the three action sheets, one click each ──
+function renderSheetsTab(){
+  const h=document.getElementById('sheetsHost'); if(!h) return;
+  h.innerHTML='<div class="card"><div class="card-band"><h3><span class="dot">●</span> Action sheets</h3></div><div class="card-body">'
+    +'<div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px;max-width:72ch;">The sheets that go to the client as PDFs to fill in: send them, read back what comes in, and decide on each answer.</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+    +'<button type="button" class="btn btn-primary btn-sm" onclick="openActionSheets(\'top5\')">Top 5 action sheets</button>'
+    +'<button type="button" class="btn btn-outline btn-sm" onclick="openActionSheets(\'legal\')">Legal duties sheets</button>'
+    +'<button type="button" class="btn btn-outline btn-sm" onclick="openActionSheets(\'risk\')">Risk action sheets</button>'
+    +'</div></div></div>';
+}
+
+// The app's home: This month where the subject menu is on, the cockpit where it is not (the staff view).
+function _homeTab(){ return (typeof _sjOn==='function' && _sjOn()) ? 'month' : 'cockpit'; }
+// ══════════════════════════════════════════════════════════════
+//  THIS MONTH (the agreed draft 4b, 3 December 2026): the front page. Three
+//  things - 1 where they stand, 2 what is with the client, 3 what to ask next
+//  (the consultant's) - under a line of what is overdue and four counts.
+//  Every figure is one the app already works out, read from the same place:
+//  risks from the risk picture (_boardModel), could-kill from the report data,
+//  legal duties from _reqGaps, statutory and training from _assuranceState,
+//  sign-offs from _psoOutstanding, documents from _docStatus, incidents from
+//  the register by month, asks from the execution plan (_execActions).
+//  Nothing is counted twice and nothing here is stored.
+// ══════════════════════════════════════════════════════════════
+function _tmFmt(d){ try{ return d ? new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{ day:'numeric', month:'short' }) : ''; }catch(e){ return ''; } }
+function _tmClient(){ return (typeof _viewMode!=='undefined' && _viewMode==='management'); }
+function _tmData(){
+  const month=new Date().toISOString().slice(0,7);
+  const acts=_execActions();
+  const isOpen=a=>a.status!=='Complete' && a.status!=='Accepted';
+  const open=acts.filter(isOpen);
+  const over=open.filter(a=>a.rag==='red');
+  const dueNow=open.filter(a=>a.rag!=='red' && a.due && _actionMonthKey(a.due)===month);
+  const noDate=open.filter(a=>!a.due);
+  const done=acts.filter(a=>!isOpen(a) && String(a.resolvedDate||'').slice(0,7)===month);
+  const oldest=over.map(a=>a.due).filter(Boolean).sort()[0]||'';
+  const B=_boardModel();
+  let RD=null; try{ RD=_reportData(); }catch(e){}
+  const sif=RD ? RD.sif.length : 0, sifUnc=RD ? RD.sifUncontrolled.length : 0;
+  const req=(typeof _reqGaps==='function') ? _reqGaps() : { gaps:0, assessed:0 };
+  const has=k=>(typeof _assuranceHas==='function') && _assuranceHas(k);
+  const st=has('statutory') ? _assuranceState('statutory') : null;
+  const tr=has('training') ? _assuranceState('training') : null;
+  const docs=(S.documents||[]);
+  const docOver=docs.filter(d=>_docStatus(d.reviewDate).label==='Overdue').length;
+  const docSoon=docs.filter(d=>_docStatus(d.reviewDate).label==='Review due').length;
+  const p=(typeof _psoState==='function') ? _psoState() : { staff:[], policies:[] };
+  const owing=new Set(); (p.policies||[]).forEach(pol=>_psoOutstanding(pol.id).forEach(s=>owing.add(s.id)));
+  const inc=(S.incidents||[]).filter(i=>String(i.date||'').slice(0,7)===month);
+  const incOpen=(S.incidents||[]).filter(i=>i.status==='Open').length;
+  return { month, acts, open, over, dueNow, noDate, done, oldest, B, sif, sifUnc, req, st, tr, docs, docOver, docSoon, staff:(p.staff||[]).length, pols:(p.policies||[]).length, owing:owing.size, inc, incOpen };
+}
+// The eight figures of part 1. [label, value, of, chip, chip colour, bar share, line under, opens]
+function _tmAreas(x){
+  const C=_tmClient();
+  const R='var(--danger)', A='var(--warning)', G='var(--success)', M='var(--text-muted)';
+  const notCtl=x.B.total-x.B.inplace;
+  return [
+    ['Risks not yet under control', x.B.total?notCtl:'-', x.B.total?('of '+x.B.total):'', !x.B.total?'':(x.sifUnc?(x.sifUnc+' could kill'):(notCtl?'Outstanding':'Clear')), !x.B.total?M:(x.sifUnc?R:(notCtl?A:G)), x.B.total?notCtl/x.B.total:0,
+      x.B.total?(x.B.unc+' above target · '+x.B.part+' with no target set'):'No risks recorded yet', "sjOpen('risks',0)"],
+    ['Legal duties not met', x.req.assessed?x.req.gaps:'-', x.req.assessed?('of '+x.req.assessed+' assessed'):'', !x.req.assessed?'':(x.req.gaps?'Outstanding':'Clear'), !x.req.assessed?M:(x.req.gaps?A:G), x.req.assessed?x.req.gaps/x.req.assessed:0,
+      x.req.assessed?(x.req.gaps?'each one is a legal must-have':'every duty assessed is met'):'Not assessed yet', "sjOpen('legal')"],
+    ['Documents past their review date', x.docs.length?x.docOver:'-', x.docs.length?('of '+x.docs.length):'', !x.docs.length?'':(x.docOver?'Outstanding':'Clear'), !x.docs.length?M:(x.docOver?A:G), x.docs.length?x.docOver/x.docs.length:0,
+      x.docs.length?(x.docSoon+' more due for review within 30 days'):'No documents in the register yet', "sjOpen('docs',0)"],
+    ['Staff with sign-offs outstanding', (x.staff&&x.pols)?x.owing:'-', (x.staff&&x.pols)?('of '+x.staff+' staff'):'', !(x.staff&&x.pols)?'':(x.owing?'Outstanding':'Clear'), !(x.staff&&x.pols)?M:(x.owing?A:G), (x.staff&&x.pols)?x.owing/x.staff:0,
+      (x.staff&&x.pols)?(x.pols+' item'+(x.pols!==1?'s':'')+' to sign on the register'):'Nothing issued for signing yet', "sjOpen('people',0)"],
+    ['Training out of date', x.tr?x.tr.red:'-', x.tr?'expired':'', x.tr?(x.tr.red?'Urgent':'Clear'):'', x.tr?(x.tr.red?R:G):M, 0,
+      x.tr?(x.tr.amber+' more due within 60 days'):'No training matrix yet', "sjOpen('people',1)"],
+    ['Statutory checks overdue', x.st?x.st.red:'-', x.st?'overdue':'', x.st?(x.st.red?'Urgent':'Clear'):'', x.st?(x.st.red?R:G):M, 0,
+      x.st?(x.st.amber+' more due within 60 days'):'No statutory register yet', "sjOpen('checks',0)"],
+    ['Incidents this month', x.inc.length, 'recorded', x.inc.length?'Recorded':'None', x.inc.length?A:G, 0,
+      x.incOpen?(x.incOpen+' still open'):'none open', "sjOpen('incidents',0)"],
+    ['Risks that could kill', x.sif, x.sif?'on the profile':'', x.sifUnc?(x.sifUnc+' uncontrolled'):(x.sif?'Controlled':'None'), x.sifUnc?R:(x.sif?G:G), x.sif?x.sifUnc/x.sif:0,
+      x.sif?(x.sifUnc?'they come first, whatever else is going on':'every one is controlled to a lower residual'):'none recorded', "sjOpen('risks',0)"]
+  ].map(a=>({ label:a[0], v:a[1], of:a[2], chip:a[3], col:a[4], share:a[5], sub:a[6], go:C?'':a[7] }));
+}
+function _tmAskRow(a){
+  const done=a.status==='Complete' || a.status==='Accepted';
+  const sq=done?'var(--success)':(a.rag==='red'?'var(--danger)':'var(--warning)');
+  const when=done?((a.status==='Accepted'?'accepted ':'done ')+_tmFmt(a.resolvedDate)):(a.rag==='red'?('overdue since '+_tmFmt(a.due)):(a.due?('due '+_tmFmt(a.due)):'no date set'));
+  const meta=[a.source==='Risk profile'?'Risk':a.source, a.sourceLabel, a.owner?('with '+a.owner):''].filter(Boolean).join(' · ');
+  return '<div class="tm-li'+(done?' done':'')+'"><span class="tm-sq" style="background:'+sq+';"></span><div class="tm-t"><div class="tm-d">'+esc(a.desc||'(no description)')+'</div><div class="tm-src">'+esc(meta)+'</div></div>'
+    +'<span class="tm-r'+((!done && a.rag==='red')?' bad':'')+'">'+esc(when)+'</span></div>';
+}
+// Part 3: the risks not yet under control that nothing has been asked about.
+function _tmCandidates(x){
+  const asked=new Set(x.open.filter(a=>a.ref && a.ref.t==='risk').map(a=>a.ref.a));
+  return x.B.rows.filter(z=>(z.unc||z.part) && !asked.has(z.id))
+    .sort((a,b)=>(_riskSif(b.r)?1:0)-(_riskSif(a.r)?1:0) || ((b.sc&&b.sc.rating)||0)-((a.sc&&a.sc.rating)||0));
+}
+function renderThisMonth(){
+  const root=document.getElementById('monthRoot'); if(!root) return;
+  const C=_tmClient(), ro=_roLocked();
+  let x; try{ x=_tmData(); }catch(e){ root.innerHTML='<div class="card"><div class="card-body"><div class="ck-pending">This month could not be worked out - '+esc(String(e && e.message || e))+'</div></div></div>'; return; }
+  const name=(typeof _cockpitClientName==='function') ? _cockpitClientName() : '';
+  let h='<div class="tm-who">'+esc(name)+(C?'':' · '+new Date().toLocaleDateString('en-GB',{ month:'long', year:'numeric' }))+'</div>';
+  // the line of what needs doing
+  if(x.over.length || x.dueNow.length){
+    h+='<div class="tm-banner"><div><b>'+(C?('You have '+x.over.length+' item'+(x.over.length!==1?'s':'')+' overdue'):(x.over.length+' ask'+(x.over.length!==1?'s':'')+' overdue'))+'</b>'
+      +'<span>'+x.dueNow.length+' more due this month. '+x.done.length+' done this month.</span></div>'
+      +(C?'':'<button type="button" class="btn btn-outline btn-sm" onclick="sjOpen(\'asks\',0)">View asks →</button>')+'</div>';
+  }
+  const kpi=(l,v,s,bad)=>'<div class="tm-kpi"><div class="l">'+esc(l)+'</div><div class="v'+(bad?' bad':'')+'">'+esc(String(v))+'</div><div class="s">'+esc(s)+'</div></div>';
+  h+='<div class="tm-kpis">'
+    +kpi(C?'Asked of you':'With the client', x.open.length, x.dueNow.length+' due this month'+(x.noDate.length?(' · '+x.noDate.length+' with no date'):''))
+    +kpi('Overdue', x.over.length, x.oldest?('the oldest since '+_tmFmt(x.oldest)):'nothing overdue', x.over.length>0)
+    +kpi('Done this month', x.done.length, x.done.length?(x.done[0].desc||'').slice(0,48):'nothing closed yet this month')
+    +kpi('Could kill', x.sifUnc, x.sif?('uncontrolled, of '+x.sif+' on the profile'):'none recorded', x.sifUnc>0)
+    +'</div>';
+  // 1 · where they stand
+  h+='<div class="tm-panel"><div class="tm-ph"><b>1 · '+(C?'Where you stand':'Where they stand')+'</b><span>'+(C?'':'click a figure to open it')+'</span></div><div class="tm-areas">'
+    +_tmAreas(x).map(a=>'<div class="tm-ar'+(a.go?' go':'')+'"'+(a.go?(' role="button" tabindex="0" onclick="'+a.go+'" onkeydown="if(event.key===\'Enter\'){'+a.go+'}"'):'')+'>'
+      +'<div class="n"><span>'+esc(a.label)+'</span><i style="color:'+a.col+';">'+esc(a.chip)+'</i></div>'
+      +'<div class="v">'+esc(String(a.v))+' <small>'+esc(a.of)+'</small></div>'
+      +'<div class="tm-bar"><i style="width:'+Math.round(Math.max(0,Math.min(1,a.share))*100)+'%;background:'+a.col+';"></i></div>'
+      +'<div class="f">'+esc(a.sub)+'</div></div>').join('')
+    +'</div></div>';
+  // 2 · with the client
+  const order=x.over.slice().sort((a,b)=>String(a.due).localeCompare(String(b.due)))
+    .concat(x.open.filter(a=>a.rag!=='red').sort((a,b)=>(!a.due)-(!b.due) || String(a.due).localeCompare(String(b.due))));
+  const SHOW=10, list=order.slice(0,SHOW).concat(x.done.slice(0,3));
+  const p2='<div class="tm-panel"><div class="tm-ph"><b>2 · '+(C?'What we have asked you to do':'With the client')+'</b><span>'+x.open.length+' open · '+x.over.length+' overdue</span></div>'
+    +(list.length?list.map(_tmAskRow).join(''):'<div class="tm-none">Nothing has been asked yet.</div>')
+    +(order.length>SHOW?'<div class="tm-pf">'+(order.length-SHOW)+' more open'+(C?'':' <button type="button" class="btn btn-ghost btn-sm" onclick="sjOpen(\'asks\',0)">View all on the plan →</button>')+'</div>':'')
+    +'</div>';
+  // 3 · what to ask next (the consultant's)
+  let p3='';
+  if(!C){
+    const cand=_tmCandidates(x), SH=6;
+    p3='<div class="tm-panel"><div class="tm-ph"><b>3 · What to ask next</b><span>risks not under control with nothing asked</span></div>'
+      +(cand.length?cand.slice(0,SH).map(z=>{
+        const why=[_riskSif(z.r)?'Could kill':'', z.unc?'Above its target':'No target set', z.sc&&z.sc.priority?z.sc.priority:''].filter(Boolean).join(' · ');
+        return '<div class="tm-li"><span class="tm-sq" style="background:'+(z.unc?'var(--danger)':'var(--warning)')+';"></span><div class="tm-t"><div class="tm-d">'+esc(z.name)+'</div><div class="tm-src">'+esc(why)+'</div>'
+          +(ro?'':'<div class="tm-ask"><input type="text" id="tmAsk_'+esc(z.id)+'" placeholder="What to ask the client to do" onkeydown="if(event.key===\'Enter\') tmAsk(\''+esc(z.id)+'\')"><button type="button" class="btn btn-outline btn-sm" onclick="tmAsk(\''+esc(z.id)+'\')">Ask</button></div>')
+          +'</div></div>';
+      }).join('')+(cand.length>SH?'<div class="tm-pf">'+(cand.length-SH)+' more on the register <button type="button" class="btn btn-ghost btn-sm" onclick="sjOpen(\'risks\',0)">Open the register →</button></div>':'')
+      :'<div class="tm-none">'+(x.B.total?'Every risk not yet under control has something asked of the client.':'No risks on the profile yet.')+'</div>')
+      +(ro?'':'<div class="tm-pf"><input type="text" id="tmFound" placeholder="Something found that the client needs to do" onkeydown="if(event.key===\'Enter\') tmAddFound()"><button type="button" class="btn btn-primary btn-sm" onclick="tmAddFound()">Add to the plan</button></div>')
+      +'</div>';
+  }
+  h+='<div class="tm-two'+(C?' one':'')+'">'+p2+p3+'</div>';
+  root.innerHTML=h;
+}
+// Ask the client to do something about a risk: an action on that risk, as Add action makes one.
+function tmAsk(riskId){
+  if(_blockIfReadOnly()) return;
+  const inp=document.getElementById('tmAsk_'+riskId); const desc=inp ? String(inp.value||'').trim() : '';
+  if(!desc){ showToast('Type what to ask first','info'); if(inp) inp.focus(); return; }
+  const r=(S.riskProfile||[]).find(z=>z.id===riskId); if(!r) return;
+  if(!Array.isArray(r.actions)) r.actions=[];
+  const a={ id:'act_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), desc, owner:'', due:'', status:'Not started', priority:_suggestPriority(r) };
+  _stamp(a,'created'); r.actions.push(a); _stamp(r,'updated');
+  saveData(); try{ updateActionBadges(); }catch(e){} _refreshActionViews(); renderThisMonth();
+  showToast('✓ Asked - it is on the plan under its risk; set the date there','success');
+}
+// Something found at a visit: a free action on the plan, as Raise action makes one.
+function tmAddFound(){
+  if(_blockIfReadOnly()) return;
+  const inp=document.getElementById('tmFound'); const desc=inp ? String(inp.value||'').trim() : '';
+  if(!desc){ showToast('Type what was found first','info'); if(inp) inp.focus(); return; }
+  _execAddFree(desc, 'Found at a visit', '');
+  saveData(); try{ updateActionBadges(); }catch(e){} _refreshActionViews(); renderThisMonth();
+  showToast('✓ Added to the plan - set the date there','success');
+}
+
+// ══════════════════════════════════════════════════════════════
 //  THE FRONT, TIDIED (Simon, 6 November 2026, after Stage C):
 //  - the risk ladder in a tab of its own, under Risk profile, the same widget
 //    the cockpit drew (one derivation: COCKPIT_WIDGETS.boardLadder);
@@ -28120,21 +28560,21 @@ async function downloadActionPlan(){
 
 const HOWTO_STEPS=[
   { n:1, title:'Company setup', opens:[{tab:'company'}], what:'Who the client is: the company, the senior leadership team (with emails), key personnel and business units.', how:'Fill in Company identity first. Add key personnel by name: they feed the owner lists. Then press From key personnel on the leadership team card to bring the directors across with their emails: the Top 5 email goes to them, and the leadership meeting starts with them in the room.', feeds:'Owner lists, the Top 5 email, the leadership meeting, every report header.' },
-  { n:2, title:'Risk profile (Operation): the discovery questions', opens:[{tab:'risk'}], what:'The questions that tell Compass what the business does. Rules fire from the answers and suggest the risk themes.', how:'Answer them with the client, check the answers Compass flags (where the client’s own documents say otherwise, or two answers disagree), then build the profile. Get these right first: they drive the risks and the legal duties.', feeds:'The risk profile, the legal duties.' },
+  { n:2, title:'Risk profile (Operation): the discovery questions', opens:[{tab:'risk',sub:'discovery'}], what:'The questions that tell Compass what the business does. Rules fire from the answers and suggest the risk themes.', how:'Answer them with the client, check the answers Compass flags (where the client’s own documents say otherwise, or two answers disagree), then build the profile. Get these right first: they drive the risks and the legal duties.', feeds:'The risk profile, the legal duties.' },
   { n:3, title:'Risk profile (Operation): the register', opens:[{fn:function(){ _howtoRegister(); }}], what:'Every significant risk the business runs, each with its reference, tier, band and score. Add an issue in the sidebar captures something in one line; it waits at the top as To be assessed.', how:'The register runs in the ladder’s order; the Macro button groups it by theme when you want that. Open a risk. A scored risk opens on its overview: the issue, its rating, What we’re doing about it and Already in place. Full detail gives the numbered tabs: 1 Identify, 2 People & impact, 3 Controls & rating (the standing arrangements), 4 Action delegation & timescale. Every risk needs a score, a target, and an owner and a date on each action. Tick Top 5, in the register’s last column or at the top of an open risk, to put it on this month’s Top 5 whatever its rank.', feeds:'The Risk ladder, the Top 5, the Client execution plan, every report.' },
   { n:4, title:'Legal duties', opens:[{tab:'requirements'}], what:'What the law requires of this business: the policy statement, the legal essentials and the duty headings.', how:'For each duty: is it in place, is it adequate, and what action is needed where it falls short. Tick the assessment criteria under each essential. A gap goes on the risk profile as a risk, so it is managed like any other.', feeds:'Risks on the profile, the Legal duties sheet, the board report.' },
   { n:5, title:'Maturity level', opens:[{tab:'maturity'}], what:'The consultant’s judgement of the six HSG65 areas, in words, not scores.', how:'Mark each area Weak, Developing, Adequate or Strong with a one-line reason. For Weak or Developing, Raise action puts the area on the risk profile and raises the action onto the Client execution plan.', feeds:'Risks on the profile, the Client execution plan, the audit narrative and the review.' },
-  { n:6, title:'Cockpit', opens:[{tab:'cockpit'}], what:'The whole position on one screen: the risk picture, the risk journey, the plan delivered (the actions on the plan plus the standing arrangements no action delivers, each counted once) and what is putting the business at risk today. Hover over any block and it says what it shows and why it is there.', how:'Start every visit here. Click a figure to open what is behind it. Customise chooses which blocks this client sees, and their order.', feeds:'Nothing: it only reads the records. A wrong figure here means a record behind it needs correcting.' },
+  { n:6, title:'This month, and the Cockpit', opens:[{label:'This month',tab:'month'},{label:'Cockpit',tab:'cockpit'}], what:'This month: where the client stands (eight figures), what is with the client, and what to ask next, on one screen. The client sees the first two in their own words. The Cockpit, on your desk, keeps the whole position: the risk picture, the risk journey, the plan delivered and what is putting the business at risk today.', how:'Start every visit on This month. Click a figure to open what is behind it. In part 3, ask the client about a risk nothing has been asked about, or add something found at the visit; both go on the plan. Customise on the Cockpit chooses its blocks.', feeds:'Part 3 puts actions on the plan. The figures only read the records: a wrong figure means a record behind it needs correcting.' },
   { n:7, title:'Risk ladder', opens:[{tab:'ladder'}], what:'The chart of every rated risk not yet under control, numbered from the highest current risk. This is the one order: the live Top 5, the Client execution plan and the risk profile all follow it, the suggested five are simply its top five, each risk showing its reference then the same short title. Risks with no score are flagged Not yet rated in their own section, off the chart. Risks with no target are listed under No target yet: they can never drop out until they have one.', how:'Read it like a music chart. Now is this month’s position, Last is last month’s, Mths is the months on the ladder, and Move is the symbol: ▲ climber, ▼ faller, = non-mover, NEW new entry, RE re-entry (was under control, came back), ★ biggest faller of the month. Falling is good news. Hover over any symbol for what it means on that risk. In the Not yet rated and No target yet sections, choose on the line and press Save: an unrated risk joins the chart. The boxes start empty and Compass suggests no score. A risk at or below its target drops out to the list at the foot, with the month it dropped out. Compass keeps a position snapshot each month by itself, so the moves show from the second month. A Top 5 tick puts a risk on this month’s Top 5 whatever its rank, ahead of the suggested five and of anything carried from the last sheet. Tick here or on the risk profile, five at most. Tick the Sheet column for a Risk Action Sheet. The buttons open the three sheets, and ✎ Minutes takes a quick note of a client meeting.', feeds:'The Top 5, the Risk Action Sheet, the Top 5 banner on the Client execution plan, and the order of every other list.' },
   { n:8, title:'This month’s Top 5 (the meeting)', opens:[{fn:function(){ openLiveTop5(); }}], what:'The front door. One risk a screen, laid out like the sheet the leadership team know, edited live in the meeting.', how:'Open it on the laptop. Its risks run in the ladder’s order. Every risk ticked for the Top 5 is on it, whatever its rank. Any room left holds, the first time, the ladder’s top risks and, after that, what is still open from the last sheet. A risk ticked later goes on when the meeting next opens; if the sheet is full, the lowest unticked risk comes off to make room. Taking a risk off the sheet takes its tick off too. When the sheet has room, Compass offers the next risks with a reason each; when it is full, a strip names the ladder’s top five not on it, and Swap takes the lowest unticked risk off and puts that one on. Its actions stay on the plan. What’s wrong is above the table; against each action: How we fix it, Who, By when, Is it enough, Comments, Done. Done asks Where does this live now? Send saves the sheet as the record of the meeting, downloads the PDF in the same columns and opens the email; attach the PDF in Outlook.', feeds:'The actions themselves (tab 4, the Client execution plan), the sheets as sent, How the client works now.' },
-  { n:9, title:'Action sheets (back office)', opens:[{fn:function(){ openActionSheets('top5'); }}], what:'The Top 5, Legal duties and Risk action sheets as PDFs for the client to fill in, and what comes back.', how:'Use it for a Legal duties or Risk action sheet, or when a sheet comes back by email. Import a returned sheet, then decide each line: agree it, go back with a compromise, record that the client accepts the risk, or carry it to the next sheet. Agreed writes the owner, date and comment to the action.', feeds:'The actions, the next sheet.' },
+  { n:9, title:'Action sheets (back office)', opens:[{label:'Sheets',tab:'sheets'}], what:'The Top 5, Legal duties and Risk action sheets as PDFs for the client to fill in, and what comes back.', how:'Use it for a Legal duties or Risk action sheet, or when a sheet comes back by email. Import a returned sheet, then decide each line: agree it, go back with a compromise, record that the client accepts the risk, or carry it to the next sheet. Agreed writes the owner, date and comment to the action.', feeds:'The actions, the next sheet.' },
   { n:10, title:'Client execution plan', opens:[{label:'Client execution plan',tab:'execplan'},{label:'Actions',tab:'actions'}], what:'Every action across the business, under the risk it belongs to, highest current risk first. Each risk is a block: its reference, title, current and target score and one line of What’s wrong, then its numbered actions. Actions holds what the Inspection app raises, and shows only when that app is linked.', how:'The client’s own to-do list. Its columns are the order every list of actions uses: What’s wrong, How we fix it, Who, By when, Is it enough. Is it enough reads the risk: Yes when its current rating is at or below its target, Not yet when it is above, No target when none is set. When an action is done it says Done and where it now lives. Mark done closes one and asks where it lives. Print / PDF gives the same blocks as an A4 PDF, with the client name, date and page numbers. Click a figure at the top to narrow the list to it. Detail, for the consultant, shows Status, Priority, Source and the Top 5 tick. Change a date here and it changes on the risk. When the last action on a risk closes, Compass asks Is this issue now under control?', feeds:'The risk’s score and sign-off, How the client works now.' },
   { n:11, title:'Records: where the answers are filed', opens:[{label:'Documents',tab:'documents'},{label:'Sign-off register',tab:'signoff'},{label:'Toolbox talks',tab:'toolbox'},{label:'CPD library',tab:'cpd'}], what:'Where the answers to Where does this live now? are filed: a document on Documents, a briefing or talk on the Sign-off register, a regular check on Assurance records, a named person on Company setup.', how:'Documents holds links to the client’s own files with their review dates; nothing is uploaded. The Sign-off register issues anything people must sign for: each person gets a link and confirms on their phone. Toolbox talks and CPD library suggest topics for this kind of work; Issue puts one on the Sign-off register.', feeds:'How the client works now, the Evidence register, the Risk pathway.' },
   { n:12, title:'How the client works now', opens:[{tab:'works'}], what:'The one record of what is now in place: where it lives, who owns it, which issue it came from, when it is next checked.', how:'Read it with the client; download the PDF for the board or an accreditation. Answer now clears anything done that has not said where it lives. Notes typed on the risks wait in a list only the consultant sees: In place puts one on this record, Not in place clears it. Nothing typed reaches the record until then.', feeds:'The cockpit’s story and accreditation evidence.' },
   { n:13, title:'Risk assessments (OpRAMS)', opens:[{label:'Quick links',tab:'links'}], what:'The task risk assessments and method statements live in the RAMS app. Each hazard carries notes: what is already in place and what is still to arrange.', how:'In OpRAMS, press Send to Compass on the Actions arising tab. In Compass, open the risk and press From a risk assessment: still-to-arrange notes become rows to do, in-place notes go to Already in place, and the assessment goes on the RA register against the risk. OpRAMS shows on Quick links once it is ticked in Admin, in the client’s Config.', feeds:'The risk’s overview, the RA register, How the client works now.' },
   { n:14, title:'Monitoring', opens:[{label:'Assurance records',tab:'monitoring'},{label:'Process assurance',tab:'siteinsp'},{label:'Monthly report',tab:'monthly'}], what:'What the business checks and finds. Assurance records: the month’s figures, incidents, the regulatory tracker of statutory inspections, training and the rest. Process assurance: oversight carried out outside this app, such as site inspections and CDM audits. Monthly report: the inspection figures, shown only when the Inspection app is linked or the client has a service package.', how:'Enter the month’s figures on Assurance records and save them. Keep the regulatory tracker’s dates current: when the Top 5 sheet has room, an overdue or failed check is offered in the meeting. Log each oversight visit on Process assurance.', feeds:'The cockpit’s figures, the suggestions in the meeting, the monthly report.' },
   { n:15, title:'Review and accreditation', opens:[{label:'Risk pathway',tab:'journey'},{label:'Consultant review',tab:'review'},{label:'Consultants audit',tab:'audit'},{label:'Reports',tab:'reports'},{label:'Accreditation',tab:'cas'}], what:'Risk pathway: every risk through six stations, identified to signed off. Consultant review: a quality and progress picture for this client, with your rating over time. Consultants audit: the audit story in numbers, from the baseline snapshot to now. Reports: the board report and every other PDF. Accreditation: the same records against the schemes the client holds or needs.', how:'Use the pathway to show a client how far a risk has come. Record an audit snapshot at each audit visit. Produce the board report and the H&S Management Plan from Reports. On Accreditation, start at step 01: pick the schemes and the role, and only those questions appear.', feeds:'The client, the board, the assessor.' },
-  { n:16, title:'The consultant’s tools', opens:[{label:'Quick links',tab:'links'},{label:'Triage',tab:'triage'},{label:'Settings',tab:'setup'},{label:'Admin',tab:'admin'}], what:'Quick links: the client’s other apps, and the data links to the Inspection app. Triage: client queries, and minutes held off the plan until you act on them. Settings: inspection checklists, the library and report branding; it opens on report branding unless the client is on the Inspection app. Admin: client tenants, who can sign in, and each client’s subscription.', how:'Triage is where a meeting’s minutes wait: Make this an issue puts one on the register to be assessed. A client who cannot see an app on Quick links needs it ticked in Admin, in the client’s Config.', feeds:'Everything else.' }
+  { n:16, title:'The consultant’s tools', opens:[{label:'Quick links',tab:'links'},{label:'Triage',tab:'triage'},{label:'Settings',tab:'setup'},{label:'Admin',tab:'admin'},{label:'Restore and bin',tab:'restore'}], what:'Quick links: the client’s other apps, and the data links to the Inspection app. Triage: client queries, and minutes held off the plan until you act on them. Settings: inspection checklists, the library and report branding; it opens on report branding unless the client is on the Inspection app. Admin: client tenants, who can sign in, and each client’s subscription. Restore and bin: Backup (JSON) of the whole client, export and import, a previous version, and anything deleted.', how:'Triage is where a meeting’s minutes wait: Make this an issue puts one on the register to be assessed. A client who cannot see an app on Quick links needs it ticked in Admin, in the client’s Config.', feeds:'Everything else.' }
 ];
 // Step 3: the register sits in a collapsed section below the discovery questions, so open it and go there.
 function _howtoRegister(){
@@ -28148,7 +28588,7 @@ function howtoOpen(i,k){
   const o=s.opens[k||0]; if(!o) return;
   if(o.fn){ o.fn(); return; }
   const top=()=>window.scrollTo({ top:0, behavior:'instant' });
-  switchTab(o.tab); top(); setTimeout(top,80);      // a screen opens at its top, wherever the guide had got to; again after the tab's first frame, which holds the old position
+  switchTab(o.sub ? o.tab+':'+o.sub : o.tab); top(); setTimeout(top,80);      // a screen opens at its top, wherever the guide had got to; again after the tab's first frame, which holds the old position
 }
 // A tab this view or this client does not show: the button says so rather than opening a screen the sidebar hides.
 function _howtoHidden(o){ if(!o.tab) return false; const b=document.querySelector('.tab-btn[data-tab="'+o.tab+'"]'); return !b || getComputedStyle(b).display==='none'; }
@@ -32678,7 +33118,7 @@ function startRiskAssessment(id){
     showToast('\u2713 Risk assessment started on the register - the starting point is filled from this risk','success');
   }
   _riskCloseModal();
-  switchTab('documents');
+  switchTab('documents:ra');
   setTimeout(()=>{ renderRaRegister(); const el=document.getElementById('rar-'+e.id); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.style.outline='2px solid var(--accent)'; setTimeout(()=>{ el.style.outline=''; },1800); } },350);
 }
 function addRaRegEntry(){
@@ -37132,8 +37572,8 @@ function renderMonitoring(){
   };
   const regBody = _statL() ? _statMonthViewHTML(ro) : (regSecs.length ? regSecs.map(sectionBlock).join('') : `<div class="ck-pending" style="padding:6px 0;">No sections yet.</div>`);   // the client's own sheet reads month by month
 
-  cont.innerHTML = familyCards + `
-    <div class="card">
+  cont.innerHTML = '<div data-sub="figures">' + familyCards + '</div>' + `
+    <div class="card" data-sub="statutory">
       <div class="card-band"><h3><span class="dot">●</span> Regulatory tracker (statutory &amp; FM inspections)</h3>${(function(){ const c=_regCounts(); return c.total?`<span class="badge badge-muted">${c.total} items${c.overdue?(' · '+c.overdue+(_statL()?' expired':' overdue')):''}</span>`:''; })()}</div>
       <div class="card-body">
         ${(function(){ const c=_regCounts(); if(!c.total) return ''; return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
@@ -37158,8 +37598,8 @@ function renderMonitoring(){
         </div>`}
       </div>
     </div>`
-    + _trainingMatrixHTML()
-    + (ro?'':`<div class="card"><div class="card-body" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+    + '<div data-sub="training">' + _trainingMatrixHTML() + '</div>'
+    + (ro?'':`<div class="card" data-sub="statutory training"><div class="card-body" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
         <div style="font-size:13px;color:var(--text-muted);">Spotted something in assurance that needs doing (a failed inspection, an overdue statutory item, a gap)? Raise it into the client's execution plan.</div>
         <button id="raiseExecAssurBtn" class="btn btn-outline btn-sm no-print" onclick="raiseExecAction('Assurance','Assurance record','raiseExecAssurBtn')">＋ Raise action into the plan</button>
       </div></div>`);
@@ -40579,6 +41019,7 @@ function _reviewActionsHTML(){
     </div></div>`;
 }
 function renderReview(){
+  try{ const _rt=document.getElementById('tab-restore'); if(_rt && _rt.classList.contains('active')) renderRestoreTab(); }catch(e){}   // a restore from the bin repaints Restore and bin too
   const cont=document.getElementById('reviewContainer'); if(!cont) return;
   const sc=reviewScorecard();
   const ratings=_review().ratings||[];
@@ -40600,10 +41041,7 @@ function renderReview(){
         <div style="font-size:12px;color:var(--text-muted);margin-top:10px;">Inspections per month:  ${sc.trend.map(t=>t.label+' '+t.count).join('  ·  ')}</div>
       </div>
     </div>
-    ${_reviewActionsHTML()}
     ${_completedHistoryHTML()}
-    ${_binHTML()}
-    ${_deletedActionsHTML()}
     <div class="card"><div class="card-band"><h3><span class="dot">●</span> Quality rating</h3></div>
       <div class="card-body">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -43338,7 +43776,7 @@ function _applyImport(obj){
   try{ if(typeof migrateLoadedState==='function') migrateLoadedState(); }catch(e){}
   saveData();
   try{ applyBrandingToCSS(); updateHeaderTitle(); }catch(e){}
-  try{ switchTab('cockpit'); }catch(e){}
+  try{ switchTab(_homeTab()); }catch(e){}
   if(typeof showToast==='function') showToast('✓ Imported '+label.length+' section'+(label.length===1?'':'s'),'success');
 }
 

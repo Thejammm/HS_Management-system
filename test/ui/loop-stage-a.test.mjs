@@ -87,11 +87,13 @@ const before = await page.evaluate(() => ({ actions: JSON.stringify(S.riskProfil
   await page.evaluate(() => { switchTab('risk'); const sec = document.getElementById('wfRegister'); if (sec) sec.open = true; _macroExpandAll(true); renderRiskProfile(); });
   await wait(page, 300);
   const t = await page.evaluate(() => { const rows = _riskVisibleRows().map(r => r.id); const tb = document.getElementById('rpTbody').innerText; const strip = (document.querySelector('.rs-strip') || {}).innerText || '';
-    return { first2: rows.slice(0, 2).every(id => S.riskProfile.find(r => r.id === id).quick), marks: (tb.match(/To be assessed/gi) || []).length, strip, addBtn: getComputedStyle(document.getElementById('addIssueBtn')).display !== 'none' }; });
+    return { first2: rows.slice(0, 2).every(id => S.riskProfile.find(r => r.id === id).quick), marks: (tb.match(/To be assessed/gi) || []).length, strip, addBtn: getComputedStyle(document.getElementById('addIssueBtn')).display === 'none',
+      monthAdd: (sjOpen('month'), [...document.querySelectorAll('#subjBar button')].some(b => /Add an issue/.test(b.textContent))) }; });
+  await page.evaluate(() => switchTab('risk')); await wait(page, 200);
   R.ok(t.first2, 'the two issues sort to the top of the register');
   R.ok(t.marks === 2, 'each row carries "To be assessed" (' + t.marks + ')');
   R.ok(/To be assessed \(2\)/.test(t.strip) && /Trailing cables/.test(t.strip) && /raised by Ann Reed/.test(t.strip), 'and a strip at the top names them: ' + t.strip.slice(0, 80));
-  R.ok(t.addBtn, 'the Risk profile has its own Add an issue button');
+  R.ok(t.addBtn && t.monthAdd, 'one Add an issue button, on the This month bar; the Risk profile no longer has its own (subject menu, Simon, Dec 2026)');
   await page.evaluate(() => { const r = S.riskProfile.find(x => x.quick); _riskOpenModal(r.id); });
   await wait(page, 200);
   const o = await page.evaluate(() => ({ tab: _riskSelTab, open: !!document.getElementById('riskModalOverlay'), strip: !!document.querySelector('.rp-tabs') }));

@@ -18,6 +18,7 @@ const ExcelJS = require('exceljs');
 const JSZip = require('jszip');
 const { parse, layout, build, buildFresh, peek } = require('../../lib/training-xlsx.js');
 
+// Since the subject menu (Simon, Dec 2026) the training matrix sits under People and training, so the suite opens that part of the screen.
 const R = reporter('Training matrix - the export writes back what was changed');
 const { browser, page, errors } = await openApp({ width: 1366, height: 900 });
 const D = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
@@ -76,7 +77,7 @@ async function diff(aBuf, b){ const a = new ExcelJS.Workbook(); await a.xlsx.loa
     for (let r = 1; r <= R2; r++) for (let c = 1; c <= C; c++) { if (show(ws.getRow(r).getCell(c)) !== show(w2.getRow(r).getCell(c))) out.push(ws.getRow(r).getCell(c).address); } });
   return out; }
 
-await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring');
+await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring:training');
 await bridge();
 // ── import through the mapping screen ──
 await upload(MAPPED);
@@ -101,7 +102,7 @@ R.ok(Object.keys(ids).join() === 'Alex Morgan,Sam Kerr,Jo Bloggs', 'three people
 }
 // ── reload ──
 await page.reload({ waitUntil: 'networkidle0' }); await page.waitForFunction('typeof S === "object" && typeof switchTab === "function"'); await wait(page, 300);
-await page.evaluate(() => switchTab('monitoring')); await wait(page, 300); await bridge();
+await page.evaluate(() => switchTab('monitoring:training')); await wait(page, 300); await bridge();
 // ── export: exactly the changed cells ──
 {
   const wb = await exportNow(); const ws = wb.getWorksheet('Training Matrix');
@@ -124,7 +125,7 @@ await page.evaluate(() => switchTab('monitoring')); await wait(page, 300); await
 }
 // ── a matrix the automatic read finds exports as before ──
 {
-  await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring'); await bridge();
+  await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring:training'); await bridge();
   await upload(AUTO);
   const id = await page.evaluate(() => (S.trainingData.people[0] || {}).id);
   await page.click(cellOf(id, 'First Aid')); await wait(page, 200);
@@ -142,7 +143,7 @@ await page.evaluate(() => switchTab('monitoring')); await wait(page, 300); await
   const z0 = await JSZip.loadAsync(Buffer.from(await wb0.xlsx.writeBuffer()));   // as Excel saves it: no headerRowCount, no filterColumn entries
   z0.file('xl/tables/table1.xml', (await z0.file('xl/tables/table1.xml').async('string')).replace(/ headerRowCount="\d"/, '').replace(/<filterColumn [^>]*\/>/g, ''));
   const TABLED = await z0.generateAsync({ type: 'nodebuffer' });
-  await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring'); await bridge();
+  await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring:training'); await bridge();
   await upload(TABLED);
   const id = await page.evaluate(() => (S.trainingData.people.find(p => p.lastName === 'Kerr') || {}).id);
   await page.click(cellOf(id, 'First Aid')); await wait(page, 200);

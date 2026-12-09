@@ -276,12 +276,16 @@ const answer = async (k, boxes, how) => {
   R.ok(f.out['as_' + n + '_r' + k1 + '_cmt'] === 'Scaffold firm booked for the loading bay', 'and the comments made in the meeting');
   const draw = await page.evaluate(() => window.__draw.join('\n'));
   const fm = d => page.evaluate(d => fmtDate(d), d);
-  R.ok(draw.includes('Issued ' + await fm(day(-29)) + ' · Reviewed at SLT meeting ' + await fm(meet)), 'fix 1: the cover shows the first issue and the meeting');
-  R.ok(draw.includes('TOP 5 ACTION SHEET 2    ' + (await fm(meet)).toUpperCase()), 'fix 1: every page header carries the meeting date');
-  R.ok(!draw.includes(await fm(day(0))) || (await fm(day(0))) === (await fm(meet)) || !new RegExp('Issued ' + await fm(day(0))).test(draw), 'fix 1: not the day it was downloaded');
-  R.ok(/Planned · Ben Cole, Jo Bloggs · by /.test(draw) && !/Old Owner/.test(draw), 'fix 2: the grey lines carry the agreed owner and date, never the old ones');
-  R.ok(/In place since /.test(draw), 'fix 2: or In place since the day it was done');
-  R.ok(/Complete · High/.test(draw) && /Lives in: Document - Health & Safety Policy/.test(draw), 'fix 5: the status under the action is the status after the meeting');
+  // the Top 5 is set out as the Completed Actions report since 9 December 2026: its masthead (page 1) has the dates
+  // in full, and every page's footer names the sheet and its meeting
+  const fl = d => page.evaluate(d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), d);
+  R.ok(draw.includes('Issued ' + await fl(day(-29)) + '  -  Reviewed at SLT meeting ' + await fl(meet) + '  -  Top 5 action sheet 2'), 'fix 1: the masthead shows the first issue and the meeting');
+  const pagesN = (draw.match(/^Page \d+ of \d+$/gm) || []).length, footWant = 'Top 5 action sheet 2  -  SLT meeting ' + await fl(meet);
+  R.ok(pagesN >= 1 && draw.split('\n').filter(l => l === footWant).length === pagesN, 'fix 1: every page carries the meeting date, in its footer (' + pagesN + ' pages)');
+  R.ok((await fl(day(0))) === (await fl(meet)) || !new RegExp('Issued ' + await fl(day(0))).test(draw), 'fix 1: not the day it was downloaded');
+  R.ok(!/Old Owner/.test(draw) && /^\d+ OF \d+ STILL TO DO$/m.test(draw), 'fix 2: nothing on the sheet carries the old owner - the agreed owner and date are in the boxes, and each control says how much is still to do');
+  R.ok(/^IN PLACE SINCE /m.test(draw), 'fix 2: or In place since the day it was done');
+  R.ok(!/Complete · High/.test(draw) && /Lives in: Document - Health & Safety Policy/.test(draw), 'fix 5: the status under the action is the status after the meeting - its outcome block (below), and where it lives now');
   R.ok(/^DONE$/m.test(draw) && /^STILL TO DO$/m.test(draw), 'each action on the sent sheet carries its outcome as a block: Done for what the meeting closed, Still to do for the rest (9 December 2026)');
   const href = await page.evaluate(() => window.__links[0]);
   const to = decodeURIComponent(href.slice(7, href.indexOf('?'))).split(',').sort().join();

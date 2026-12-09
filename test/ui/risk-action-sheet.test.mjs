@@ -642,7 +642,7 @@ const MACT = { what: 'Get the yard gate fixed', who: 'Dave Marlow', due: '15/11/
     out.clash = t5 ? t5.items.map(i => i.key).filter(k => live1.includes(k)) : [];
     if (t5) {
       const b = await __build(t5.id);
-      out.pdf = { m: b.names.filter(n => /^as__m\d/.test(n)).length, from: b.said.includes('MEETING RECORD'), cover: b.said.includes('TOP 5 PRIORITY RISKS'), mast: b.said.some(x => /^TOP 5 ACTION SHEET 1\s/.test(x)), kind: b.meta.kind || '',
+      out.pdf = { m: b.names.filter(n => /^as__m\d/.test(n)).length, from: b.said.includes('MEETING RECORD'), cover: b.said.includes('Top 5 priority risks'), mast: b.said.some(x => /-\s+Top 5 action sheet 1$/.test(String(x).trim())), kind: b.meta.kind || '',
         names: b.names, said: b.said, v: b.meta.v, rows: b.meta.rows, ctls: b.meta.ctls, items: t5.items.length };
       const saved = [], keep = window._sltSaveBlob; window._sltSaveBlob = (bl, f) => saved.push(f);
       try { await downloadActionSheet(t5.id); } finally { window._sltSaveBlob = keep; }
@@ -661,12 +661,15 @@ const MACT = { what: 'Get the yard gate fixed', who: 'Dave Marlow', due: '15/11/
   R.ok(t.carried === 'carry', 'a line on the risk sheet is carried');
   R.ok(!!t.t5 && t.t5.no === 1 && (t.t5.kind === 'top5' || t.t5.kind === ''), 'numbering is per kind: the first Top 5 sheet is Sheet 1 though risk sheet 1 exists');
   R.ok(!!t.t5 && t.t5.from.every(x => !x) && !t.clash.length && !t.t5.keys.includes(t.k2), 'a line carried on a risk sheet waits for the next risk sheet - it is not put on a Top 5 sheet, and no action is live on both');
-  R.ok(!!t.pdf && t.pdf.m === 0 && !t.pdf.from && t.pdf.cover && t.pdf.mast && (t.pdf.kind === 'top5' || t.pdf.kind === ''), 'a Top 5 sheet prints as it always has - no From the meeting, no meeting rows, even with meetings minuted');
+  R.ok(!!t.pdf && t.pdf.m === 0 && !t.pdf.from && t.pdf.cover && t.pdf.mast && (t.pdf.kind === 'top5' || t.pdf.kind === ''), 'a Top 5 sheet has no From the meeting and no meeting rows, even with meetings minuted - its title and its name in the masthead, as the Completed Actions report sets them out (9 December 2026)'
+    + (t.pdf ? ' (' + JSON.stringify({ m: t.pdf.m, from: t.pdf.from, cover: t.pdf.cover, mast: t.pdf.mast, kind: t.pdf.kind }) + ')' : ''));
   {
     const all = HEADS.concat(['AT A GLANCE']).join('|'), t5Shape = t.pdf ? shape(t.pdf.names) : '', t5Heads = t.pdf ? heads(t.pdf.said) : '';
     R.ok(!!t.pdf && t5Shape === SHAPE && t5Shape === riskShape && t.pdf.v === 3 && t.pdf.ctls === undefined && Array.isArray(t.pdf.rows) && t.pdf.rows.length === t.pdf.items,
       'both kinds have the same form, line by line - the actions table (v3) and the comments box (' + t5Shape + ')');
-    R.ok(t5Heads === all && riskHeads === all, 'and the same cover and pages, heading for heading (' + t5Heads + ' / ' + riskHeads + ')');
+    // Simon, 9 December 2026: the Top 5 is set out as the Completed Actions report - no cover; the risk action sheet keeps its own
+    R.ok(riskHeads === all && t5Heads === 'GENERAL COMMENTS' && !!t.pdf && t.pdf.said.some(x => String(x).trim() === 'FURTHER COMMENTS ON THIS RISK'),
+      'the risk sheet keeps its cover and pages, heading for heading; the Top 5 has no cover - a further comments box under each risk and General comments at the end (' + t5Heads + ' / ' + riskHeads + ')');
     R.ok(!!t.pdf && t.pdf.said.some(x => /^PRIORITY 1 OF \d+\b/.test(String(x).trim())) && !t.pdf.said.some(x => /^RISK \d+ OF \d+\b/.test(String(x).trim())), 'the Top 5 sheet\'s pages are headed PRIORITY n OF N');
   }
   R.ok(/^top-5-action-sheet-1-/.test(t.name || '') && t.t5left === 0, 'it still downloads as top-5-action-sheet-1-..., and it can be deleted (' + t.name + ')');

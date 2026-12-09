@@ -184,12 +184,15 @@ const WANT = ORDER.map(x => refs[x]).join();
     const was = await said('as_old'); await downloadActionSheet('as_old'); const oldStill = !('colsV' in old);
     const fields = n => n.filter(x => /^as_1_r1_(cmt|who|due)$/.test(x)).sort().join();
     S.actionSheets.list = S.actionSheets.list.filter(x => x.id !== 'as_old');
-    return { draft: heads(draft), was: heads(was), after, liveNow, kept, oldStill, f1: fields(draft.names), f2: fields(was.names) };
+    // the Top 5 since Simon's word of 9 December 2026: set out as the Completed Actions report, whatever columns it was first sent with
+    const cols = x => ['ACTION', 'OUTCOME', 'WHO', 'BY WHEN', 'COMMENT'].filter(h => x.said.includes(h)).join();
+    const enough = x => x.said.includes('IS IT') || x.said.includes('ENOUGH');
+    return { draft: heads(draft), was: heads(was), dCols: cols(draft), wCols: cols(was), anyEnough: [draft, again, was].some(enough), after, liveNow, kept, oldStill, f1: fields(draft.names), f2: fields(was.names) };
   });
-  R.ok(t.draft === "HOW WE FIX IT,WHO,IS IT,ENOUGH,COMMENTS,WHAT'S WRONG", 'a new sheet prints the screen\'s columns: ' + t.draft);
-  R.ok(t.was === 'COMMENTS,RECOMMENDED ACTION,OWNER,HAZARD AND RISK' && t.oldStill, 'a sheet already sent reprints with the columns it was sent with: ' + t.was);
+  R.ok(t.dCols === 'ACTION,OUTCOME,WHO,BY WHEN,COMMENT' && t.draft === 'WHO', 'a new Top 5 sheet prints the Completed Actions report\'s columns (9 December 2026): ' + t.dCols);
+  R.ok(t.wCols === t.dCols && t.was === 'WHO' && t.oldStill, 'a sheet sent before 6 November reprints in the same layout, its record untouched: ' + t.wCols);
   R.ok(t.after.colsV === 2 && t.after.frozen, 'sending a new sheet marks it, and keeps what Is it enough said that day');
-  R.ok(t.liveNow === 'Yes' && t.after.first !== 'Yes' && t.kept, 'a later re-score does not change a sheet already sent: it still prints ' + t.after.first);
+  R.ok(t.liveNow === 'Yes' && t.after.first !== 'Yes' && !t.anyEnough, 'Is it enough is no longer printed on the Top 5, so a later re-score cannot change a sheet already sent (it said ' + t.after.first + ' that day)');
   R.ok(t.f1 === 'as_1_r1_cmt,as_1_r1_due,as_1_r1_who' && t.f1 === t.f2, 'the form boxes keep their names either way, so a returned sheet still imports');
 }
 // ── the saved records are not touched: only the new section is added ──

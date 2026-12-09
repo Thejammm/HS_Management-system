@@ -221,6 +221,13 @@ const BAND = { Critical: '1D1F20', High: '1E3A5F', Medium: 'F59E0B', Low: '15803
   }, s1.id);
   fs.writeFileSync(pdfPath, Buffer.from(t.b64, 'base64'));
   const S_ = t.said.map(x => x.s), U = x => String(x).trim().toUpperCase();
+  // Simon, 9 December 2026: "it should just be a same format report as you have just done" - the Top 5 is set out as
+  // the Completed Actions report: no cover, the lines one after another, each opening on its dark bar headed
+  // PRIORITY n OF 5. A line's words are those drawn from its bar to the next bar (General comments after the last).
+  const barAt = n => t.said.findIndex(x => x.s.trim() === 'PRIORITY ' + n + ' OF 5');
+  const inLine = n => { const a = barAt(n), b = n < 5 ? barAt(n + 1) : t.said.findIndex(x => U(x.s) === 'GENERAL COMMENTS'); return (a < 0 || b < 0) ? [] : t.said.slice(a, b); };
+  const onLine = n => inLine(n).map(x => x.s).join(' ').replace(/\s+/g, ' ');
+  const ML5 = 16 * 72 / 25.4, MR5 = 194 * 72 / 25.4, CW5 = MR5 - ML5;
   const has = n => t.names.includes(n);
   const rowsOf = n => t.names.filter(x => new RegExp('^as_' + n + '_r\\d+_cmt$').test(x)).length;
   const per = n => has('as_' + n + '_what') && ROWS[n].every((a, k) => ['cmt', 'who', 'due'].every(f => has('as_' + n + '_r' + (k + 1) + '_' + f))) && !has('as_' + n + '_r' + (ROWS[n].length + 1) + '_cmt');
@@ -240,8 +247,8 @@ const BAND = { Critical: '1D1F20', High: '1E3A5F', Medium: 'F59E0B', Low: '15803
     const notes = t.said.filter(x => /^FURTHER RECOMMENDED ACTIONS FOR THIS RISK/.test(x.s.trim()));
     R.ok([4, 5].every(n => rowsOf(n) === 1 && same(n) && mrows(n).length === 1 && mrows(n)[0].a === ROWS[n][0]),
       'a later line on a risk already on the sheet lists its own action alone - the rescue plan on page 4, the banksman on page 5 - nothing printed twice (' + JSON.stringify([4, 5].map(mrows)) + ')');
-    R.ok(notes.length === 2 && [4, 5].every(n => notes.filter(x => x.p === n && x.s.trim() === NOTE(FIRST[n])).length === 1),
-      'its page says where the rest of the risk’s table is: ' + notes.map(x => x.p + ': ' + x.s.trim()).join(' | '));
+    R.ok(notes.length === 2 && [4, 5].every(n => inLine(n).filter(x => x.s.trim() === NOTE(FIRST[n])).length === 1),
+      'under its bar it says where the rest of the risk’s table is: ' + notes.map(x => x.s.trim()).join(' | '));
   }
   R.ok(t.meta.v === 3 && !('ctls' in t.meta) && Array.isArray(t.meta.rows) && t.meta.rows.length === 5 && t.meta.sheet === s1.id && t.meta.no === 1 && (t.meta.keys || []).length === 5 && t.meta.kind === 'top5' && t.meta.client === 'Fairbank Fabrications Ltd' && !!t.meta.made,
     'it knows which client, which sheet, which lines and which action and control each row is (v3, no control rows)');
@@ -250,32 +257,39 @@ const BAND = { Critical: '1D1F20', High: '1E3A5F', Medium: 'F59E0B', Low: '15803
   R.ok(Object.keys(PRE).every(k => (t.boxes[k + '_who'] || {}).text === PRE[k][0] && (t.boxes[k + '_due'] || {}).text === dmy(PRE[k][1]) && (t.boxes[k + '_cmt'] || {}).text === '')
     && mrows(1)[0].who === 'Sam' && mrows(1)[0].due === day(10) && mrows(2)[1].who === '' && mrows(2)[1].due === '',
     'who and by when come filled in from the plan - the owner, and the due date as dd/mm/yyyy; a gap row is left blank');
-  // a page an action, after a one-page cover; the comments box at the bottom of the risk's pages
-  R.ok([1, 2, 3, 4, 5].every(n => (t.boxes['as_' + n + '_r1_cmt'] || {}).p === n) && t.pages >= 6 && t.pages <= 7, 'a cover, then a page an action that stands on its own (' + t.pages + ' pages)');
+  // no cover: the lines follow one another in the sheet's order, each line's boxes after its own bar and before the next
+  {
+    const at = x => x.p * 10000 - x.y;      // reading order: page, then down the page
+    const bars = [1, 2, 3, 4, 5].map(n => t.said[barAt(n)]);
+    const ok = bars.every(Boolean) && bars.every((b, i) => !i || at(bars[i - 1]) < at(b))
+      && [1, 2, 3, 4, 5].every(n => { const bx = t.boxes['as_' + n + '_r1_cmt']; return !!bx && at(bars[n - 1]) < at({ p: bx.p, y: bx.y + bx.h }) && (n === 5 || at({ p: bx.p, y: bx.y }) < at(bars[n])); });
+    R.ok(ok && t.pages <= 4, 'no cover and no page a line: the five lines follow one another in the sheet’s order, each line’s boxes under its own bar (' + t.pages + ' pages)');
+  }
   const below = n => { const k = ROWS[n].length, last = t.boxes['as_' + n + '_r' + k + '_cmt'], w = t.boxes['as_' + n + '_what']; return !!last && !!w && w.p === last.p && w.y + w.h <= last.y + 1; };
   R.ok([1, 2, 3, 4, 5].every(below), 'the comments on the risk come at the bottom, under the table, on the same page');
   {
-    const CW = 595.28 - 80, ML = 40, MR = 595.28 - 40, c = t.boxes.as_2_r1_cmt, w = t.boxes.as_2_r1_who, d = t.boxes.as_2_r1_due, k = t.boxes.as_2_what;
+    // the Completed Actions report's page (16mm to 194mm) and its columns: Action 33%, Outcome 14%, then the boxes
+    const CW = CW5, ML = ML5, MR = MR5, c = t.boxes.as_2_r1_cmt, w = t.boxes.as_2_r1_who, d = t.boxes.as_2_r1_due, k = t.boxes.as_2_what;
     const near = (v, lo, hi) => v >= lo && v <= hi;
-    R.ok(!!c && !!w && !!d && near(w.x, ML + 0.31 * CW, ML + 0.41 * CW) && near(c.x, ML + 0.68 * CW, ML + 0.78 * CW) && w.x < d.x && d.x < c.x && c.x + c.w <= MR + 1.5 && near(c.w, 0.22 * CW, 0.32 * CW) && near(w.w, 0.10 * CW, 0.20 * CW) && near(d.w, 0.08 * CW, 0.16 * CW) && c.multi === true,
-      'the columns, as on the screen since 6 November 2026: how we fix it (printed, about 36%), who, by when, is it enough, then comments (about 27%, several lines)');
-    R.ok(!!k && k.w >= 0.9 * CW && near(k.h, 38, 80) && k.multi === true, 'the comments box runs the full width, several lines');
+    R.ok(!!c && !!w && !!d && near(w.x, ML + 0.47 * CW, ML + 0.52 * CW) && near(d.x, ML + 0.62 * CW, ML + 0.67 * CW) && near(c.x, ML + 0.75 * CW, ML + 0.80 * CW) && w.x < d.x && d.x < c.x && c.x + c.w <= MR + 1.5 && near(c.w, 0.19 * CW, 0.25 * CW) && near(w.w, 0.12 * CW, 0.17 * CW) && near(d.w, 0.10 * CW, 0.15 * CW) && c.multi === true,
+      'the columns, as the Completed Actions report (9 December 2026): the action and its outcome printed (about half), then who, by when and a comment to write in (about 23%, several lines)');
+    R.ok(!!k && near(k.x, ML + 0.33 * CW, ML + 0.36 * CW) && Math.abs(k.x + k.w - MR) <= 3 && k.h >= 28 && k.multi === true, 'the comments box on the risk runs from the action column to the right edge, several lines');
   }
   // what is printed
   const iOf = test => S_.findIndex(test);
   const iP = iOf(x => U(x) === 'PURPOSE'), iG = iOf(x => /^SUMMARY OF (PRIORITY )?RISKS$/.test(U(x))), iW = iOf(x => U(x) === 'RESPONSE REQUIRED'), iH = iOf(x => U(x) === 'RISK RATING KEY'), iT = iOf(x => U(x) === 'RECOMMENDED ACTIONS');
-  R.ok(iP >= 0 && iP < iG && iG < iW && iW < iH && iH < iT, 'the cover reads like a procedure: Purpose, Summary of priority risks, Response required, Risk rating key');
+  R.ok(iP < 0 && iG < 0 && iW < 0 && iH < 0 && iT < 0 && S_.includes('Fairbank Fabrications Ltd') && S_.includes('Top 5 priority risks') && S_.some(x => /^Month: \w+ \d{4}$/.test(x)),
+    'no cover (no Purpose, Summary, Response required or Risk rating key): the sheet opens as the report does - the client, Top 5 priority risks, the month');
   const all = S_.join(' ');
-  R.ok(['first priority for resource', 'or a recorded client acceptance', 'must never sit at 1', 'managed with routine precautions'].every(p => new RegExp(p.replace(/ /g, '\\s+'), 'i').test(all))
-    && ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].every(b => all.toUpperCase().indexOf(b) >= 0) && ['16-25', '10-15', '5-9', '1-4'].every(r => all.indexOf(r) >= 0),
-    'how to read the scores: the four bands with their ranges, in the risk ladder’s own words');
+  R.ok(['the work is finished', 'the client accepts it as it stands', 'would bring the risk down further', 'the action chosen for this month'].every(p => all.indexOf(p) >= 0)
+    && ['DONE', 'ACCEPTED', 'STILL TO DO', 'PRIORITY'].every(b => S_.includes(b)),
+    'the key says what each block means: Done, Accepted, Still to do, Priority');
   R.ok(!S_.some(x => /in place today/i.test(x)) && !S_.some(x => /what happened/i.test(x)), '"In place today" and "What happened" are gone from the sheet');
-  R.ok(S_.filter(x => U(x) === 'RECOMMENDED ACTIONS').length >= 5 && S_.filter(x => U(x) === 'FURTHER COMMENTS').length >= 5
-    && ['HOW WE FIX IT', 'WHO', 'IS IT', 'ENOUGH', 'COMMENTS'].every(h => S_.some(x => U(x) === h)) && S_.some(x => /^BY WHEN/.test(U(x))) && S_.some(x => /dd\/mm\/yyyy/i.test(x))
-    && S_.filter(x => x.trim() === 'Proposed owner and target date shown - amend where required').length >= 5,
-    'every page has Recommended actions (How we fix it, Who, By when, Is it enough, Comments), with who and when from the plan, and Further comments');
+  R.ok(S_.filter(x => U(x) === 'FURTHER COMMENTS ON THIS RISK').length === 5
+    && ['ACTION', 'OUTCOME', 'WHO', 'BY WHEN', 'COMMENT'].every(h => S_.some(x => U(x) === h)) && S_.some(x => /dd\/mm\/yyyy/i.test(x)) && !S_.some(x => U(x) === 'IS IT' || U(x) === 'HOW WE FIX IT'),
+    'each table is headed Action, Outcome, Who, By when (dd/mm/yyyy), Comment - who and when from the plan - and each line has Further comments on this risk');
   R.ok(!S_.some(x => U(x) === 'YOUR CONTROLS - TELL US WHAT YOU THINK') && !S_.some(x => /The controls are printed - write against each one/.test(x)), 'the controls table is gone');
-  const onPage = p => t.said.filter(x => x.p === p).map(x => x.s).join(' ').replace(/\s+/g, ' ');
+  const onPage = onLine;      // line n, from its bar to the next (it was page n while each line had a page)
   R.ok(['Fit edge protection to the loading bay roof', 'Write a rescue plan for harness work'].every(d => onPage(2).indexOf(d) >= 0)
     && onPage(4).indexOf('Write a rescue plan for harness work') >= 0 && onPage(4).indexOf('Fit edge protection to the loading bay roof') < 0
     && ['Mark pedestrian walkways in the yard', 'Banksman for reversing HGVs'].every(d => onPage(3).indexOf(d) >= 0)
@@ -283,33 +297,32 @@ const BAND = { Critical: '1D1F20', High: '1E3A5F', Medium: 'F59E0B', Low: '15803
     && ['Buy a pallet truck for the stores', 'Manual handling training for stores staff'].every(d => onPage(1).indexOf(d) >= 0) && onPage(3).indexOf('Speed limit signs at the gate') < 0,
     'each row prints the action itself - on r1’s first page both its actions, on r2’s the training taken off this sheet too, and a later page on r1 or r3 its own action alone; the completed speed signs are not printed');
   R.ok(CTLS.filter(c => !c.deleted && c.desc.trim()).every(c => onPage(2).indexOf(c.desc) >= 0 && onPage(4).indexOf(c.desc) < 0) && !S_.some(x => x.indexOf('Ladder tied at the top') >= 0)
-    && t.said.filter(x => x.p === 2 && /^CONTROL \d+\b/.test(x.s.trim())).length === 3 && [1, 3, 4, 5].every(p => !t.said.some(x => x.p === p && /^CONTROL \d+\b/.test(x.s.trim()))),
-    'on r1’s first page each control heads the actions that put it in place - CONTROL k and its words, the deleted one not printed; r2 and r3 have no headings, and r1’s later page no controls at all');
-  R.ok(S_.some(x => /^In place since /.test(x) && x.indexOf(t.since) >= 0) && S_.some(x => /^Planned\b/.test(x)) && !S_.some(x => /^Planned\b/.test(x) && x.indexOf('by ' + t.permitBy) >= 0), 'under each control, whether it is in place (since when) or planned - never the control row\'s own owner and date, which contradicted what was agreed on the actions (found 5 November 2026) - as tab 4 heads it');
-  R.ok(onPage(2).indexOf(GAP) >= 0 && [1, 3, 4, 5].every(p => onPage(p).indexOf('No action yet') < 0), 'the permit, with nothing to put it in place, gets a gap row - once, on r1’s first page: ' + GAP);
+    && inLine(2).filter(x => x.s.trim() === 'WHAT IS NEEDED').length === 3 && [1, 3, 4, 5].every(n => !inLine(n).some(x => x.s.trim() === 'WHAT IS NEEDED')),
+    'on r1’s first line each control heads the actions that put it in place - a What is needed row and its words, the deleted one not printed; r2 and r3 have none, and r1’s later line no controls at all');
+  // each control's row says how much is still to do under it, as the Completed Actions report: never the control
+  // row's own owner and date, which contradicted what was agreed on the actions (found 5 November 2026)
+  R.ok(inLine(2).filter(x => x.s.trim() === '1 OF 1 STILL TO DO').length === 2 && inLine(2).some(x => x.s.trim() === 'NO ACTION YET') && !S_.some(x => x.indexOf('by ' + t.permitBy) >= 0) && !S_.some(x => /^Planned\b/.test(x)),
+    'each control’s row says how much is still to do under it - 1 OF 1 STILL TO DO, NO ACTION YET for the permit - never the control row’s own owner and date');
+  R.ok(onLine(2).split(GAP).length === 2 && [1, 3, 4, 5].every(n => onLine(n).indexOf(GAP) < 0), 'the permit, with nothing to put it in place, gets a gap row - once, on r1’s first line: ' + GAP);
   {
     // the line's own action is tagged in its row
-    const tag = n => { const own = t.boxes['as_' + n + '_r' + OWN[n] + '_cmt'], tg = t.said.filter(x => x.p === n && x.s.trim() === 'PRIORITY');
-      return tg.length === 1 && !!own && tg[0].y >= own.y - 3 && tg[0].y <= own.y + own.h + 3 && tg[0].x < own.x; };
-    R.ok([1, 2, 3, 4, 5].every(tag), 'the line’s own action carries PRIORITY in its row - the edge protection on page 2, the rescue plan on page 4');
+    const tag = n => { const own = t.boxes['as_' + n + '_r' + OWN[n] + '_cmt'], tg = inLine(n).filter(x => x.s.trim() === 'PRIORITY');
+      return tg.length === 1 && !!own && tg[0].p === own.p && tg[0].y >= own.y - 3 && tg[0].y <= own.y + own.h + 3 && tg[0].x < own.x; };
+    R.ok([1, 2, 3, 4, 5].every(tag), 'the line’s own action carries PRIORITY in its row - the edge protection on line 2, the rescue plan on line 4');
   }
-  R.ok([1, 2, 3, 4, 5].every(n => t.said.some(x => x.p === n && new RegExp('^PRIORITY ' + n + ' OF 5\\b').test(x.s.trim()))), 'each page is headed PRIORITY n OF 5');
+  R.ok([1, 2, 3, 4, 5].every(n => { const b = t.said[barAt(n)]; return !!b && b.c === '9FD3DE' && t.marks.some(m => m.k === 'r' && m.p === b.p && m.c === '3D3D3D' && m.w > 450 && m.y <= b.y && m.y + m.h >= b.y); }),
+    'each line opens on its dark bar, headed PRIORITY n OF 5 in light teal');
   // the colour that shows each risk's level
   {
-    const cov = t.said.filter(x => x.p === 0), yOf = test => (cov.find(x => test(U(x.s))) || {}).y;
-    const yG = yOf(x => /^SUMMARY OF (PRIORITY )?RISKS$/.test(x)), yW = yOf(x => x === 'RESPONSE REQUIRED');
-    const glance = cov.filter(x => yG != null && yW != null && x.y < yG && x.y > yW);
-    const num = n => glance.find(x => new RegExp('^0?' + n + '\\.?$').test(x.s.trim())) || {};
-    const want = t.bands.map(b => BAND[b] || '');
-    R.ok([1, 2, 3, 4].every(n => num(n).c === want[n - 1]), 'at a glance, each row’s number is in its band’s colour (' + [1, 2, 3, 4].map(n => num(n).c).join(',') + ' / ' + want.slice(0, 4).join(',') + ')');
-    const bars = t.marks.filter(m => m.p === 0 && m.y < yG && m.y + m.h > yW && m.h >= 16 && ((m.k === 'r' && m.w >= 2.5 && m.w <= 6) || (m.k === 'l' && m.w < 0.5 && m.t >= 2.5 && m.t <= 6)) && Object.values(BAND).includes(m.c))
-      .sort((a, b) => b.y - a.y).map(m => m.c);
-    R.ok(bars.length >= 5 && want.every((c, i) => bars[i] === c), 'and a bar in its band’s colour down each row’s left edge (' + bars.join(',') + ')');
-    const pg2 = t.said.filter(x => x.p === 2), yT = (pg2.find(x => U(x.s) === 'RECOMMENDED ACTIONS') || {}).y, yC = (pg2.find(x => U(x.s) === 'FURTHER COMMENTS') || {}).y;
-    // Simon's spec of 9 December 2026: the table sits in a grey ruled frame; the band strip down its left edge is gone
-    const strip = t.marks.some(m => m.p === 2 && Object.values(BAND).includes(m.c) && m.h >= 30 && ((m.k === 'r' && m.w >= 1.5 && m.w <= 4.5) || (m.k === 'l' && m.w < 0.5 && m.t >= 1.5 && m.t <= 4.5)));
-    const frame = t.marks.some(m => m.p === 2 && m.k === 'r' && m.b === 'B7B7BA' && !m.c && m.w > 400 && m.h >= 30 && yT != null && yC != null && m.y + m.h <= yT + 2 && m.y >= yC - 2);
-    R.ok(frame && !strip, 'the actions table sits in a ruled grey frame, with no band colour down its left edge (9 December 2026)');
+    // each line's bar gives its rating and its target in words - "Rating 20 CRITICAL > Target ..." - in white, no colour block
+    const rated = n => { const b = t.bands[n - 1], want = b ? new RegExp('^Rating \\d+ ' + b.toUpperCase() + '\\b') : /^Not yet rated$/;
+      return inLine(n).some(x => want.test(x.s.trim()) && x.c === 'FFFFFF'); };
+    R.ok([1, 2, 3, 4, 5].every(rated), 'each line’s bar gives its rating and target in words, in white (' + t.bands.join(',') + ')');
+    // the tables sit in grey ruled frames; no band colour down any left edge, and no red anywhere
+    const strip = t.marks.some(m => Object.values(BAND).includes(m.c) && m.h >= 30 && ((m.k === 'r' && m.w >= 1.5 && m.w <= 6) || (m.k === 'l' && m.w < 0.5 && m.t >= 1.5 && m.t <= 6)));
+    const frames = t.marks.filter(m => m.k === 'r' && m.b === 'B7B7BA' && !m.c && m.w > 450 && m.h >= 30).length;
+    const red = t.marks.some(m => ['DC2626', 'B91C1C', 'EF4444', 'EA580C', 'C2410C', 'F97316'].includes(m.c));
+    R.ok(frames >= 5 && !strip && !red, 'the actions tables sit in ruled grey frames, with no band colour down a left edge and no red (' + frames + ' frames)');
   }
 }
 {

@@ -25706,9 +25706,245 @@ function _asStickWords(a){
   if(_embedOf(a).none) return 'One-off, nothing ongoing';
   return 'Lives in: '+_embedLines(a).map(l=>l.label+' - '+l.text).join('; ');
 }
+// ── The Top 5 and the Legal duties sheets, set out as the Completed Actions report (Simon, 9 December 2026: "it
+//    should just be a same format report as you have just done that generates the same way when i tick the five
+//    from the risk ladder", then "another report the same as the completed actions but just for the legal
+//    actions"). The client's masthead, the counts, then each line of the sheet - the ladder's ticks, or the legal
+//    duties, in the sheet's order - as a dark bar, each "What is needed" under it and its actions, each marked
+//    Done, Accepted or Still to do. Who, by when and a comment stay boxes to write in against every action, with a
+//    further comments box under each line, so the sheet still comes back in on import: the field names and
+//    as__meta are the ones the import reads, unchanged. The risk action sheet keeps its own layout. ──
+async function _buildSheetAsReportPDF(s){
+  const L=window.PDFLib; if(!L) throw new Error('pdf-lib is not loaded');
+  const client=_sltClient(), legal=_asKindOf(s)==='legal';
+  const pdf=await L.PDFDocument.create();
+  const font=await pdf.embedFont(L.StandardFonts.Helvetica), bold=await pdf.embedFont(L.StandardFonts.HelveticaBold), ital=await pdf.embedFont(L.StandardFonts.HelveticaOblique);
+  const form=pdf.getForm();
+  // the Completed Actions report's page, in points: its margins (16mm and 194mm), its top (20mm); the form
+  // footer's rule sits 44pt up, so nothing goes below 62pt
+  const MM=72/25.4, W=595.28, H=841.89, ML=16*MM, MR=194*MM, CW=MR-ML, TOP=20*MM, LIM=H-62;
+  const hex=h=>L.rgb(parseInt(h.slice(0,2),16)/255, parseInt(h.slice(2,4),16)/255, parseInt(h.slice(4,6),16)/255);
+  const INK=hex('1D1F20'), BAR=hex('3D3D3D'), BARL=hex('9FD3DE'), NEED=hex('ECECEE'), TEAL=hex('277585'), FRAME=hex('B7B7BA'), HAIR=hex('D4D4D7'),
+    SEC=hex('5F6163'), WHITE=L.rgb(1,1,1), BARAMB=hex('FBD38D'), BARSUB=hex('D6D6D8'), TINT=hex('FFF8E6'), NAVY=hex('1E3A5F'), MUT=hex('667080');
+  const OUT={ done:{ t:'Done', f:hex('15803D'), c:WHITE }, acc:{ t:'Accepted', f:hex('46698C'), c:WHITE }, todo:{ t:'Still to do', f:hex('F59E0B'), c:INK } };
+  const PRI={ t:'Priority', f:TEAL, c:WHITE };
+  const A=t=>_pdfAscii(String(t==null?'':t));
+  const caps=t=>String(t==null?'':t).toUpperCase();
+  const fOf=b=>b===true?bold:(b==='i'?ital:font);
+  const tw=(t,b,sz)=>fOf(b).widthOfTextAtSize(A(t),sz);
+  const LH=sz=>sz*1.3;
+  // wrap to a width; a word too long for it on its own is broken by letters, so no line runs past it
+  const wrap=(t,b,sz,w)=>{ const f=fOf(b), out=[]; A(t).split('\n').forEach(seg=>{ const words=seg.split(/\s+/).filter(Boolean); let cur='';
+    words.forEach(wd=>{ const tr=cur?cur+' '+wd:wd; if(f.widthOfTextAtSize(tr,sz)<=w) cur=tr; else { if(cur) out.push(cur); cur=wd;
+      while(cur.length>1 && f.widthOfTextAtSize(cur,sz)>w){ let i=cur.length-1; while(i>1 && f.widthOfTextAtSize(cur.slice(0,i),sz)>w) i--; out.push(cur.slice(0,i)); cur=cur.slice(i); } } }); out.push(cur); }); return out.length?out:['']; };
+  const fd=v=>v ? new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{ day:'numeric', month:'short', year:'numeric' }) : '';
+  const fl=v=>{ const d=new Date(String(v||'').slice(0,10)+'T12:00:00'); return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB',{ day:'numeric', month:'long', year:'numeric' }); };
+  // keep max lines; the last cut word by word (or letter by letter) until it and ' ...' fit, so no row outgrows a page
+  const clip=(lines,max,b,sz,w)=>{ if(lines.length<=max) return lines; const f=fOf(b), o=lines.slice(0,max), fit=l=>f.widthOfTextAtSize(l+' ...',sz)<=w;
+    let l=o[max-1].replace(/[\s.,;:]+$/,''); while(!fit(l) && /\s/.test(l)) l=l.replace(/\s+\S+$/,'').replace(/[\s.,;:]+$/,''); while(!fit(l) && l.length>1) l=l.slice(0,-1);
+    o[max-1]=l+' ...'; return o; };
+  const today=_asToday();
+
+  // drawing, measured from the top of the page down (y is how far down the page we are)
+  let page, y=0;
+  const T=(t,x,yy,sz,b,c)=>page.drawText(A(t),{ x, y:H-yy, size:sz, font:fOf(b), color:c||INK });
+  const TR=(t,xr,yy,sz,b,c)=>T(t,xr-tw(t,b,sz),yy,sz,b,c);
+  const box=(x,yy,w,h,o)=>page.drawRectangle(Object.assign({ x, y:H-yy-h, width:w, height:h, borderWidth:0 }, o.fill?{ color:o.fill }:{}, o.line?{ borderColor:o.line, borderWidth:0.7 }:{}));
+  const hl=(x1,x2,yy,c,th)=>page.drawLine({ start:{ x:x1, y:H-yy }, end:{ x:x2, y:H-yy }, thickness:th||0.5, color:c||HAIR });
+  const vl=(x,y1,y2,c)=>page.drawLine({ start:{ x, y:H-y1 }, end:{ x, y:H-y2 }, thickness:0.5, color:c||HAIR });
+  // small uppercase words split by a small square, as the screens' "Risk · ref"
+  const runW=(parts,sz)=>parts.filter(Boolean).reduce((a,p,i)=>a+(i?8.4:0)+tw(caps(p),true,sz),0);
+  const capsRun=(parts,x,yy,sz,c)=>{ let cx=x; parts.filter(Boolean).forEach((p,i)=>{ if(i){ box(cx+3.1,yy-sz*0.42-1,2.1,2.1,{ fill:c }); cx+=8.4; } const t=caps(p); T(t,cx,yy,sz,true,c); cx+=tw(t,true,sz); }); return cx; };
+  // an outcome: a square block in its colour with its word in it
+  const block=(o,x,yy,sz)=>{ sz=sz||6.4; const t=caps(o.t), w=tw(t,true,sz)+9, h=sz+6.2; box(x,yy,w,h,{ fill:o.f }); T(t,x+4.5,yy+h-3.5,sz,true,o.c); return w; };
+  // a box to write in, the size of its cell (pdf-lib gives a field a white ground unless told otherwise)
+  const field=(name,x,yy,w,h,o)=>{ o=o||{}; const tf=form.createTextField(name); tf.enableMultiline(); if(o.text) tf.setText(A(o.text));
+    tf.addToPage(page, Object.assign({ x, y:H-yy-h, width:w, height:h, borderWidth:0 }, o.bg?{ backgroundColor:o.bg }:{}, o.line?{ borderColor:o.line, borderWidth:0.7 }:{})); tf.setFontSize(o.size||8); return tf; };
+  const newPage=()=>{ page=pdf.addPage([W,H]); y=TOP; };
+  const room=h=>{ if(y+h>LIM && y>TOP+0.5) newPage(); };
+
+  // ── what goes in: the sheet's lines, each with its table rows (the one derivation, _asSheetActRows; as__meta
+  //    records the same rows, so what comes back lines up with what was printed) ──
+  const groups=s.items.map((it,i)=>({ it, n:i+1, r:_execRiskOf({ ref:it.ref })||null }));
+  const actRows=s.items.map(it=>_asSheetActRows(it));
+  const shut=e=>{ if(!e || e.head || e.gap) return false; const t=_actionStatus(e.a); return t==='Complete' || t==='Accepted'; };
+  const late=e=>!e.head && !e.gap && !shut(e) && !!e.due && String(e.due).slice(0,10)<today;
+  const rowsAll=[]; actRows.forEach(list=>list.forEach(e=>{ if(!e.head && !e.gap) rowsAll.push(e); }));
+  const nRisk=new Set(groups.map(g=>g.r?g.r.id:('line'+g.n))).size;
+  const nTodo=rowsAll.filter(e=>!shut(e)).length, nLate=rowsAll.filter(late).length, nShut=rowsAll.filter(shut).length;
+
+  // ── page 1's head, as the report's: the client's name, the sheet's issue lines, the rule, the title, the month ──
+  page=pdf.addPage([W,H]);
+  { const cl=A(client); let sz=13; while(sz>9 && bold.widthOfTextAtSize(cl,sz)>CW) sz-=0.5; T(cl,ML,15*MM,sz,true,NAVY); }
+  const issued=s.meetingDate||_asToday(), producer=String((S.branding&&S.branding.producer)||'AHS Compliance Consulting');
+  const when=s.meetingDate ? (((s.firstIssue && s.firstIssue!==s.meetingDate)?('Issued '+fl(s.firstIssue)+'  -  '):'')+'Reviewed at SLT meeting '+fl(s.meetingDate)) : ('Issued '+fl(issued));
+  TR(when+'  -  '+_asTitle(s),MR,19*MM,7.5,false,MUT);
+  TR('Prepared by '+producer,MR,22.6*MM,7.5,false,MUT);
+  hl(ML,MR,25*MM,NAVY,1.7);
+  T(legal?'Legal duties':'Top 5 priority risks',ML,34.5*MM,19,true,NAVY);
+  T('Month: '+_top5MonthLabel(_asMonthOf(s)),ML,41.3*MM,9.5,false,MUT);
+  y=50.3*MM;
+  const meta=form.createTextField('as__meta');
+  // the rows as printed, without their words; the JSON kept to plain ASCII (\u escapes) so a client's name in
+  // any alphabet can neither stop the sheet nor come back changed
+  meta.setText(JSON.stringify({ v:3, kind:_asKindOf(s), client:client, sheet:s.id, no:s.no, made:issued, keys:s.items.map(i=>i.key),
+    rows:s.items.map((it,i)=>_asPrintedRows(it, actRows[i]).map(p=>({ a:p.a, c:p.c, who:p.who, due:p.due }))) }).replace(/[\u007f-￿]/g, ch=>'\\u'+('000'+ch.charCodeAt(0).toString(16)).slice(-4)));
+  meta.addToPage(page,{ x:ML, y:H-LIM, width:1, height:1, borderWidth:0 });      // at the foot of the content box, above the footer meta.enableReadOnly();
+
+  // ── the opening line and the counts ──
+  wrap((legal ? ('The legal duties that apply to '+client+', what is needed to meet each, and the actions that will deliver it.') : ('The '+(nRisk===1?'risk':(nRisk+' risks'))+' chosen for attention this month, what is needed on each, and the actions that will deliver it.'))+' Against each action, please confirm or amend who and by when, and add any comment.',false,9.5,CW)
+    .forEach(l=>{ T(l,ML,y+8.5,9.5,false,INK); y+=LH(9.5); });
+  y+=8.5;
+  { const cells=[[nRisk,legal?'Legal duties':'Priority risks',INK],[nTodo,'Still to do',hex('8A5A00')],[nLate,'Overdue',INK],[nShut,'Done or accepted',OUT.done.f]];
+    const h=42.5, w=CW/4; box(ML,y,CW,h,{ line:FRAME });
+    cells.forEach((c,i)=>{ const x=ML+i*w; if(i) vl(x,y,y+h); T(String(c[0]),x+9.9,y+21.5,17,true,c[2]); capsRun([c[1]],x+9.9,y+34.6,6.4,SEC); });
+    y+=h+14; }
+
+  // ── the table: Action, Outcome, then Who, By when and Comment to write in ──
+  const COLS=[0.33,0.14,0.15,0.15,0.23].map(f=>f*CW), CX=COLS.reduce((a,w,i)=>{ a.push(i?a[i-1]+COLS[i-1]:ML); return a; },[]);
+  const PAD=5.1, FS=7.9, FSZ=8, HH=17.6, MINR=26, CMH=34;
+  let segTop=0, cuts=[];
+  const tHead=()=>{ segTop=y; cuts=[]; ['Action','Outcome','Who','By when','Comment'].forEach((h,i)=>capsRun([h],CX[i]+PAD,y+11.6,6.2,SEC));
+    const hx=CX[3]+PAD+tw('BY WHEN',true,6.2)+4; if(hx+tw('dd/mm/yyyy',false,5.4)<=CX[4]-2) T('dd/mm/yyyy',hx,y+11.6,5.4,false,SEC);
+    y+=HH; hl(ML,MR,y,INK,1); };
+  const tShut=()=>{ cuts.slice(0,-1).forEach(cy=>hl(ML,MR,cy)); CX.slice(1).forEach(cx=>vl(cx,segTop+HH,y)); box(ML,segTop,CW,y-segTop,{ line:FRAME }); };
+  let curIt=null, curRec='';      // the line in hand: a sent sheet's rows are snapshots, so who accepted is read off the real action
+  const cellOf=e=>{
+    const t=e.gap?'':_actionStatus(e.a), closed=(t==='Complete'||t==='Accepted');
+    const accBy=t==='Accepted' ? String(e.a.acceptedBy || (((curIt && e.aid) ? _asRowFind(curIt, e.aid) : null) || { a:{} }).a.acceptedBy || '').trim() : '';
+    const oc=e.gap?null:(t==='Complete'?OUT.done:(t==='Accepted'?OUT.acc:OUT.todo));
+    const subs=[]; if(late(e)) subs.push({ t:'Was due '+fd(e.due), b:true }); if(accBy) subs.push({ t:'by '+accBy, b:false });
+    const subL=[]; subs.forEach(x=>wrap(x.t,x.b,7,COLS[1]-2*PAD).forEach(l=>subL.push({ l, b:x.b })));
+    const actL=clip(wrap(e.text||'(no description)',e.gap?'i':false,FS,COLS[0]-2*PAD),40,e.gap?'i':false,FS,COLS[0]-2*PAD);
+    const nt=[(e.own && String(curRec||'').trim()) ? ('Note: '+String(curRec).trim()) : '', String(e.stick||'').trim()].filter(Boolean);
+    const noteL=[]; nt.forEach(x=>wrap(x,false,6.6,COLS[0]-2*PAD).forEach(l=>noteL.push(l))); clip(noteL,6,false,6.6,COLS[0]-2*PAD).forEach((l,i)=>{ noteL[i]=l; }); noteL.splice(6);
+    const nWho=e.who?wrap(e.who,false,FSZ,COLS[2]-2*PAD).length:1, nCmt=e.cmt?Math.min(40,wrap(e.cmt,false,FSZ,COLS[4]-2*PAD).length):1;
+    const hAct=actL.length*LH(FS)+(e.own?14.6:0)+(noteL.length?(2+noteL.length*LH(6.6)):0);
+    const hOut=oc?(12.6+(subL.length?(2.5+subL.length*LH(7)):0)):0;
+    const h=Math.max(MINR, 2*PAD+Math.max(hAct,hOut), 2*PAD+nWho*LH(FSZ)+2, 2*PAD+nCmt*LH(FSZ)+2);
+    return { e, oc, open:!!oc && !closed, actL, noteL, subL, h };
+  };
+  const drawRow=(m,n)=>{ const y0=y, e=m.e, f='as_'+n+'_r'+e.k+'_', bg=m.open?TINT:undefined;
+    if(m.open) box(ML,y0,CW,m.h,{ fill:TINT });
+    m.actL.forEach((l,k)=>T(l,CX[0]+PAD,y0+PAD+FS*0.95+k*LH(FS),FS,e.gap?'i':false,e.gap?SEC:INK));
+    let ty=y0+PAD+m.actL.length*LH(FS);
+    if(e.own){ block(PRI,CX[0]+PAD,ty+2,5.6); ty+=14.6; }
+    if(m.noteL.length){ ty+=2; m.noteL.forEach((l,k)=>T(l,CX[0]+PAD,ty+6+k*LH(6.6),6.6,false,SEC)); }
+    if(m.oc){ block(m.oc,CX[1]+PAD,y0+PAD-0.8); m.subL.forEach((x,k)=>T(x.l,CX[1]+PAD,y0+PAD+12.6+2.5+6+k*LH(7),7,x.b,INK)); }
+    // tabbing runs across the boxes as they read: who, by when, comment
+    field(f+'who',CX[2]+1.5,y0+1.5,COLS[2]-3,m.h-3,{ size:FSZ, bg, text:e.who });
+    field(f+'due',CX[3]+1.5,y0+1.5,COLS[3]-3,m.h-3,{ size:FSZ, bg, text:_asDMY(e.due) });
+    field(f+'cmt',CX[4]+1.5,y0+1.5,COLS[4]-3,m.h-3,{ size:FSZ, bg, text:e.cmt });
+    y+=m.h; cuts.push(y); };
+
+  // ── a risk's dark bar: its place on the sheet and reference, its name, its rating and target, what is still to do ──
+  const nameOf=g=>g.r ? String(g.r.activity||g.r.hazard||'Risk') : String(g.it.risk||'Action');
+  // a legal duty's requirement (its risk carries the requirement line it came from), and where the duty stands - the Completed Actions report's words
+  const dutyOf=r=>(r && r.reqKey && String(r.reqKey).indexOf('line|')===0 && typeof _reqSecOfItem==='function') ? (_reqSecOfItem(String(r.reqKey).slice(5))||null) : null;
+  const whyOf=r=>{ const d=dutyOf(r), m=(d && d.it && d.it.legalKey && typeof _legalMeta==='function') ? _legalMeta(d.it.legalKey) : null; return m ? String(m.why||'').trim() : ''; };
+  const stateOf=h=>{ const st0=(h && typeof _reqItemStatus==='function') ? _reqItemStatus(h.it) : null; return st0 ? ({ 'Not in place':'Not in place', 'Gap':'Present, not yet adequate', 'Met':'Met' }[st0.label]||st0.label) : ''; };
+  const barOf=(g,gi,rows)=>{
+    const r=g.r, duty=dutyOf(r), cite=duty ? String(duty.it.citation||duty.sec.citation||'').trim() : '';
+    const lab=[(legal?'Duty ':'Priority ')+(gi+1)+' of '+groups.length, (legal && cite) ? cite : (r?_riskRefOf(r):'')];
+    if(g.it.carriedFrom) lab.push('Carried from '+_asName({ kind:s.kind, no:g.it.carriedFrom }).toLowerCase());
+    if(r && typeof _riskFlagOn==='function' && _riskFlagOn(r)) lab.push((typeof _riskMode==='function' && _riskMode(r)==='ops')?'Business-critical':'Potential for serious injury or fatality');
+    let r1='', r2='', r2c=BARSUB;
+    if(r){ const sc=_riskScore(r), tg=_riskTarget(r);
+      r1=sc.rating ? ('Rating '+sc.rating+' '+caps(sc.priority)+'  >  '+(tg.rating?('Target '+tg.rating+' '+caps(tg.priority)):'No target set')) : ((legal && stateOf(duty)) || 'Not yet rated'); }
+    else r1='Not linked to a rated risk';
+    const open=rows.filter(e=>!e.head && !e.gap && !shut(e)).length;
+    if(open){ r2=open+' action'+(open!==1?'s':'')+' still to do'; r2c=BARAMB; }
+    else if(r){ const hs=_riskHold(r); r2=hs.label+(hs.sub?(' - '+String(hs.sub).toLowerCase()):''); }
+    const rw=Math.max(tw(r1,true,7.6), r2?tw(r2,false,7.2):0), nw=CW-17-rw-17;
+    while(lab.length>2 && runW(lab,6.3)>nw) lab.pop();
+    const nameL=clip(wrap(nameOf(g),true,10.2,nw),3,true,10.2,nw);
+    const h=Math.max(7.4+9.6+nameL.length*LH(10.2)+4.5, 7.4+LH(7.6)+(r2?LH(7.2):0)+6.2);
+    return { g, lab, nameL, r1, r2, r2c, h };
+  };
+  const drawBar=b=>{ const y0=y; box(ML,y0,CW,b.h,{ fill:BAR }); capsRun(b.lab,ML+8.5,y0+13.6,6.3,BARL);
+    b.nameL.forEach((l,k)=>T(l,ML+8.5,y0+26.1+k*LH(10.2),10.2,true,WHITE));
+    TR(b.r1,MR-8.5,y0+15.6,7.6,true,WHITE); if(b.r2) TR(b.r2,MR-8.5,y0+15.6+LH(7.6),7.2,false,b.r2c); y+=b.h; };
+  const kicker=b=>{ capsRun(b.lab.slice(0,2).concat([nameOf(b.g).slice(0,70)+' (continued)']),ML,y+8.5,6.2,SEC); y+=14; };
+  // the client's recorded acceptance of the risk, under its bar (notes in r.remNotes are never printed)
+  const accOf=g=>{ const t=g.r?_riskAccLines(g.r):[]; if(!t.length) return null; const lw=tw(caps('Accepted by the client'),true,6.3)+8.5;
+    const Ls=[]; t.forEach(x=>wrap(x,false,7.6,CW-17-lw).forEach(l=>Ls.push(l))); return { Ls, lw, h:6.2+Ls.length*LH(7.6)+5.1 }; };
+  const drawAcc=a=>{ const y0=y; box(ML,y0,CW,a.h,{ line:FRAME }); capsRun(['Accepted by the client'],ML+8.5,y0+13.8,6.3,SEC);
+    a.Ls.forEach((l,k)=>T(l,ML+8.5+a.lw,y0+13.8+k*LH(7.6),7.6,false,INK)); y+=a.h; };
+
+  // ── a "What is needed" row: the control's words, and where it stands ──
+  const needOf=(g,sec)=>{
+    if(!sec.head && !g.r) return null;
+    const e=sec.head||{ c:null, text:'' };
+    let label='What is needed', words=String(e.text||'').trim()||'(control not worded)', right='';
+    if(e.note){ label=e.note; words=''; }
+    // a duty with no control of its own: what the duty asks, in the legal essentials list's own words (as the Completed Actions report)
+    else if(!e.c){ const why=sec.head ? '' : whyOf(g.r); if(why) words=why; else { label=''; words='Other actions'; } }
+    const acts=sec.rows.filter(x=>!x.gap), open=acts.filter(x=>!shut(x)).length;
+    if(e.note) right='';
+    else if(open) right=open+' of '+acts.length+' still to do';
+    else if(sec.rows.some(x=>x.gap)) right='No action yet';
+    else right=(e.c && String(e.line||'').trim()) || 'Nothing still to do';
+    const rw=right?tw(caps(right),true,6.3):0, lw=label?tw(caps(label),true,6.3)+8.5:0, ww=CW-17-lw-rw-14;
+    const wL=clip(wrap(words,true,8.4,Math.max(40,ww)),6,true,8.4,Math.max(40,ww));
+    return { label, wL, right, lw, h:Math.max(19.8, 6.2+wL.length*LH(8.4)+5.1) };
+  };
+  const drawNeed=n=>{ const y0=y; box(ML,y0,CW,n.h,{ fill:NEED, line:FRAME }); if(n.label) capsRun([n.label],ML+8.5,y0+14.3,6.3,TEAL);
+    n.wL.forEach((l,k)=>T(l,ML+8.5+n.lw,y0+14.3+k*LH(8.4),8.4,true,INK)); if(n.right) TR(caps(n.right),MR-8.5,y0+14.3,6.3,true,SEC); y+=n.h; };
+  // the further comments box under each risk's table
+  const drawWhat=g=>{ const y0=y, lw=COLS[0]; box(ML,y0,CW,CMH,{ line:FRAME });
+    wrap(caps(g.r?(legal?'Further comments on this duty':'Further comments on this risk'):'Further comments on this action'),true,6.2,lw-2*PAD).forEach((l,k)=>T(l,ML+PAD,y0+11.6+k*8,6.2,true,SEC));
+    vl(ML+lw,y0,y0+CMH); field('as_'+g.n+'_what',ML+lw+1.5,y0+1.5,CW-lw-3,CMH-3,{ size:FSZ }); y+=CMH; };
+
+  // ── each line of the sheet: the bar, then each "what is needed" with its table, then its comments box ──
+  groups.forEach((g,gi)=>{
+    curIt=g.it; curRec=g.it.rec||'';
+    const rows=actRows[gi], secs=[]; let cur=null;
+    rows.forEach(e=>{ if(e.head){ cur={ head:e, rows:[] }; secs.push(cur); } else { if(!cur){ cur={ head:null, rows:[] }; secs.push(cur); } cur.rows.push(e); } });
+    const b=barOf(g,gi,rows), acc=accOf(g);
+    if(gi) y+=14;
+    const n0=secs.length?needOf(g,secs[0]):null, m0=(secs.length && secs[0].rows.length)?cellOf(secs[0].rows[0]):null;
+    room(b.h+(acc?acc.h:0)+(n0?n0.h:0)+(m0?HH+m0.h:0)+(secs.length<2 && rows.length<2?CMH:0));
+    drawBar(b); if(acc) drawAcc(acc);
+    secs.forEach((sec,si)=>{
+      const n=needOf(g,sec), ms=sec.rows.map(cellOf), last=si===secs.length-1;
+      // the line's last row takes its comments box with it, so the box is never left alone at the top of a page
+      const tail=k=>(last && k===ms.length-1)?CMH:0;
+      if(si){ room((n?n.h:0)+(ms.length?HH+ms[0].h+tail(0):(last?CMH:0))); if(y<=TOP+0.5) kicker(b); }
+      if(n) drawNeed(n);
+      if(ms.length){ tHead(); ms.forEach((m,k)=>{ if(y+m.h+tail(k)>LIM && y>TOP+HH+0.5){ tShut(); newPage(); kicker(b); tHead(); } drawRow(m,g.n); }); tShut(); }
+    });
+    if(y+CMH>LIM){ newPage(); kicker(b); }
+    drawWhat(g);
+  });
+
+  // ── the end: done on a risk no longer on the sheet, general comments, the key, how to return it ──
+  const stickOpen=(Array.isArray(s.stickOpen)?s.stickOpen:[]).filter(t=>String(t||'').trim());
+  y+=14;
+  if(stickOpen.length){
+    const n={ label:'', wL:wrap('Done, where it lives now still to be confirmed',true,8.4,CW-17), right:'', lw:0 }; n.h=Math.max(19.8, 6.2+n.wL.length*LH(8.4)+5.1);
+    const Ls=stickOpen.map(t=>wrap(t,false,FS,CW-2*PAD)), hs=Ls.map(l=>l.length*LH(FS)+6);
+    room(n.h+hs[0]+2*PAD); drawNeed(n);
+    let top=y; y+=PAD-3;
+    Ls.forEach((l,i)=>{ if(y+hs[i]>LIM){ box(ML,top,CW,y-top,{ line:FRAME }); newPage(); top=y; }
+      l.forEach((ln,k)=>T(ln,ML+PAD,y+FS+k*LH(FS),FS,false,INK)); y+=hs[i]; });
+    y+=3; box(ML,top,CW,y-top,{ line:FRAME }); y+=14;
+  }
+  { room(19.8+52); drawNeed({ label:'General comments', wL:[''], right:'', lw:tw(caps('General comments'),true,6.3)+8.5, h:19.8 });
+    box(ML,y,CW,52,{ line:FRAME }); field('as__general',ML+1.5,y+1.5,CW-3,49,{ size:9 }); y+=52+14; }
+  { const h=22, kw=39.7, cw=(CW-kw)/2, items=[[OUT.done,'the work is finished'],[OUT.acc,'the client accepts it as it stands'],[OUT.todo,legal?'is needed to meet the duty':'would bring the risk down further'],[PRI,legal?'the action this duty is on the sheet for':'the action chosen for this month']];
+    room(2*h); box(ML,y,CW,2*h,{ line:FRAME }); capsRun(['Key'],ML+8.5,y+h+2.2,6.3,SEC); hl(ML+kw,MR,y+h);
+    items.forEach((k,i)=>{ const x=ML+kw+(i%2)*cw, yy=y+Math.floor(i/2)*h; vl(x,yy,yy+h); const bw=block(k[0],x+7,yy+4.7); T(k[1],x+7+bw+5.7,yy+13.6,7.4,false,INK); });
+    y+=2*h+10; }
+  { const Ls=wrap('Please save the completed document and return it by email. Printing to PDF or editing in some mobile applications can remove the form fields; if this occurs, please return the saved file or a scanned copy of the completed printed document.',false,7.8,CW);
+    room(Ls.length*LH(7.8)); Ls.forEach(l=>{ T(l,ML,y+7.8,7.8,false,SEC); y+=LH(7.8); }); }
+  _pdfFormFooter(pdf,{ font, W, ML, MR, mid:_asTitle(s)+'  -  '+(s.meetingDate?('SLT meeting '+fl(s.meetingDate)):('Issued '+fl(issued))) });
+  return await pdf.save();
+}
 async function buildActionSheetPDF(sid){
   const L=window.PDFLib; if(!L) throw new Error('pdf-lib is not loaded');
   const s=_asSheet(sid); if(!s) throw new Error('sheet not found');
+  // the Top 5 and the Legal duties sheets are set out as the Completed Actions report (Simon, 9 December 2026); the risk action sheet as below
+  if(_asKindOf(s)==='top5' || _asKindOf(s)==='legal') return await _buildSheetAsReportPDF(s);
   const client=_sltClient(), risk=_asKindOf(s)==='risk', legal=_asKindOf(s)==='legal';
   const pdf=await L.PDFDocument.create();
   const font=await pdf.embedFont(L.StandardFonts.Helvetica), bold=await pdf.embedFont(L.StandardFonts.HelveticaBold), ital=await pdf.embedFont(L.StandardFonts.HelveticaOblique);

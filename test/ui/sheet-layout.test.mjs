@@ -219,6 +219,8 @@ function checkSheet(tag, b, x, opt = {}) {
       if (f('who') !== r.who || f('due') !== dmy(r.due) || f('cmt') !== '') bad.push(it.n + '.' + (k + 1) + ' who "' + f('who') + '" due "' + f('due') + '" want "' + r.who + '" "' + dmy(r.due) + '"'); }));
     R.ok(!bad.length, T('WHO is prefilled with the action\'s owner (several as "A, B") and BY WHEN with its due as dd/mm/yyyy; a gap row\'s are blank' + (bad.length ? ' - ' + bad.slice(0, 3).join(' | ') : '')));
   }
+  // the Top 5 (and Legal duties) sheet is set out as the Completed Actions report since 9 December 2026: its layout is checked there
+  if (x.kind !== 'risk') { checkReport(tag, b, x, opt); return; }
   // ── the rows, as tab 4 frames them ──
   const geo = {};
   {
@@ -447,6 +449,253 @@ function checkSheet(tag, b, x, opt = {}) {
   }
 }
 
+// ── the Top 5 and Legal duties sheets, set out as the Completed Actions report (Simon, 9 December 2026: "it should
+//    just be a same format report as you have just done") - no cover and no page a line: the lines follow one
+//    another, each opening on its dark bar, each control a grey "What is needed" row over its actions, each action
+//    marked by its outcome block. The report's page: 16mm to 194mm across, the content from 20mm down to 62pt
+//    above the foot (page 1 opens with the masthead, above that) ──
+const MM5 = 72 / 25.4, ML5 = 16 * MM5, MR5 = 194 * MM5, CW5 = MR5 - ML5, TOP5 = H - 20 * MM5, BOT5 = 62, HH5 = 17.6, CMH5 = 34;
+const NEEDC = 'ECECEE', TEALC = '277585', BARLC = '9FD3DE';
+function checkReport(tag, b, x, opt = {}) {
+  const T = s => '[' + tag + '] ' + s;
+  const E = b.els, Fd = b.fields, FL = b.FL, fld = n => Fd[n] || null;
+  const isFoot = e => (e.k === 'l' && near(e.y, FL.ruleY)) || (e.k === 't' && [FL.leftY, FL.labelY, FL.midY].some(v => near(e.y, v)));
+  const content = E.filter(e => e.ph === 'body'), texts = content.filter(e => e.k === 't');
+  const topOf = e => e.k === 't' ? e.y + 0.72 * e.size : e.y1, botOf = e => e.k === 't' ? e.y - 0.21 * e.size : e.y0;
+  const desc = e => (e.k === 't' ? '"' + short(e.s) + '"' : e.k === 'r' ? 'rect' : e.k === 'l' ? 'line' : 'path') + ' p' + (e.p + 1) + ' y' + (e.k === 't' ? e.y : e.y0).toFixed(1) + '-' + e.y1.toFixed(1);
+  const fieldList = Object.keys(Fd).filter(n => Fd[n]).map(n => Object.assign({ n }, Fd[n]));
+  const items = x.items, N = items.length, legal = x.kind === 'legal';
+  const at = (p, y) => p * 10000 - y;      // reading order: page, then down the page
+  const rowsOf = n => { const out = []; for (let k = 1; fld('as_' + n + '_r' + k + '_cmt'); k++) { const c = fld('as_' + n + '_r' + k + '_cmt');
+    out.push({ k, c, p: c.p, top: c.y + c.h + 2, bot: c.y - 2 }); } return out; };
+  const inRow = (g, x1) => texts.filter(e => e.p === g.p && e.y >= g.bot - 0.6 && e.y <= g.top + 0.6 && e.x0 < x1);
+  const diag = { breaks: 0, closing: [] }, geo = {};
+  items.forEach(it => { geo[it.n] = rowsOf(it.n); });
+
+  // ── each line opens on its dark bar, headed PRIORITY n OF N (DUTY n OF N) in light teal, in the sheet's order ──
+  const bars = {};
+  {
+    const bad = [];
+    items.forEach(it => {
+      const want = (legal ? 'DUTY ' : 'PRIORITY ') + it.n + ' OF ' + N, lab = texts.find(e => norm(e.s) === want);
+      if (!lab) { bad.push('no ' + want); return; }
+      const rect = E.find(e => e.k === 'r' && e.p === lab.p && e.c === BAR && e.x1 - e.x0 >= 0.95 * CW5 && e.y0 <= lab.y && e.y1 >= lab.y);
+      if (!rect) { bad.push(want + ' is not on a dark bar'); return; }
+      if (lab.c !== BARLC) bad.push(want + ' in #' + lab.c);
+      bars[it.n] = { p: lab.p, top: rect.y1, lab };
+      if (it.n > 1 && bars[it.n - 1] && at(bars[it.n - 1].p, bars[it.n - 1].top) >= at(lab.p, rect.y1)) bad.push(want + ' comes before the line above it');
+    });
+    R.ok(!bad.length, T('each line opens on its dark bar, headed ' + (legal ? 'DUTY' : 'PRIORITY') + ' n OF N in light teal, in the sheet\'s order (9 December 2026)' + (bad.length ? ' - ' + bad.slice(0, 3).join(' | ') : '')));
+  }
+  const startOf = n => bars[n] ? at(bars[n].p, bars[n].top) : -Infinity, endOf = n => bars[n + 1] ? at(bars[n + 1].p, bars[n + 1].top) : Infinity;
+  const inLine = (n, p, y) => at(p, y) > startOf(n) && at(p, y) < endOf(n);
+
+  // ── page 1 opens as the report does; no cover ──
+  {
+    const p0 = texts.filter(e => e.p === 0).map(e => norm(e.s)), name = (legal ? 'Legal duties sheet ' : 'Top 5 action sheet ') + x.no;
+    const cover = ['PURPOSE', 'RESPONSE REQUIRED', 'RISK RATING KEY'].filter(h => texts.some(e => norm(e.s).toUpperCase() === h)).concat(texts.some(e => /^SUMMARY OF/.test(norm(e.s).toUpperCase())) ? ['SUMMARY'] : []);
+    const noFoot = [...Array(b.pages).keys()].filter(p => !E.some(e => e.ph === 'footer' && e.k === 't' && e.p === p && new RegExp('^' + name + '\\s+-\\s+').test(norm(e.s))));
+    R.ok(p0.includes(norm(x.client)) && p0.includes(legal ? 'Legal duties' : 'Top 5 priority risks') && p0.some(s => /^Month: \w+ \d{4}$/.test(s)) && !cover.length && !noFoot.length,
+      T('no cover: page 1 opens with the client, ' + (legal ? 'Legal duties' : 'Top 5 priority risks') + ' and the month, and every page\'s footer names the sheet' + (cover.length ? ' - cover parts ' + cover.join(',') : '') + (noFoot.length ? ' - no name in the footer of page ' + noFoot.map(p => p + 1).join(',') : '')));
+  }
+
+  // ── the rows: the action and its outcome block; a gap row; PRIORITY on the line's own action ──
+  {
+    const bad = [], tag2 = [], gl = [];
+    items.forEach(it => {
+      const rs = geo[it.n];
+      if (rs.length !== it.rows.length) { bad.push('item ' + it.n + ' has ' + rs.length + ' field rows, want ' + it.rows.length); return; }
+      rs.forEach((g, k) => {
+        const r = it.rows[k], els = inRow(g, g.c.x - 1), line = norm(els.map(e => e.s).join(' ')), block = els.some(e => norm(e.s) === 'STILL TO DO');
+        if (r.a) {
+          if (line.indexOf(norm(r.text).slice(0, 40)) < 0) bad.push(it.n + '.' + g.k + ' action "' + short(r.text) + '" not in its cell ("' + short(line) + '")');
+          if (!block) bad.push(it.n + '.' + g.k + ' no STILL TO DO block ("' + short(line) + '")');
+          if (r.due && r.due < x.made && line.indexOf('Was due ') < 0) bad.push(it.n + '.' + g.k + ' overdue but no "Was due"');
+          if (r.stat.some(s => line.indexOf(s + ' · ') >= 0)) bad.push(it.n + '.' + g.k + ' still prints its grey status words');
+        } else {
+          if (line.indexOf(r.text) < 0 || block) bad.push(it.n + '.' + g.k + ' gap row does not say "' + r.text + '" alone ("' + short(line) + '")');
+          const ls = els.filter(e => /\S/.test(e.s) && !/^\d+$/.test(e.s.trim()));
+          if (ls.length !== 1 || norm(ls[0].s) !== r.text) gl.push(it.n + '.' + g.k + ' ' + ls.length + ' lines ("' + short(ls.map(e => e.s).join(' / ')) + '")');
+        }
+        if (r.own !== els.some(e => norm(e.s) === 'PRIORITY')) tag2.push(it.n + '.' + g.k + (r.own ? ' has no tag' : ' tagged but not the sheet line'));
+      });
+    });
+    R.ok(!bad.length, T('each data row prints its action and its outcome block - STILL TO DO, "Was due" when overdue - with no grey status words; a gap row says "' + GAP_CTL + '" and nothing else' + (bad.length ? ' - ' + bad.slice(0, 3).join(' | ') : '')));
+    R.ok(!gl.length, T('a gap row\'s words fit on one line of the action column' + (gl.length ? ' - ' + gl.slice(0, 3).join(' | ') : '')));
+    R.ok(!tag2.length, T('the line\'s own action, and only it, carries PRIORITY in its row' + (tag2.length ? ' - ' + tag2.slice(0, 3).join(' | ') : '')));
+  }
+
+  // ── each control a grey "What is needed" row over its actions, saying how much is still to do under it; loose
+  //    actions under "Other actions" (on a risk with no controls too, as the Completed Actions report sets them) ──
+  {
+    const heads = [], noHeads = [], bareBad = []; let bareN = 0;
+    const needLabs = texts.filter(e => norm(e.s) === 'WHAT IS NEEDED'), others = texts.filter(e => norm(e.s) === 'Other actions');
+    // what a "What is needed" row says: the texts drawn after its label - its words, then where it stands
+    const needOf = e => E.find(z => z.k === 'r' && z.p === e.p && z.c === NEEDC && z.x1 - z.x0 >= 0.95 * CW5 && z.y0 <= e.y && z.y1 >= e.y), onNeed = e => !!needOf(e);
+    const after = e => { const o = [], r = needOf(e); if (!r) return o;
+      for (let j = e.i + 1; j < E.length && E[j].k === 't' && E[j].p === e.p && E[j].y >= r.y0 && E[j].y <= r.y1; j++) o.push(E[j]); return o; };
+    items.forEach(it => {
+      const rs = geo[it.n]; if (rs.length !== it.rows.length) return;
+      rs.forEach((g, k) => {
+        const r = it.rows[k], prevSame = !!(rs[k - 1] && rs[k - 1].p === g.p), ceil = prevSame ? rs[k - 1].bot : H;
+        const labs = needLabs.filter(e => e.p === g.p && e.y > g.top - 0.6 && e.y < ceil).sort((a, c) => a.y - c.y), oth = others.filter(e => e.p === g.p && e.y > g.top - 0.6 && e.y < ceil);
+        if (r.head && r.head.kind === 'ctl') {
+          const lab = labs[0], said = lab ? after(lab) : [], w = said.slice(0, -1), right = said.length ? norm(said[said.length - 1].s) : '';
+          const nA = it.rows.filter(z => z.a && z.grp && z.grp.kind === 'ctl' && z.grp.id === r.grp.id).length, want = nA ? nA + ' OF ' + nA + ' STILL TO DO' : 'NO ACTION YET';
+          const wOk = w.length > 0 && norm(w.map(z => z.s).join(' ')).indexOf(norm(r.head.words).slice(0, 30)) === 0 && w.every(z => z.bold && z.c === INK);
+          if (!lab || lab.c !== TEALC || !onNeed(lab) || !wOk || right !== want)
+            heads.push(it.n + '.' + g.k + ' control "' + short(r.head.words) + '" (' + (lab ? 'label #' + lab.c + ', words ' + wOk + ', says "' + right + '" for "' + want + '"' : 'no What is needed row') + ')');
+        } else if (r.head && r.head.kind === 'loose') { if (!oth.length) heads.push(it.n + '.' + g.k + ' no Other actions row'); }
+        else if (k === 0 && !it.free && !it.ctlN) { if (!oth.length) heads.push(it.n + ' (a risk with no controls) has no Other actions row'); }
+        else if (prevSame && (labs.length || oth.length)) noHeads.push(it.n + '.' + g.k + ' has a heading over it');
+      });
+      if (it.free && texts.some(e => inLine(it.n, e.p, e.y) && (norm(e.s) === 'WHAT IS NEEDED' || norm(e.s) === 'Other actions'))) noHeads.push('item ' + it.n + ' (no risk behind it) has a heading');
+      (it.bare || []).forEach(h => {
+        bareN++;
+        const lab = needLabs.find(e => inLine(it.n, e.p, e.y) && norm(after(e).map(z => z.s).join(' ')).indexOf(norm(h.words).slice(0, 20)) === 0);
+        const said = lab ? after(lab) : [], right = said.length ? norm(said[said.length - 1].s) : '';
+        if (!lab) bareBad.push(it.n + ' CONTROL ' + h.nums[0] + ' has no What is needed row');
+        else if (right !== ('In place' + (h.st.since ? ' since ' + h.st.since : '')).toUpperCase() || !onNeed(lab)) bareBad.push(it.n + ' CONTROL ' + h.nums[0] + ' says "' + right + '"');
+      });
+    });
+    R.ok(!heads.length, T('each control heads its actions on a grey What is needed row - the label in teal, its words in bold, then "n OF n STILL TO DO", or NO ACTION YET over a gap row - and loose actions sit under Other actions (9 December 2026)' + (heads.length ? ' - ' + heads.slice(0, 3).join(' | ') : '')));
+    R.ok(!noHeads.length, T('no heading anywhere else - none between two rows of one control, none on an action with no risk behind it' + (noHeads.length ? ' - ' + noHeads.slice(0, 3).join(' | ') : '')));
+    R.ok(!bareBad.length, T('a control in place with nothing open has its row alone - its words and IN PLACE SINCE, no gap row (' + bareN + ' on this sheet)' + (bareBad.length ? ' - ' + bareBad.slice(0, 3).join(' | ') : '')));
+  }
+
+  // ── the columns and the table's look ──
+  {
+    const it = items.find(z => z.rows.some(r => r.a)), k = it ? it.rows.findIndex(r => r.a) + 1 : 1, n = it ? it.n : 1;
+    const c = fld('as_' + n + '_r' + k + '_cmt'), w = fld('as_' + n + '_r' + k + '_who'), d = fld('as_' + n + '_r' + k + '_due');
+    const inR = (v, lo, hi) => v >= lo && v <= hi;
+    R.ok(!!c && !!w && !!d && inR(w.x, ML5 + 0.47 * CW5, ML5 + 0.52 * CW5) && inR(d.x, ML5 + 0.62 * CW5, ML5 + 0.67 * CW5) && inR(c.x, ML5 + 0.75 * CW5, ML5 + 0.80 * CW5) && inR(c.w, 0.19 * CW5, 0.25 * CW5) && inR(w.w, 0.12 * CW5, 0.17 * CW5) && inR(d.w, 0.10 * CW5, 0.15 * CW5) && c.x + c.w <= MR5 + 1.5 && c.multi === true,
+      T('the columns, as the Completed Actions report (9 December 2026): the action (33%) and its outcome (14%) printed, then who, by when and a comment to write in (23%, several lines)' + (c ? ' (' + [c.x - ML5, c.w, w && w.w, d && d.w].map(v => Math.round(v || 0)).join('/') + ')' : '')));
+    const bad = [];
+    if (texts.some(e => ['RECOMMENDED ACTIONS', 'HOW WE FIX IT', 'IS IT', 'ENOUGH', 'COMMENTS'].includes(norm(e.s)))) bad.push('an old heading is still printed');
+    items.forEach(it2 => {
+      const rs = geo[it2.n] || [];
+      [...new Set(rs.map(g => g.p))].forEach(p => {
+        const mine = rs.filter(g => g.p === p), top = Math.max(...mine.map(g => g.top)), bot = Math.min(...mine.map(g => g.bot)), onP = texts.filter(e => e.p === p).map(e => norm(e.s));
+        if (!['ACTION', 'OUTCOME', 'WHO', 'BY WHEN', 'COMMENT', 'dd/mm/yyyy'].every(h => onP.includes(h))) bad.push(it2.n + ' p' + (p + 1) + ' header');
+        if (!E.some(e => e.p === p && e.k === 'l' && e.c === INK && e.t >= 1 && e.x1 - e.x0 >= 0.95 * CW5 && e.y >= top - 1 && e.y <= top + HH5)) bad.push(it2.n + ' p' + (p + 1) + ' no ink rule under the header');
+        // a table to each control: every row sits inside a grey frame
+        mine.forEach(g => { if (!E.some(e => e.p === p && e.k === 'r' && e.bc === FRAME && !e.c && e.x1 - e.x0 >= 0.95 * CW5 && e.y0 <= g.bot + 2 && e.y1 >= g.top - 2)) bad.push(it2.n + '.' + g.k + ' not in a grey frame'); });
+        if (E.some(e => e.p === p && Object.values(BANDC).includes(e.c) && e.x0 <= ML5 + 1.5 && e.x1 - e.x0 <= 6 && e.y1 - e.y0 >= 20)) bad.push(it2.n + ' p' + (p + 1) + ' a band strip down the left');
+        mine.forEach(g => { const mid = (g.top + g.bot) / 2, row = (it2.rows || [])[g.k - 1] || {};
+          if (row.a && !E.some(e => e.p === p && e.k === 'r' && e.c === TINT && e.x0 <= ML5 + 1 && e.x1 >= MR5 - 1 && e.y0 <= mid && e.y1 >= mid)) bad.push(it2.n + '.' + g.k + ' action still to do not tinted'); });
+      });
+    });
+    R.ok(!bad.length, T('each table: ACTION / OUTCOME / WHO / BY WHEN (dd/mm/yyyy) / COMMENT, an ink rule under the header, a grey frame, no band strip, each action still to do tinted'
+      + (bad.length ? ' - ' + bad.slice(0, 4).join(' | ') : '')));
+  }
+
+  // ── the content box: page 1 from its masthead, later pages from 20mm, nothing below 62pt but the footer ──
+  {
+    const above = [], below = [], foot = [];
+    E.forEach(e => {
+      if (e.ph === 'footer') { if (!isFoot(e)) foot.push(desc(e)); return; }
+      const top = e.k === 't' ? e.y + 0.72 * e.size : e.y1, bot = e.k === 't' ? e.y : e.y0;
+      if (top > (e.p === 0 ? H - 10 * MM5 : TOP5) + 1) above.push(desc(e));
+      if (bot < BOT5 - 0.5) below.push(desc(e));
+    });
+    fieldList.filter(f => f.n !== 'as__meta').forEach(f => {
+      if (f.y + f.h > (f.p === 0 ? H : TOP5) + 1) above.push('field ' + f.n + ' p' + (f.p + 1));
+      if (f.y < BOT5 - 1) below.push('field ' + f.n + ' p' + (f.p + 1) + ' y' + f.y.toFixed(1));
+    });
+    R.ok(!above.length && b.added === b.pages, T('nothing is drawn above the content box - from 20mm down on every page after the first' + (above.length ? ' - ' + above.slice(0, 4).join(' | ') : '')));
+    R.ok(!below.length, T('on every page nothing is drawn below the bottom margin - rows, rules, fields' + (below.length ? ' - ' + below.slice(0, 4).join(' | ') : '')));
+    R.ok(!foot.length && E.filter(e => e.ph === 'footer').length >= 3 * b.pages, T('below it only the footer _pdfFormFooter draws: its rule and its two lines of text, on every page' + (foot.length ? ' - ' + foot.slice(0, 3).join(' | ') : '')));
+    const m = fld('as__meta');
+    R.ok(!!m && m.y >= BOT5 - 1 && m.y + m.h <= H + 0.5 && m.x >= 0 && m.x + m.w <= W, T('the hidden as__meta field sits inside the content box too' + (m ? ' (y ' + m.y.toFixed(1) + ')' : '')));
+    const off = E.filter(e => e.x0 < -0.5 || e.x1 > W + 0.5 || e.y0 < -0.5 || e.y1 > H + 0.5).map(desc).concat(fieldList.filter(f => f.x < 0 || f.x + f.w > W + 0.5 || f.y < 0 || f.y + f.h > H + 0.5 || f.p < 0).map(f => 'field ' + f.n));
+    const side = E.filter(e => e.k === 't' && e.ph === 'body' && (e.x0 < ML5 - 0.6 || e.x1 > MR5 + 0.6)).map(e => desc(e) + ' x' + e.x0.toFixed(1) + '-' + e.x1.toFixed(1));
+    R.ok(!off.length, T('nothing is off the page' + (off.length ? ' - ' + off.slice(0, 4).join(' | ') : '')));
+    R.ok(!side.length, T('no text runs past the side margins (16mm and 194mm) - a clipped line ending " ..." still fits its width' + (side.length ? ' - ' + side.slice(0, 3).join(' | ') : '')));
+  }
+
+  // ── each line's boxes under its own bar; its table starts on the bar's page; a line carried over opens the new page with (continued) ──
+  {
+    const bad = [];
+    items.forEach(it => {
+      const bar = bars[it.n]; if (!bar) return;
+      const fs = fieldList.filter(f => f.n.indexOf('as_' + it.n + '_') === 0);
+      fs.forEach(f => { if (!inLine(it.n, f.p, f.y + f.h - 0.5) || !inLine(it.n, f.p, f.y + 0.5)) bad.push(f.n + ' is outside its line'); });
+      const rs = geo[it.n]; if (rs.length && rs[0].p !== bar.p) bad.push(it.n + ': table starts on page ' + (rs[0].p + 1) + ', its bar on ' + (bar.p + 1));
+      [...new Set(fs.map(f => f.p))].filter(p => p !== bar.p).forEach(p => {
+        const k = texts.find(e => e.p === p && /\(CONTINUED\)$/.test(norm(e.s)));
+        if (!k) { bad.push(it.n + ': page ' + (p + 1) + ' does not say (continued)'); return; }
+        const higher = content.filter(e => e.p === p && topOf(e) > topOf(k) + 1.5);
+        if (higher.length) bad.push(it.n + ': (continued) is not first on page ' + (p + 1) + ' (' + desc(higher[0]) + ')');
+      });
+    });
+    R.ok(!bad.length, T('each line\'s boxes sit under its own bar, its table starts on the bar\'s page, and a line carried over opens the next page with its name and (continued)' + (bad.length ? ' - ' + bad.slice(0, 3).join(' | ') : '')));
+  }
+  // ── the comments box right under the table's last row, on its page ──
+  {
+    const bad = [];
+    items.forEach(it => {
+      const rs = geo[it.n] || [], last = rs[rs.length - 1], w = fld('as_' + it.n + '_what'); if (!last || !w) return;
+      if (w.p !== last.p) { bad.push(it.n + ': comments box on page ' + (w.p + 1) + ', last row on ' + (last.p + 1)); return; }
+      const panel = E.filter(e => e.p === w.p && e.k === 'r' && e.bc === FRAME && e.x0 <= w.x + 0.5 && e.x1 >= w.x + w.w - 0.5 && e.y0 <= w.y + 0.5 && e.y1 >= w.y + w.h - 0.5).sort((a, c) => c.y1 - a.y1)[0];
+      const gap = last.bot - (panel ? panel.y1 : w.y + w.h + 20);
+      if (gap < -2 || gap > 4) bad.push(it.n + ': ' + gap.toFixed(1) + 'pt between the table and the comments box');
+    });
+    R.ok(!bad.length, T('each line\'s comments box sits straight under its table\'s last row, on the same page - never carried over alone' + (bad.length ? ' - ' + bad.slice(0, 3).join(' | ') : '')));
+  }
+  // ── a page breaks inside a table only when the next row (with its What is needed row and the table header, and
+  //    with the comments box for the line's last row) truly does not fit ──
+  {
+    const bad = [];
+    items.forEach(it => {
+      const rs = geo[it.n] || [];
+      for (let k = 0; k + 1 < rs.length; k++) {
+        const a = rs[k], nx = rs[k + 1]; if (nx.p === a.p) continue;
+        diag.breaks++;
+        const room = a.bot - BOT5, r1 = it.rows[k + 1] || {};
+        let head = 0;
+        if (r1.head) { const nd = E.filter(e => e.p === nx.p && e.k === 'r' && e.c === NEEDC && e.y0 > nx.top - 4 && e.y0 < nx.top + HH5 + 6).sort((p, q) => p.y0 - q.y0)[0]; head = (nd ? nd.y1 - nd.y0 : 20) + HH5; }
+        const unit = (nx.top - nx.bot - 1) + head + (k + 1 === rs.length - 1 ? CMH5 : 0);
+        if (room >= unit + 18) bad.push(it.n + '.' + nx.k + ' moved to page ' + (nx.p + 1) + ' with ' + room.toFixed(0) + 'pt left for ' + unit.toFixed(0));
+      }
+    });
+    R.ok(!bad.length, T('a page breaks inside a table only when the next row - with its What is needed row and header, and the comments box after the last - truly does not fit' + (bad.length ? ' - ' + bad.slice(0, 3).join(' | ') : '')));
+  }
+  // ── General comments: straight on when it fits whole, otherwise the next page - never a half-empty page before it ──
+  {
+    const bad = [], lab = texts.find(e => norm(e.s) === 'GENERAL COMMENTS'), g = fld('as__general');
+    if (!lab || !g) bad.push('no General comments box');
+    else {
+      const rect = E.find(e => e.k === 'r' && e.p === lab.p && e.c === NEEDC && e.y0 <= lab.y && e.y1 >= lab.y);
+      const partTop = rect ? rect.y1 : topOf(lab), startI = rect ? rect.i : lab.i;
+      const before = content.filter(e => e.i < startI), last = before[before.length - 1], prevP = last ? last.p : 0;
+      const fB = fieldList.filter(f => f.n !== 'as__meta' && f.n !== 'as__general' && f.p === prevP && (prevP !== lab.p || f.y > partTop));
+      const prevBot = Math.min(...before.filter(e => e.p === prevP).map(botOf).concat(fB.map(f => f.y)));
+      if (g.p !== lab.p || g.y + g.h > partTop) bad.push('the box is not under its heading');
+      diag.closing.push('general comments ' + (lab.p === prevP ? 'straight on' : 'on a new page'));
+      if (lab.p === prevP) { const gap = prevBot - partTop; if (gap < -1 || gap > 30) bad.push('it follows on ' + gap.toFixed(0) + 'pt under what comes before it'); }
+      else if (lab.p !== prevP + 1) bad.push('a blank page before it');
+      else { const h = partTop - (g.y - 1.5), room = prevBot - BOT5; if (room >= h + 30) bad.push('it starts a new page though ' + room.toFixed(0) + 'pt were left for its ' + h.toFixed(0)); }
+    }
+    R.ok(!bad.length, T('General comments follows straight on when it fits whole, otherwise starts the next page - no half-empty page before it' + (bad.length ? ' - ' + bad.join(' | ') : '')));
+  }
+  // ── no spread gaps: the largest empty band on any page ──
+  {
+    const bad = [];
+    for (let p = 0; p < b.pages; p++) {
+      const iv = content.filter(e => e.p === p).map(e => [botOf(e), topOf(e)]).concat(fieldList.filter(f => f.p === p && f.n !== 'as__meta').map(f => [f.y, f.y + f.h])).sort((a, c) => c[1] - a[1]);
+      let low = null, max = 0, y0 = 0;
+      iv.forEach(([lo, hi]) => { if (low != null && hi < low && low - hi > max) { max = low - hi; y0 = hi; } low = low == null ? lo : Math.min(low, lo); });
+      if (max > 30) bad.push('page ' + (p + 1) + ': ' + max.toFixed(0) + 'pt empty above y' + y0.toFixed(0));
+    }
+    R.ok(!bad.length, T('no spread gaps - nothing on a page sits more than 30pt below what is above it' + (bad.length ? ' - ' + bad.slice(0, 3).join(' | ') : '')));
+  }
+  console.log('    (' + tag + ': ' + diag.breaks + ' table page break' + (diag.breaks !== 1 ? 's' : '') + ' checked; ' + diag.closing.join('; ') + ')');
+  if (opt.clipped) {
+    const n = opt.clipped;
+    R.ok(texts.some(e => inLine(n, e.p, e.y) && / \.\.\.$/.test(e.s)), T('the long text on line ' + n + ' is clipped, ending " ..."'));
+  }
+}
+
 // Build a sheet through the app and check it.
 async function sheetOf(tag, sid, opt) {
   const t = await page.evaluate(async sid => { const x = __expect(sid); const b = await __collect(sid); return { x, b }; }, sid);
@@ -654,7 +903,8 @@ const DEC30 = MEET30.flatMap((m, k) => Array.from({ length: 1 + (k % 3) }, (_, j
 }
 
 // ── a short sheet's cover is not spread out to fill its page: its gaps are no wider than a long one's allow ──
-for (const k of ['top5', 'risk']) {
+// (the risk sheet only: the Top 5 has had no cover since 9 December 2026)
+for (const k of ['risk']) {
   const l = (covers[k] || []).filter(c => c.b1 != null), b = l.map(c => c.b1);
   R.ok(l.length >= 2 && Math.max(...b) <= 23, '[' + (k === 'top5' ? 'Top 5' : 'Risk') + ' covers] one risk or many, the same at most 18pt between the sections (' + l.map(c => c.tag + ': ' + c.b1.toFixed(1)).join('; ') + ')');
 }
@@ -714,28 +964,31 @@ for (const k of ['top5', 'risk']) {
   }
 }
 
-// ══ G. The last comments box squeezed so the closing part follows straight on: a Top 5 sheet of one action,
-//    its risk's open actions and its recommendation tried a size at a time until "General comments"
-//    fits under the squeezed box but would not under the full one - a page saved, nothing half empty ══
+// ══ G. A line's comments box is never left alone at the top of a page (found 9 December 2026, as the Top 5 took
+//    the Completed Actions report's layout): a Top 5 sheet of one risk, one more open action each try, so the
+//    end of its table walks down past the foot of page 1. Each time the box sits on the last row's page, and at
+//    least once the last row is taken over to page 2 with it, though it would have fitted alone ══
 {
-  const acts = Array.from({ length: 9 }, (_, i) => act('Ga' + (i + 1), 'Check shelf ' + (i + 1) + ' and tag it', { owner: 'Sam Line', due: day(5 + i), priority: i ? 'Low' : 'High' }));
+  const acts = Array.from({ length: 36 }, (_, i) => act('Ga' + (i + 1), 'Check shelf ' + (i + 1) + ' and tag it', { owner: 'Sam Line', due: day(5 + i), priority: i ? 'Low' : 'High' }));
   await seed(page, { riskProfile: [{ id: 'G1', activity: 'Racking in the stores', category: 'Physical', area: 'Stores', likelihood: '4', severity: '4', targetL: '2', targetS: '4',
     hazard: 'Overloaded racking', assocRisk: 'A bay collapsing onto someone', personsAtRisk: ['Stores staff'], actions: acts }], actionPlan: [], company: COMPANY, meetings: [], decisions: [] }, 'cockpit');
   const sid = await page.evaluate(() => { delete S.actionSheets; toggleRiskTop5('G1'); asNewSheet(); const s = _asList('top5')[0]; if (!s) return null; const one = s.items.find(i => i.ref.b === 'Ga1') || s.items[0]; s.items = one ? [one] : []; return s.items.length === 1 ? s.id : null; });
-  let best = null;
-  for (let nOpen = 9; sid && nOpen >= 1 && !best; nOpen--) for (let L = 1; L <= 6 && !best; L++) {
-    const t = await page.evaluate(async (sid, L, nOpen) => { const s = _asSheet(sid);
+  const bad = [], seen = []; let moved = null;
+  for (let nOpen = 14; sid && nOpen <= 36; nOpen++) {
+    const t = await page.evaluate(async (sid, nOpen) => {
       S.riskProfile[0].actions.forEach((a, i) => { a.status = i < nOpen ? 'Not started' : 'Complete'; });
-      asRec(s.id, s.items[0].key, Array.from({ length: L }, (_, i) => 'Line ' + (i + 1) + ' of the control we recommend.').join('\n'));
-      return { x: __expect(sid), b: await __collect(sid) }; }, sid, L, nOpen);
-    const w = t.b.fields.as_1_what, g = t.b.fields.as__general;
-    if (w && g && w.h < 50 && g.p === w.p) best = { t, L, nOpen, h: w.h };
+      return { x: __expect(sid), b: await __collect(sid) }; }, sid, nOpen);
+    const rs = []; for (let k = 1; t.b.fields['as_1_r' + k + '_cmt']; k++) rs.push(t.b.fields['as_1_r' + k + '_cmt']);
+    const last = rs[rs.length - 1], prev = rs[rs.length - 2], w = t.b.fields.as_1_what;
+    if (!last || !w) { bad.push(nOpen + ': no rows'); continue; }
+    seen.push(nOpen + ':p' + (last.p + 1));
+    if (w.p !== last.p) bad.push(nOpen + ' open: the comments box on page ' + (w.p + 1) + ', the last row on ' + (last.p + 1));
+    // taken over though it would have fitted alone: the room left under the row before it held the row, not the box too
+    if (!moved && prev && prev.p !== last.p && (prev.y - 1.5) - BOT5 >= last.h + 3) moved = { t, nOpen };
   }
-  R.ok(!!best, 'setup: a Top 5 sheet whose last comments box is squeezed so Anything else follows on' + (best ? ' (' + best.nOpen + ' open actions, ' + best.L + ' lines of recommendation, a ' + best.h.toFixed(0) + 'pt writing box, ' + best.t.b.pages + ' pages)' : ''));
-  if (best) {
-    checkSheet('Top 5, the closing part squeezed on', best.t.b, best.t.x);
-    R.ok(best.t.b.pages === 2, '[Top 5, the closing part squeezed on] a cover and one page - no page of its own for General comments (' + best.t.b.pages + ' pages)');
-  }
+  R.ok(!!sid && !bad.length && !!moved, '[Top 5, one risk growing] the comments box always sits on its last row\'s page, and at least once that row is taken over with it'
+    + (moved ? ' (' + moved.nOpen + ' open actions)' : ' (never taken over: ' + seen.join(' ') + ')') + (bad.length ? ' - ' + bad.slice(0, 3).join(' | ') : ''));
+  if (moved) checkSheet('Top 5, the last row taken over with its comments box', moved.t.b, moved.t.x);
 }
 
 await R.done(browser, errors);

@@ -264,12 +264,15 @@ await inject();
   const words = t.said.map(z => z.s);
   R.ok(t.meta && t.cmt && t.names.includes('as_1_what') && t.names.includes('as__general'), 'the sheet keeps its form: the same boxes and the hidden record it is read back by');
   R.ok(t.back, 'filled in and imported, the comment comes back against its row: ' + t.toast.slice(0, 90));
-  R.ok(words.includes('STILL TO DO') && t.marks.some(m => m.c === 'F59E0B') && t.said.find(z => z.s === 'STILL TO DO').c === '1D1F20', 'each action carries its outcome as a block: Still to do, in ink on amber');
+  // Simon, 9 December 2026 (after this morning's restyle went live): "it should just be a same format report as you
+  // have just done" - the Top 5 is set out as the Completed Actions report, with its boxes kept
+  R.ok(words.includes('STILL TO DO') && t.marks.some(m => m.c === 'F59E0B') && t.said.some(z => z.s === 'STILL TO DO' && z.c === '1D1F20'), 'each action carries its outcome as a block: Still to do, in ink on amber');
   R.ok(t.marks.some(m => m.c === 'FFF8E6'), 'and a row still to do is tinted');
-  R.ok(words.some(w => /^(Not started|In progress|Overdue)( · \w+)?$/.test(w)), 'the grey status words stay beside the block, as before');
-  R.ok(t.marks.some(m => m.c === '3D3D3D') && t.said.some(z => /^CONTROL \d/.test(z.s) && z.c === '9FD3DE'), 'a control heads its actions on a dark bar, its label in light teal');
+  R.ok(!words.some(w => /^(Not started|In progress|Overdue|Complete|Accepted) · /.test(w)), 'no grey status words beside the block: the block says it, as on the Completed Actions report');
+  R.ok(t.marks.some(m => m.c === '3D3D3D' && m.w > 400) && t.said.some(z => /^PRIORITY \d+ OF \d+$/.test(z.s) && z.c === '9FD3DE') && t.said.some(z => z.s === 'WHAT IS NEEDED' && z.c === '277585') && t.marks.some(m => m.c === 'ECECEE'),
+    'each risk opens on a dark bar headed PRIORITY n OF N in light teal; each control is a grey What is needed row, its label in teal');
   R.ok(!t.marks.some(m => redish('#' + m.c) || redish('#' + m.b)) && !t.said.some(z => redish('#' + z.c)), 'no red or red-orange anywhere on the sheet');
-  R.ok(t.marks.some(m => m.c === '1D1F20' && m.w > 60) && !t.marks.some(m => m.c === 'DC2626' || m.c === 'EA580C'), 'a Critical rating is an ink block, not red');
+  R.ok(t.said.some(z => /^Rating \d+ CRITICAL/.test(z.s) && z.c === 'FFFFFF') && !t.marks.some(m => m.c === 'DC2626' || m.c === 'EA580C'), 'a Critical rating reads in white on the risk\'s dark bar, never as a red block');
   R.ok(!words.some(w => w.includes(NOTE.slice(0, 20))), 'the private note on a risk is not on the sheet either');
 }
 // an action the client accepts at the meeting: the sheet Send makes keeps the row (its rows are a snapshot, as
@@ -287,9 +290,9 @@ await inject();
     try { await buildActionSheetPDF(s.id); } finally { P.drawText = ot; P.drawRectangle = or; }
     return { said, fills, desc: a.desc };
   });
-  const blk = t.said.find(z => z.s === 'ACCEPTED BY ANN REED');
-  R.ok(blk && blk.c === 'FFFFFF' && t.fills.includes('46698C'), 'an action accepted at the meeting prints "Accepted by" who, in white on the slate block: ' + (blk ? blk.s : 'not drawn'));
-  R.ok(t.said.some(z => /^Accepted( · \w+)?$/.test(z.s)), 'and its grey words still read as before');
+  const blk = t.said.find(z => z.s === 'ACCEPTED' && z.c === 'FFFFFF'), by = t.said.find(z => z.s === 'by Ann Reed');
+  R.ok(blk && by && t.fills.includes('46698C'), 'an action accepted at the meeting prints Accepted, in white on the slate block, and who accepted it under it: ' + (blk ? blk.s + ' / ' + (by ? by.s : 'no "by"') : 'not drawn'));
+  R.ok(!t.said.some(z => /^Accepted( · \w+)?$/.test(z.s)), 'and no grey status words beside it');
 }
 
 // ── 6. a reload: nothing stored has changed shape ──

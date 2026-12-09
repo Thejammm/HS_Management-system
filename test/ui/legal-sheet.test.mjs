@@ -1,8 +1,9 @@
 // ══════════════════════════════════════════════════════════════
 //  The Legal Duties sheet (Simon, 2026-10-07): "a very similar report for the
 //  legal duties ... put it next to the top 5 report and structure it the
-//  same". A third action-sheet kind, built like the Risk Action Sheet: every
-//  risk under Legal duties, a page each, gap lines to say what needs doing.
+//  same". A third action-sheet kind: every risk under Legal duties, gap lines to
+//  say what needs doing. Since 9 December 2026 its PDF is set out as the
+//  Completed Actions report, as the Top 5 is: no cover, no page a duty.
 //  Run: npm run test:ui
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, reporter } from './harness.mjs';
@@ -46,7 +47,8 @@ await wait(page, 500);
     const inp = document.getElementById('asGi-' + s.id + '-' + _top5Fid('m33')); inp.value = 'Appoint a competent person'; asAddRiskAction(s.id, 'm33');
     await new Promise(x => setTimeout(x, 100));
     const after = s.items.length, top5 = _asList('top5').length, risk = _asList('risk').length;
-    // the PDF: the cover, a page a duty, headed Duty n of N; no meeting record
+    // the PDF: set out as the Completed Actions report (9 December 2026) - no cover, each duty on its dark bar headed
+    // Duty n of N with its citation, under it what the duty asks; no meeting record
     const said = [], orig = PDFLib.PDFPage.prototype.drawText;
     PDFLib.PDFPage.prototype.drawText = function (txt, o) { said.push(String(txt)); return orig.call(this, txt, o); };
     let bytes; try { bytes = await buildActionSheetPDF(s.id); } finally { PDFLib.PDFPage.prototype.drawText = orig; }
@@ -60,10 +62,13 @@ await wait(page, 500);
   R.ok(t.gaps.length === 2 && t.gaps.some(g => /Competent/.test(g)) && t.gaps.some(g => /First-aid/.test(g)), 'the duties with nothing planned get a line to say what needs to be done');
   R.ok(t.after === 2, 'what is typed on that line becomes an action on the duty and goes on the sheet');
   R.ok(t.top5 === 0 && t.risk === 0, 'it touches neither the Top 5 nor the risk action sheets');
-  R.ok(t.pages === 3, 'the PDF is the cover and a page a duty (' + t.pages + ' pages)');
-  R.ok(t.said.includes('LEGAL DUTIES') && t.said.some(x => /^Legal duties and recommended actions for senior leadership review/.test(x)), 'its cover is LEGAL DUTIES, for senior leadership review');
-  R.ok(t.said.some(x => /^SUMMARY OF LEGAL DUTIES/.test(x)) && t.said.some(x => /^DUTY 1 OF 2/.test(x)) && t.said.some(x => /^DUTY 2 OF 2/.test(x)), 'structured as the Top 5: a summary of legal duties, then Duty n of N');
-  R.ok(t.said.includes('RECOMMENDED ACTIONS') && t.said.includes('GENERAL COMMENTS') && !t.said.includes('MEETING RECORD'), 'with Recommended actions and General comments, and no meeting record');
+  // Simon, 9 December 2026: "another report the same as the completed actions but just for the legal actions"
+  R.ok(t.pages === 1, 'the PDF has no cover and no page a duty: the two duties follow one another on one page (' + t.pages + ' pages)');
+  R.ok(t.said.includes('Legal duties') && t.said.includes('Example Architects Group Ltd') && t.said.some(x => /^The legal duties that apply to Example Architects Group Ltd/.test(x)) && !t.said.some(x => /senior leadership review/.test(x)),
+    'it opens as the Completed Actions report: the client, Legal duties, and what the sheet is for - no cover');
+  R.ok(!t.said.some(x => /^SUMMARY OF LEGAL DUTIES/.test(x)) && t.said.includes('DUTY 1 OF 2') && t.said.includes('DUTY 2 OF 2') && t.said.includes('LEGAL DUTIES'), 'structured as the Top 5: the counts (LEGAL DUTIES), then each duty on its bar, Duty n of N');
+  R.ok(['ACTION', 'OUTCOME', 'WHO', 'BY WHEN', 'COMMENT'].every(h => t.said.includes(h)) && t.said.filter(x => x === 'FURTHER COMMENTS ON THIS DUTY').length === 2 && t.said.includes('GENERAL COMMENTS') && !t.said.includes('MEETING RECORD'),
+    'each duty has its actions table and Further comments on this duty, then General comments, and no meeting record');
   R.ok(t.meta.kind === 'legal' && t.meta.v === 3, 'and it comes back like the other sheets (meta v3, kind legal)');
 }
 

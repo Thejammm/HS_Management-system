@@ -106,7 +106,9 @@ const WANT = ORDER.map(x => refs[x]).join();
   R.ok(t.syms === '–,–,–,–' && /chart starts in/.test(t.note), 'nothing is called NEW in the first month, and it says the chart starts now: ' + t.note);
   R.ok(t.tips, 'every position, last, months and move has a tooltip');
   R.ok(t.stored === 'hi:1:25,nt:2:16,md:3:12,lo:4:4' && t.out === 'at', 'the month\'s positions are stored: ' + t.stored);
-  R.ok(/DROPPED OUT/i.test(t.outs) && /Trailing cables/.test(t.outs) && /Dropped out before/.test(t.outs), 'a risk already at its target starts in the dropped out list: ' + t.outs.replace(/\s+/g, ' ').slice(0, 110));
+  R.ok(/UNDER CONTROL/.test(t.outs) && /Trailing cables/.test(t.outs) && /Under control before/.test(t.outs), 'a risk already at its target starts in the Under control list (was "Dropped out", Simon, 9 December 2026): ' + t.outs.replace(/\s+/g, ' ').slice(0, 110));
+  const g = await page.evaluate(() => { const sec = document.querySelector('#tab-ladder .ckc-outs'), cs = getComputedStyle(sec); return { sides: ['Top', 'Right', 'Bottom', 'Left'].map(s => cs['border' + s + 'Width'] + ' ' + cs['border' + s + 'Color']).join('|'), head: getComputedStyle(sec.querySelector('.ckl-band-n')).color }; });
+  R.ok(g.sides === '2px rgb(22, 163, 74)|2px rgb(22, 163, 74)|2px rgb(22, 163, 74)|4px rgb(22, 163, 74)' && g.head === 'rgb(22, 163, 74)', 'the Under control list is boxed in green, 4px on the left, with its heading in the same green (Simon, 9 December 2026): ' + g.sides);
 }
 // ── a month later: every symbol ──
 {
@@ -141,12 +143,12 @@ const WANT = ORDER.map(x => refs[x]).join();
   // a risk re-scored to its target drops out, this month
   const t = await page.evaluate(() => { const r = S.riskProfile.find(x => x.id === 'hi'); r.likelihood = '2'; r.severity = '3'; saveData(); switchTab('ladder'); const lines = [...document.querySelectorAll('#tab-ladder .ckc-outs .ckl-line')]; const f = lines.find(l => /Falls from roofs/.test(l.textContent));
     return { out: !!f, words: f ? f.querySelector('.ckc-outm').textContent : '', on: [...document.querySelectorAll('#tab-ladder .ckl-band .ckl-title')].some(x => /Falls from roofs/.test(x.textContent)), pos: f ? f.querySelector('.ckc-pos').textContent : '', tick: f ? !!f.querySelector('.ckl-t5 input') : false, label: _top5MonthLabel(_top5Month()), first: document.querySelector('#tab-ladder .ckl-band .ckc-pos').textContent, dropped: S.ladderChart.dropped.hi }; });
-  R.ok(t.out && !t.on && t.words === 'Dropped out ' + t.label && t.dropped === await page.evaluate(() => _top5Month()), 'a risk re-scored to its target leaves the ladder for the dropped out list, with this month: ' + t.words);
+  R.ok(t.out && !t.on && t.words === 'Under control since ' + t.label && t.dropped === await page.evaluate(() => _top5Month()), 'a risk re-scored to its target leaves the ladder for the Under control list, with this month (wording, Simon, 9 December 2026): ' + t.words);
   R.ok(t.pos === '–' && t.tick && t.first === '1', 'it keeps its ticks there, and the next risk takes number 1');
   // reload: the snapshot and the chart survive
   await page.reload({ waitUntil: 'networkidle0' }); await page.waitForFunction('typeof S === "object" && typeof switchTab === "function"'); await wait(page, 300);
   const r = await page.evaluate(p => { switchTab('ladder'); return { months: Object.keys(S.ladderChart.months).length, prev: !!S.ladderChart.months[p], words: [...document.querySelectorAll('#tab-ladder .ckc-outs .ckc-outm')].map(x => x.textContent).join('|'), mv: !!document.querySelector('#tab-ladder .ckc-star, #tab-ladder .ckc-up') }; }, prev);
-  R.ok(r.months === 2 && r.prev && r.mv && /Dropped out/.test(r.words), 'after a reload the snapshots and the chart are all still there');
+  R.ok(r.months === 2 && r.prev && r.mv && /Under control since/.test(r.words), 'after a reload the snapshots and the chart are all still there');
   // and if it comes back, in a later month, it is a re-entry
   const back = await page.evaluate(() => { const c = S.ladderChart, m = _top5Month(), p = _top5PrevMonth(); c.months[p].out.push({ id: 'hi', rating: 6 }); c.months[p].on = c.months[p].on.filter(x => x.id !== 'hi'); const r = S.riskProfile.find(x => x.id === 'hi'); r.likelihood = '5'; r.severity = '5'; saveData(); switchTab('ladder'); const l = [...document.querySelectorAll('#tab-ladder .ckl-band .ckl-line')].find(x => /Falls from roofs/.test(x.textContent)); return { sym: l.querySelector('.ckc-move').textContent, tip: l.querySelector('.ckc-mv').title, gone: !c.dropped.hi }; });
   R.ok(back.sym === 'RE' && back.gone && /was under control in/.test(back.tip), 'when it comes back it shows RE: ' + back.tip);

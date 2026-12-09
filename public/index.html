@@ -4725,7 +4725,7 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
     .ckc-star{color:var(--accent-dark,var(--accent));font-size:16px;}
     .ckc-new,.ckc-re{font-size:9.5px;letter-spacing:.04em;line-height:16px;padding:0 4px;border:1px solid currentColor;margin-top:3px;}
     .ckc-new{color:var(--text)}.ckc-re{color:#757575}
-    .ckc-outs{border-left:4px solid var(--accent);border-top:1px solid var(--border);}
+    .ckc-outs{--band:#16A34A;border:2px solid #16A34A;border-left:4px solid #16A34A;}
     .ckc-outm{font-size:11.5px;font-weight:700;color:var(--accent-dark,var(--accent));}
     .ckc-first-note{flex-basis:100%;font-size:11.5px;color:var(--text-muted);}
     .ckc-key .ckc-move{line-height:1;font-size:12px;margin:0;}
@@ -16183,8 +16183,8 @@ const COCKPIT_WIDGETS = {
         +['Critical','High','Medium','Low'].map(band).join('')
         +_ckrSectionHTML()+_cktSectionHTML()
         +(()=>{ const gone=B.rows.filter(z=>z.sc.priority && z.dep.ctl==='In place').map(z=>({ z, m:(CH.out[z.id]||{}).month||'' })).sort((a,b)=>String(b.m).localeCompare(String(a.m))||_ladderCmp(a.z.r,b.z.r));
-          return '<section class="ckc-outs"><div class="ckl-band-h"><span class="ckl-band-n">DROPPED OUT</span><span class="ckl-band-c">'+gone.length+' risk'+(gone.length!==1?'s':'')+'</span><span class="ckl-band-m">Now under control: at or below their target, and off the ladder. Good news.</span></div>'
-            +(gone.length?gone.map(x=>row(x.z,x.z.sc.priority,true)).join(''):'<div class="ckl-none">Nothing has dropped out yet.</div>')+'</section>'; })()
+          return '<section class="ckc-outs"><div class="ckl-band-h"><span class="ckl-band-n">UNDER CONTROL</span><span class="ckl-band-c">'+gone.length+' risk'+(gone.length!==1?'s':'')+'</span><span class="ckl-band-m">At or below their target, and off the ladder. Good news.</span></div>'
+            +(gone.length?gone.map(x=>row(x.z,x.z.sc.priority,true)).join(''):'<div class="ckl-none">Nothing is under control yet.</div>')+'</section>'; })()
         +'</div>'
         +_chartSymbolKeyHTML()
         +'<div class="ckl-key"><span><i class="ckl-dot ckl-dot-unc"></i>uncontrolled</span><span><i class="ckl-dot ckl-dot-part"></i>no residual target set</span>'
@@ -28049,7 +28049,7 @@ function _ladderRepaint(){ try{ if(document.getElementById('tab-ladder').classLi
 // What each block of the cockpit shows and why it is there - on the block as a
 // tooltip, so a hover answers the question without leaving the screen.
 const COCKPIT_TIPS={
-  boardLadder:'Risk ladder: every rated risk not yet under control, numbered from the highest current risk, like a music chart: this month’s position, last month’s, the months on the ladder and the move. Risks now under control drop out to the list at the foot. Here because it is the one order every other list follows, and falling is good news.',
+  boardLadder:'Risk ladder: every rated risk not yet under control, numbered from the highest current risk, like a music chart: this month’s position, last month’s, the months on the ladder and the move. Risks now under control move to the Under control list at the foot. Here because it is the one order every other list follows, and falling is good news.',
   boardPicture:'Risk picture: every significant risk on the profile, counted by whether it is controlled (at or below its residual target), has no target set yet, or is still uncontrolled. Here so the leadership team see the whole picture before any detail.',
   boardJourney:'Risk journey: how far the rated risks have moved from where they were found towards their planned targets, and how much of the plan is now in place. Here to show progress month on month.',
   boardFive:'Putting us at risk today: the risks that need attention first and this month’s five priorities, each listed in the ladder’s order. Here so a meeting starts with the right five.',
@@ -28202,7 +28202,7 @@ function _chartView(){
   _ladderOutRows().forEach(r=>{
     const was=pk?entry(pk,r.id,'on'):null; let month=c.dropped[r.id]||(was?m:'');
     if(!month){ const h=Array.isArray(r.scoreHistory)?r.scoreHistory:[]; month=h.length?String(h[h.length-1].at||'').slice(0,7):''; }
-    out[r.id]={ month, words:month?('Dropped out '+lab(month)):('Dropped out before '+lab(first)), last:was?was.pos:'', months:monthsOn(r.id) };
+    out[r.id]={ month, words:month?('Under control since '+lab(month)):('Under control before '+lab(first)), last:was?was.pos:'', months:monthsOn(r.id) };
   });
   return { month:m, prevKey:pk, firstMonth:first, isFirst:!pk, rows, out };
 }
@@ -28312,7 +28312,7 @@ function _ckrRead(d){
   let say='';
   if(now.rating) say='Score '+now.rating+' · '+now.priority;
   if(half) say+=(say?'. ':'')+'Choose both target boxes, or neither';
-  else if(now.rating && tgt.rating && now.rating<=tgt.rating) say+='. At or below its target, so it goes straight to Dropped out';
+  else if(now.rating && tgt.rating && now.rating<=tgt.rating) say+='. At or below its target, so it goes straight to Under control';
   return { say, ok:!!now.rating && !half };
 }
 function _ckrSelect(id, k, label, tip, val, fn){
@@ -28363,7 +28363,7 @@ function ladderRateSave(id){
   saveData();
   _keepScroll(renderLadder);
   const ch=_chartView(), pos=(ch.rows[r.id]||{}).pos, ref=_riskRefOf(r)||_riskShort(r);
-  showToast('✓ '+ref+' rated '+sc.rating+(pos?(', now number '+pos+' on the ladder'):', at or below its target, so it is in Dropped out'),'success');
+  showToast('✓ '+ref+' rated '+sc.rating+(pos?(', now number '+pos+' on the ladder'):', at or below its target, so it is under control'),'success');
   if(next){ const e=document.getElementById('ckr-l-'+next); if(e) setTimeout(()=>{ try{ e.focus(); }catch(x){} },120); }
 }
 
@@ -28375,7 +28375,7 @@ function _cktRead(r, d){
   const tgt=_scorePair(d.tl,d.ts), half=(!!d.tl)!==(!!d.ts), now=_riskScore(r);
   let say='';
   if(half) say='Choose both target boxes';
-  else if(tgt.rating){ say='Target '+tgt.rating+' · '+tgt.priority; if(now.rating<=tgt.rating) say+='. At or below its target, so it goes straight to Dropped out'; }
+  else if(tgt.rating){ say='Target '+tgt.rating+' · '+tgt.priority; if(now.rating<=tgt.rating) say+='. At or below its target, so it goes straight to Under control'; }
   return { say, ok:!!tgt.rating && !half };
 }
 function _cktRowHTML(r, can){
@@ -28394,7 +28394,7 @@ function _cktSectionHTML(){
   const list=_ladderNoTarget(); if(!list.length) return '';
   const can=_ckrCanRate();
   return '<section class="ckr-sec" id="cktSec"><div class="ckl-band-h"><span class="ckl-band-n">NO TARGET YET</span><span class="ckl-band-c">'+list.length+' risk'+(list.length!==1?'s':'')+'</span>'
-    +'<span class="ckl-band-m">On the chart, but with no target they can never drop out.'+(can?' Choose the target and press Save on the line. Compass suggests none.':'')+'</span></div>'
+    +'<span class="ckl-band-m">On the chart, but with no target they can never read as under control.'+(can?' Choose the target and press Save on the line. Compass suggests none.':'')+'</span></div>'
     +list.map(r=>_cktRowHTML(r,can)).join('')+'</section>';
 }
 function _cktJump(){ const el=document.getElementById('cktSec'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }
@@ -28419,7 +28419,7 @@ function ladderTargetSave(id){
   delete _ckrDraft[id];
   saveData();
   _keepScroll(renderLadder);
-  showToast('✓ '+(_riskRefOf(r)||_riskShort(r))+' target '+tg.rating+(_riskControlStatus(r)==='In place'?', at or below it already, so it is in Dropped out':''),'success');
+  showToast('✓ '+(_riskRefOf(r)||_riskShort(r))+' target '+tg.rating+(_riskControlStatus(r)==='In place'?', at or below it already, so it is under control':''),'success');
   if(next){ const e=document.getElementById('ckr-tl-'+next); if(e) setTimeout(()=>{ try{ e.focus(); }catch(x){} },120); }
 }
 // Gap 11: is this client on the Inspection app? One reading, for the sidebar and for Settings.
@@ -28615,7 +28615,7 @@ const HOWTO_STEPS=[
   { n:4, title:'Legal duties', opens:[{tab:'requirements'}], what:'What the law requires of this business: the policy statement, the legal essentials and the duty headings.', how:'For each duty: is it in place, is it adequate, and what action is needed where it falls short. Tick the assessment criteria under each essential. A gap goes on the risk profile as a risk, so it is managed like any other.', feeds:'Risks on the profile, the Legal duties sheet, the board report.' },
   { n:5, title:'Maturity level', opens:[{tab:'maturity'}], what:'The consultant’s judgement of the six HSG65 areas, in words, not scores.', how:'Mark each area Weak, Developing, Adequate or Strong with a one-line reason. For Weak or Developing, Raise action puts the area on the risk profile and raises the action onto the Client execution plan.', feeds:'Risks on the profile, the Client execution plan, the audit narrative and the review.' },
   { n:6, title:'This month, and the Cockpit', opens:[{label:'This month',tab:'month'},{label:'Cockpit',tab:'cockpit'}], what:'This month: where the client stands (eight figures), what is with the client, and what to ask next, on one screen. The client sees the first two in their own words. The Cockpit, on your desk, keeps the whole position: the risk picture, the risk journey, the plan delivered and what is putting the business at risk today.', how:'Start every visit on This month. Click a figure to open what is behind it. In part 3, ask the client about a risk nothing has been asked about, or add something found at the visit; both go on the plan. Customise on the Cockpit chooses its blocks.', feeds:'Part 3 puts actions on the plan. The figures only read the records: a wrong figure means a record behind it needs correcting.' },
-  { n:7, title:'Risk ladder', opens:[{tab:'ladder'}], what:'The chart of every rated risk not yet under control, numbered from the highest current risk. This is the one order: the live Top 5, the Client execution plan and the risk profile all follow it, the suggested five are simply its top five, each risk showing its reference then the same short title. Risks with no score are flagged Not yet rated in their own section, off the chart. Risks with no target are listed under No target yet: they can never drop out until they have one.', how:'Read it like a music chart. Now is this month’s position, Last is last month’s, Mths is the months on the ladder, and Move is the symbol: ▲ climber, ▼ faller, = non-mover, NEW new entry, RE re-entry (was under control, came back), ★ biggest faller of the month. Falling is good news. Hover over any symbol for what it means on that risk. In the Not yet rated and No target yet sections, choose on the line and press Save: an unrated risk joins the chart. The boxes start empty and Compass suggests no score. A risk at or below its target drops out to the list at the foot, with the month it dropped out. Compass keeps a position snapshot each month by itself, so the moves show from the second month. A Top 5 tick puts a risk on this month’s Top 5 whatever its rank, ahead of the suggested five and of anything carried from the last sheet. Tick here or on the risk profile, five at most. Tick the Sheet column for a Risk Action Sheet. The buttons open the three sheets, and ✎ Minutes takes a quick note of a client meeting.', feeds:'The Top 5, the Risk Action Sheet, the Top 5 banner on the Client execution plan, and the order of every other list.' },
+  { n:7, title:'Risk ladder', opens:[{tab:'ladder'}], what:'The chart of every rated risk not yet under control, numbered from the highest current risk. This is the one order: the live Top 5, the Client execution plan and the risk profile all follow it, the suggested five are simply its top five, each risk showing its reference then the same short title. Risks with no score are flagged Not yet rated in their own section, off the chart. Risks with no target are listed under No target yet: they can never read as under control until they have one.', how:'Read it like a music chart. Now is this month’s position, Last is last month’s, Mths is the months on the ladder, and Move is the symbol: ▲ climber, ▼ faller, = non-mover, NEW new entry, RE re-entry (was under control, came back), ★ biggest faller of the month. Falling is good news. Hover over any symbol for what it means on that risk. In the Not yet rated and No target yet sections, choose on the line and press Save: an unrated risk joins the chart. The boxes start empty and Compass suggests no score. A risk at or below its target moves to the Under control list at the foot, with the month it came under control. Compass keeps a position snapshot each month by itself, so the moves show from the second month. A Top 5 tick puts a risk on this month’s Top 5 whatever its rank, ahead of the suggested five and of anything carried from the last sheet. Tick here or on the risk profile, five at most. Tick the Sheet column for a Risk Action Sheet. The buttons open the three sheets, and ✎ Minutes takes a quick note of a client meeting.', feeds:'The Top 5, the Risk Action Sheet, the Top 5 banner on the Client execution plan, and the order of every other list.' },
   { n:8, title:'This month’s Top 5 (the meeting)', opens:[{fn:function(){ openLiveTop5(); }}], what:'The front door. One risk a screen, laid out like the sheet the leadership team know, edited live in the meeting.', how:'Open it on the laptop. Its risks run in the ladder’s order. Every risk ticked for the Top 5 is on it, whatever its rank. Any room left holds, the first time, the ladder’s top risks and, after that, what is still open from the last sheet. A risk ticked later goes on when the meeting next opens; if the sheet is full, the lowest unticked risk comes off to make room. Taking a risk off the sheet takes its tick off too. When the sheet has room, Compass offers the next risks with a reason each; when it is full, a strip names the ladder’s top five not on it, and Swap takes the lowest unticked risk off and puts that one on. Its actions stay on the plan. What’s wrong is above the table; against each action: How we fix it, Who, By when, Is it enough, Comments, Done. Done asks Where does this live now? Send saves the sheet as the record of the meeting, downloads the PDF in the same columns and opens the email; attach the PDF in Outlook.', feeds:'The actions themselves (tab 4, the Client execution plan), the sheets as sent, How the client works now.' },
   { n:9, title:'Action sheets (back office)', opens:[{label:'Sheets',tab:'sheets'}], what:'The Top 5, Legal duties and Risk action sheets as PDFs for the client to fill in, and what comes back.', how:'Use it for a Legal duties or Risk action sheet, or when a sheet comes back by email. Import a returned sheet, then decide each line: agree it, go back with a compromise, record that the client accepts the risk, or carry it to the next sheet. Agreed writes the owner, date and comment to the action.', feeds:'The actions, the next sheet.' },
   { n:10, title:'Client execution plan', opens:[{label:'Client execution plan',tab:'execplan'},{label:'Actions',tab:'actions'}], what:'Every action across the business, under the risk it belongs to, highest current risk first. Each risk is a block: its reference, title, current and target score and one line of What’s wrong, then its numbered actions. Actions holds what the Inspection app raises, and shows only when that app is linked.', how:'The client’s own to-do list. Its columns are the order every list of actions uses: What’s wrong, How we fix it, Who, By when, Is it enough. Is it enough reads the risk: Yes when its current rating is at or below its target, Not yet when it is above, No target when none is set. When an action is done it says Done and where it now lives. Mark done closes one and asks where it lives. Print / PDF gives the same blocks as an A4 PDF, with the client name, date and page numbers. Click a figure at the top to narrow the list to it. Detail, for the consultant, shows Status, Priority, Source and the Top 5 tick. Change a date here and it changes on the risk. When the last action on a risk closes, Compass asks Is this issue now under control?', feeds:'The risk’s score and sign-off, How the client works now.' },

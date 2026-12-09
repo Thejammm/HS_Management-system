@@ -136,9 +136,9 @@ await go();
   R.ok(/Rated 12 on the risk ladder/.test(s1.log) && /now number \d+ on the ladder/.test(s1.toast), 'the log records it, and it says where it landed: ' + s1.toast);
   const foc = await page.evaluate(() => new Promise(res => setTimeout(() => res((document.activeElement || {}).id || ''), 200)));
   R.ok(foc === 'ckr-l-u3', 'saving the last line, the cursor moves to the line still waiting above it: ' + foc);
-  // a score at or below its target goes straight to Dropped out, and it says so first
+  // a score at or below its target goes straight to Under control (was "Dropped out", Simon, 9 December 2026), and it says so first
   await set('u2', 's', '1'); await set('u2', 'tl', '5'); await set('u2', 'ts', '1');
-  const a4 = await q('u2'); R.ok(/straight to Dropped out/.test(a4.say), 'a score at its target warns before Save: ' + a4.say);
+  const a4 = await q('u2'); R.ok(/straight to Under control/.test(a4.say), 'a score at its target warns before Save: ' + a4.say);
   await page.evaluate(() => document.getElementById('ckr-save-u2').click());
   const foc2 = await page.evaluate(() => new Promise(res => setTimeout(() => res((document.activeElement || {}).id || ''), 200)));
   R.ok(foc2 === 'ckr-l-u3', 'and saving a line with one under it, the cursor moves down to it, ready for the next score: ' + foc2);
@@ -178,7 +178,7 @@ await go();
   R.ok(s1.saved === '4,3,2,2' && s1.left === 1 && /Target set on the risk ladder: 4/.test(s1.log) && s1.onChart && s1.enough === 'Not yet', 'Save writes the target only, leaves the score alone, and the risk reads Not yet: ' + s1.saved);
   await set('n2', 'tl', '2'); await set('n2', 'ts', '3');
   const w1 = await page.evaluate(() => document.getElementById('ckr-say-n2').textContent);
-  R.ok(/straight to Dropped out/.test(w1), 'a target at or above the score warns first: ' + w1);
+  R.ok(/straight to Under control/.test(w1), 'a target at or above the score warns first (wording, Simon, 9 December 2026): ' + w1);
   const s2 = await page.evaluate(() => { document.getElementById('ckr-save-n2').click(); return { sec: !!document.getElementById('cktSec'), chip: !!document.querySelector('.ckl-head-nt'), out: [...document.querySelectorAll('#tab-ladder .ckc-outs .ckl-title')].some(x => /Second with no target/.test(x.textContent)) }; });
   R.ok(!s2.sec && !s2.chip && s2.out, 'and it goes there; with none left the list and the flag go');
   const ro = await page.evaluate(() => { const r = S.riskProfile.find(x => x.id === 'n1'); delete r.targetL; delete r.targetS; const keep = window._roLocked; window._roLocked = () => true; renderLadder(); const sec = document.getElementById('cktSec'), o = { flag: !!sec, boxes: sec ? sec.querySelectorAll('select').length : -1 }; window._roLocked = keep; r.targetL = '2'; r.targetS = '2'; renderLadder(); return o; });

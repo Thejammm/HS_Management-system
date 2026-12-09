@@ -92,7 +92,7 @@ const inject = () => page.evaluate(() => {
     const pg = p => { let i = seen.indexOf(p); if (i < 0) { seen.push(p); i = seen.length - 1; } return i; };
     const hex = c => (c && typeof c.red === 'number') ? [c.red, c.green, c.blue].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase() : '';
     P.drawText = function (s, o) { o = o || {}; said.push({ s: String(s), p: pg(this), c: hex(o.color), size: o.size || 0, x: o.x || 0, y: o.y || 0 }); return orig.t.call(this, s, o); };
-    P.drawRectangle = function (o) { o = o || {}; marks.push({ k: 'r', p: pg(this), x: o.x || 0, y: o.y || 0, w: o.width || 0, h: o.height || 0, t: 0, c: hex(o.color) }); return orig.r.call(this, o); };
+    P.drawRectangle = function (o) { o = o || {}; marks.push({ k: 'r', p: pg(this), x: o.x || 0, y: o.y || 0, w: o.width || 0, h: o.height || 0, t: 0, c: hex(o.color), b: hex(o.borderColor) }); return orig.r.call(this, o); };
     P.drawLine = function (o) { o = o || {}; const a = o.start || {}, b = o.end || {};
       marks.push({ k: 'l', p: pg(this), x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y), t: o.thickness || 1, c: hex(o.color) }); return orig.l.call(this, o); };
     let bytes; try { bytes = await buildActionSheetPDF(sid); } finally { P.drawText = orig.t; P.drawRectangle = orig.r; P.drawLine = orig.l; }
@@ -209,7 +209,8 @@ const GAP = 'No action identified - please propose';      // one line in the act
 
 // ── the sheet itself ──
 const pdfPath = path.join(os.tmpdir(), 'action-sheet-test.pdf');
-const BAND = { Critical: 'DC2626', High: 'EA580C', Medium: 'F59E0B', Low: '16A34A' };
+// the bands as the sheets print them since Simon's spec of 9 December 2026: no red - Critical ink, High navy
+const BAND = { Critical: '1D1F20', High: '1E3A5F', Medium: 'F59E0B', Low: '15803D' };
 {
   const t = await page.evaluate(async sid => {
     const b = await __build(sid), s = _asSheet(sid);
@@ -305,8 +306,10 @@ const BAND = { Critical: 'DC2626', High: 'EA580C', Medium: 'F59E0B', Low: '16A34
       .sort((a, b) => b.y - a.y).map(m => m.c);
     R.ok(bars.length >= 5 && want.every((c, i) => bars[i] === c), 'and a bar in its band’s colour down each row’s left edge (' + bars.join(',') + ')');
     const pg2 = t.said.filter(x => x.p === 2), yT = (pg2.find(x => U(x.s) === 'RECOMMENDED ACTIONS') || {}).y, yC = (pg2.find(x => U(x.s) === 'FURTHER COMMENTS') || {}).y;
-    const rule = t.marks.some(m => m.p === 2 && m.c === BAND[t.bands[1]] && m.h >= 30 && ((m.k === 'r' && m.w >= 1.5 && m.w <= 4.5) || (m.k === 'l' && m.w < 0.5 && m.t >= 1.5 && m.t <= 4.5)) && yT != null && yC != null && m.y + m.h <= yT + 2 && m.y >= yC - 2);
-    R.ok(rule, 'the actions table carries the risk’s band colour down its left edge');
+    // Simon's spec of 9 December 2026: the table sits in a grey ruled frame; the band strip down its left edge is gone
+    const strip = t.marks.some(m => m.p === 2 && Object.values(BAND).includes(m.c) && m.h >= 30 && ((m.k === 'r' && m.w >= 1.5 && m.w <= 4.5) || (m.k === 'l' && m.w < 0.5 && m.t >= 1.5 && m.t <= 4.5)));
+    const frame = t.marks.some(m => m.p === 2 && m.k === 'r' && m.b === 'B7B7BA' && !m.c && m.w > 400 && m.h >= 30 && yT != null && yC != null && m.y + m.h <= yT + 2 && m.y >= yC - 2);
+    R.ok(frame && !strip, 'the actions table sits in a ruled grey frame, with no band colour down its left edge (9 December 2026)');
   }
 }
 {

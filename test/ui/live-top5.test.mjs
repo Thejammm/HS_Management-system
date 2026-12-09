@@ -282,6 +282,7 @@ const answer = async (k, boxes, how) => {
   R.ok(/Planned · Ben Cole, Jo Bloggs · by /.test(draw) && !/Old Owner/.test(draw), 'fix 2: the grey lines carry the agreed owner and date, never the old ones');
   R.ok(/In place since /.test(draw), 'fix 2: or In place since the day it was done');
   R.ok(/Complete · High/.test(draw) && /Lives in: Document - Health & Safety Policy/.test(draw), 'fix 5: the status under the action is the status after the meeting');
+  R.ok(/^DONE$/m.test(draw) && /^STILL TO DO$/m.test(draw), 'each action on the sent sheet carries its outcome as a block: Done for what the meeting closed, Still to do for the rest (9 December 2026)');
   const href = await page.evaluate(() => window.__links[0]);
   const to = decodeURIComponent(href.slice(7, href.indexOf('?'))).split(',').sort().join();
   const q = new URLSearchParams(href.slice(href.indexOf('?') + 1).replace(/\+/g, '%2B'));

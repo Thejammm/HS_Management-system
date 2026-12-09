@@ -45,8 +45,10 @@ const { browser, page, errors } = await openApp();
 
 // ── the page as buildActionSheetPDF sets it out ──
 const W = 595.28, H = 841.89, ML = 40, MR = W - 40, CW = MR - ML, BOT = 60, TOPIN = H - 58;
-const INK = '1D1F20', ACC = '5980A6', GROUND = 'F2F2F3', PANEL = 'E6EDF4';
-const BANDC = { Critical: 'DC2626', High: 'EA580C', Medium: 'F59E0B', Low: '16A34A', '': '9CA3AF' };
+// the sheets' look since Simon's spec of 9 December 2026: ink and teal, a dark bar over each control (white
+// words, light teal label), a grey frame round the table, a tint on each action still to do - no red anywhere
+const INK = '1D1F20', ACC = '277585', BAR = '3D3D3D', WHITE = 'FFFFFF', FRAME = 'B7B7BA', TINT = 'FFF8E6';
+const BANDC = { Critical: '1D1F20', High: '1E3A5F', Medium: 'F59E0B', Low: '15803D', '': '9CA3AF' };
 // one line in the action column (the orchestrator, after the rendered pages): the same words under a control
 // not yet in place and for a risk with nothing open and no controls
 const GAP_CTL = 'No action identified - please propose';
@@ -241,9 +243,9 @@ function checkSheet(tag, b, x, opt = {}) {
           const num = ctlT.map(e => +/^CONTROL (\d+)/.exec(norm(e.s))[1]);
           const words = norm(r.head.words).slice(0, 30), wEl = above.find(e => norm(e.s).length > 2 && words.indexOf(norm(e.s).slice(0, 12)) === 0);
           const st = r.head.st, stOk = st.done ? (!st.since || reg.indexOf('In place since ' + st.since) >= 0) : (/Planned/.test(reg) && (!st.owner || reg.indexOf(st.owner) >= 0) && (!st.by || reg.indexOf('by ' + st.by) >= 0));
-          if (!num.some(v => r.head.nums.includes(v)) || reg.indexOf(words) < 0 || !wEl || !wEl.bold || wEl.c !== INK || !stOk)
-            heads.push(it.n + '.' + g.k + ' CONTROL ' + r.head.nums[0] + ' heading (' + (num.join('/') || 'none') + ', words ' + (reg.indexOf(words) >= 0) + ', bold ink ' + !!(wEl && wEl.bold && wEl.c === INK) + ', status ' + stOk + ')');
-          else if (!E.some(e => e.p === g.p && e.k === 'r' && e.c === PANEL && e.x1 - e.x0 >= 0.9 * CW && e.y0 <= ctlT[0].y && e.y1 >= ctlT[0].y)) heads.push(it.n + '.' + g.k + ' heading row is not tinted');
+          if (!num.some(v => r.head.nums.includes(v)) || reg.indexOf(words) < 0 || !wEl || !wEl.bold || wEl.c !== WHITE || !stOk)
+            heads.push(it.n + '.' + g.k + ' CONTROL ' + r.head.nums[0] + ' heading (' + (num.join('/') || 'none') + ', words ' + (reg.indexOf(words) >= 0) + ', bold white ' + !!(wEl && wEl.bold && wEl.c === WHITE) + ', status ' + stOk + ')');
+          else if (!E.some(e => e.p === g.p && e.k === 'r' && e.c === BAR && e.x1 - e.x0 >= 0.9 * CW && e.y0 <= ctlT[0].y && e.y1 >= ctlT[0].y)) heads.push(it.n + '.' + g.k + ' heading row is not on the dark bar');
         } else if (r.head && r.head.kind === 'loose') { if (!loose) heads.push(it.n + '.' + g.k + ' no OTHER ACTIONS heading'); }
         else if (!firstOnPage && (ctlT.length || loose)) noHeads.push(it.n + '.' + g.k + ' has a heading over it');
         else if (firstOnPage && ctlT.length && r.grp && r.grp.kind === 'ctl' && !ctlT.some(e => r.grp.nums.includes(+/^CONTROL (\d+)/.exec(norm(e.s))[1]))) noHeads.push(it.n + '.' + g.k + ' sits under another control\'s heading');
@@ -259,7 +261,7 @@ function checkSheet(tag, b, x, opt = {}) {
       R.ok(!gl.length, T('a gap row\'s words fit on one line of the action column' + (gl.length ? ' - ' + gl.slice(0, 3).join(' | ') : '')));
     }
     R.ok(!tag2.length, T('the sheet line\'s own action, and only it, carries PRIORITY in its cell' + (tag2.length ? ' - ' + tag2.slice(0, 3).join(' | ') : '')));
-    R.ok(!heads.length, T('each control heads its actions as in tab 4: a tinted row, CONTROL k, its words in bold ink and In place since / Planned, owner, by when - then OTHER ACTIONS' + (heads.length ? ' - ' + heads.slice(0, 3).join(' | ') : '')));
+    R.ok(!heads.length, T('each control heads its actions as in tab 4: a dark bar (9 December 2026), CONTROL k, its words in bold white and In place since / Planned, owner, by when - then OTHER ACTIONS' + (heads.length ? ' - ' + heads.slice(0, 3).join(' | ') : '')));
     R.ok(!noHeads.length, T('no heading anywhere else - none on a risk with no controls, and a heading never left behind its first row' + (noHeads.length ? ' - ' + noHeads.slice(0, 3).join(' | ') : '')));
     // a control already in place with nothing open: its heading alone - tinted, CONTROL k, its words, In place
     // (since) - and no gap row asking what will be done (the rows above hold none for it)
@@ -272,10 +274,10 @@ function checkSheet(tag, b, x, opt = {}) {
       if (!lab) { bareBad.push(it.n + ' CONTROL ' + h.nums[0] + ' has no heading'); return; }
       const after = []; for (let j = lab.i + 1; j < E.length && E[j].k === 't'; j++) after.push(E[j].s);
       const said = norm(after.join(' ')), rect = E[lab.i - 1];
-      if (said.indexOf(norm(h.words).slice(0, 20)) !== 0 || said.indexOf('In place' + (h.st.since ? ' since ' + h.st.since : '')) < 0 || !rect || rect.k !== 'r' || rect.c !== PANEL || rect.x1 - rect.x0 < 0.9 * CW)
+      if (said.indexOf(norm(h.words).slice(0, 20)) !== 0 || said.indexOf('In place' + (h.st.since ? ' since ' + h.st.since : '')) < 0 || !rect || rect.k !== 'r' || rect.c !== BAR || rect.x1 - rect.x0 < 0.9 * CW)
         bareBad.push(it.n + ' CONTROL ' + h.nums[0] + ' heading reads "' + short(said) + '"');
     }));
-    R.ok(!bareBad.length, T('a control in place with nothing open has its heading alone - tinted, its words, In place since - and no gap row (' + bareN + ' on this sheet)' + (bareBad.length ? ' - ' + bareBad.slice(0, 3).join(' | ') : '')));
+    R.ok(!bareBad.length, T('a control in place with nothing open has its heading alone - its dark bar, its words, In place since - and no gap row (' + bareN + ' on this sheet)' + (bareBad.length ? ' - ' + bareBad.slice(0, 3).join(' | ') : '')));
   }
   // ── the columns and the table's look ──
   {
@@ -293,14 +295,15 @@ function checkSheet(tag, b, x, opt = {}) {
       if (!['HOW WE FIX IT', 'WHO', 'IS IT', 'ENOUGH', 'COMMENTS'].every(h => onP.includes(h)) || !onP.some(s => /^BY WHEN/.test(s)) || !onP.some(s => /dd\/mm\/yyyy/.test(s))) bad.push(it2.n + ' header');
       [...new Set(rs.map(g => g.p))].forEach(p => {
         const mine = rs.filter(g => g.p === p), top = Math.max(...mine.map(g => g.top)), bot = Math.min(...mine.map(g => g.bot));
-        if (!E.some(e => e.p === p && e.k === 'l' && e.c === ACC && e.t >= 1 && e.x1 - e.x0 >= 0.9 * CW && e.y >= top - 1)) bad.push(it2.n + ' p' + (p + 1) + ' no accent rule under the header');
-        if (!E.some(e => e.p === p && e.k === 'r' && e.bc === ACC && e.x1 - e.x0 >= 0.9 * CW && e.y0 <= bot + 2 && e.y1 >= top - 2)) bad.push(it2.n + ' p' + (p + 1) + ' no accent border');
-        const bc = BANDC[it2.band] || BANDC[''];
-        if (!E.some(e => e.p === p && e.c === bc && e.x0 <= ML + 1.5 && e.x1 - e.x0 <= 5 && e.y0 <= bot + 2 && e.y1 >= top - 2)) bad.push(it2.n + ' p' + (p + 1) + ' no ' + (it2.band || 'unrated') + ' band rule down the left');
-        mine.forEach(g => { const mid = (g.top + g.bot) / 2; if (!E.some(e => e.p === p && e.k === 'r' && e.c === GROUND && e.x0 <= ML + 4 && e.x1 >= ML + 0.3 * CW && e.y0 <= mid && e.y1 >= mid)) bad.push(it2.n + '.' + g.k + ' action cell not shaded'); });
+        if (!E.some(e => e.p === p && e.k === 'l' && e.c === INK && e.t >= 1 && e.x1 - e.x0 >= 0.9 * CW && e.y >= top - 1)) bad.push(it2.n + ' p' + (p + 1) + ' no ink rule under the header');
+        if (!E.some(e => e.p === p && e.k === 'r' && e.bc === FRAME && e.x1 - e.x0 >= 0.9 * CW && e.y0 <= bot + 2 && e.y1 >= top - 2)) bad.push(it2.n + ' p' + (p + 1) + ' no grey frame');
+        if (E.some(e => e.p === p && Object.values(BANDC).includes(e.c) && e.x0 <= ML + 1.5 && e.x1 - e.x0 <= 5 && e.y1 - e.y0 >= 20 && e.y0 <= bot + 2 && e.y1 >= top - 2)) bad.push(it2.n + ' p' + (p + 1) + ' still has a band strip down the left');
+        mine.forEach(g => { const mid = (g.top + g.bot) / 2, row = (it2.rows || [])[g.k - 1] || {};
+          if (E.some(e => e.p === p && e.k === 'r' && e.c === 'F2F2F3' && e.x0 <= ML + 4 && e.y0 <= mid && e.y1 >= mid)) bad.push(it2.n + '.' + g.k + ' action cell still shaded');
+          if (row.a && !E.some(e => e.p === p && e.k === 'r' && e.c === TINT && e.x0 <= ML + 1 && e.x1 >= MR - 1 && e.y0 <= mid && e.y1 >= mid)) bad.push(it2.n + '.' + g.k + ' action still to do not tinted'); });
       });
     });
-    R.ok(!bad.length, T('the table: RECOMMENDED ACTIONS with its hint, HOW WE FIX IT / WHO / BY WHEN (dd/mm/yyyy) / IS IT ENOUGH / COMMENTS, the accent rule under the header, the accent border, the band rule down the left, the printed cells shaded'
+    R.ok(!bad.length, T('the table: RECOMMENDED ACTIONS with its hint, HOW WE FIX IT / WHO / BY WHEN (dd/mm/yyyy) / IS IT ENOUGH / COMMENTS, an ink rule under the header, a grey frame, no band strip, each action still to do tinted (9 December 2026)'
       + (bad.length ? ' - ' + bad.slice(0, 4).join(' | ') : '')));
   }
   // ── the content box: nothing above the masthead rule but the masthead, nothing below BOT but the footer ──
@@ -356,7 +359,7 @@ function checkSheet(tag, b, x, opt = {}) {
     items.forEach(it => {
       const rs = geo[it.n] || [], last = rs[rs.length - 1], w = fld('as_' + it.n + '_what'); if (!last || !w) return;
       if (w.p !== last.p) { bad.push(it.n + ': comments box on page ' + (w.p + 1) + ', last row on ' + (last.p + 1)); return; }
-      const panel = E.filter(e => e.p === w.p && e.k === 'r' && e.c === PANEL && e.x0 <= w.x + 0.5 && e.x1 >= w.x + w.w - 0.5 && e.y0 <= w.y + 0.5 && e.y1 >= w.y + w.h - 0.5).sort((a, b2) => b2.y1 - a.y1)[0];
+      const panel = E.filter(e => e.p === w.p && e.k === 'r' && e.bc === FRAME && e.x0 <= w.x + 0.5 && e.x1 >= w.x + w.w - 0.5 && e.y0 <= w.y + 0.5 && e.y1 >= w.y + w.h - 0.5).sort((a, b2) => b2.y1 - a.y1)[0];
       const top = panel ? panel.y1 : w.y + w.h + 20, gap = last.bot - top;
       if (gap < -1 || gap > 30) bad.push(it.n + ': ' + gap.toFixed(1) + 'pt between the table and the comments box');
     });
@@ -370,7 +373,7 @@ function checkSheet(tag, b, x, opt = {}) {
         const a = rs[k], nx = rs[k + 1]; if (nx.p === a.p) continue;
         diag.breaks++;
         const room = a.bot - BOT;
-        const head = E.filter(e => e.p === nx.p && e.k === 'r' && e.c === PANEL && e.x1 - e.x0 >= 0.9 * CW && e.y0 >= nx.top - 4 && e.y0 <= nx.top + 4).sort((p, q) => q.y1 - p.y1)[0];
+        const head = E.filter(e => e.p === nx.p && e.k === 'r' && e.c === BAR && e.x1 - e.x0 >= 0.9 * CW && e.y0 >= nx.top - 4 && e.y0 <= nx.top + 4).sort((p, q) => q.y1 - p.y1)[0];
         const unit = (nx.top - nx.bot) + ((it.rows[k + 1] || {}).head ? (head ? head.y1 - head.y0 : 18) : 0) + (k + 1 === rs.length - 1 ? 72 : 0);
         if (room >= unit + 18) bad.push(it.n + '.' + nx.k + ' moved to page ' + (nx.p + 1) + ' with ' + room.toFixed(0) + 'pt left for ' + unit.toFixed(0));
         if (texts.some(e => e.p === a.p && e.y < a.bot && e.y > BOT && (/^CONTROL \d+\b/.test(norm(e.s)) || /OTHER ACTIONS/i.test(e.s)))) strand.push(it.n + ': a heading left at the foot of page ' + (a.p + 1));

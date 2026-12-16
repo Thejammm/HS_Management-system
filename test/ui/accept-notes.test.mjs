@@ -40,7 +40,8 @@ const has = sel => page.evaluate(sel => !!document.querySelector(sel), sel);
 const text = sel => page.evaluate(sel => { const e = document.querySelector(sel); return e ? e.textContent : ''; }, sel);
 
 await seed(page, { riskProfile: risks(), company: { tradingName: 'Testing Client Ltd', personnel: [] } }, 'cockpit');
-await page.evaluate(() => { delete S.actionSheets; });
+// the Top 5 list (one list, 16 December 2026): the four risks, ticked on the ladder
+await page.evaluate(() => { delete S.actionSheets; ['r1', 'r2', 'r3', 'r4'].forEach(id => toggleRiskTop5(id)); });
 
 // ── baseline ──
 R.ok((await breachIds()).includes('r3'), 'baseline: the High fire risk, above its target, needs attention first');
@@ -49,7 +50,7 @@ R.ok((await hold('r3')).k === 'notheld', 'baseline: it reads Uncontrolled');
 // ── 5.1 Accept in the live Top 5 ──
 await page.evaluate(() => openLiveTop5());
 const i1 = await t5Index('r1');
-R.ok(i1 >= 0, 'the roof risk is on this month’s Top 5');
+R.ok(i1 >= 0, 'the roof risk is on the Top 5');
 await page.evaluate(i => t5Go(i), i1); await wait(page, 150);
 R.ok(await has('#t5r-a1 .t5-acc') && await has('#t5r-a2 .t5-acc'), 'every open row has Accept beside the Done tick');
 R.ok(await has('#t5r-a1 .t5-mknote'), 'an open row offers Make this a note');
@@ -142,9 +143,9 @@ R.ok(!(await breachIds()).includes('r3'), 'it leaves needs attention');
     'the reason is saved on every row the acceptance closes, as the acceptance register reads it (' + acc3.map(a => a.acceptReason || 'none').join(' / ') + ')'); }
 await page.evaluate(() => switchTab('cockpit')); await wait(page, 500);
 const five = await page.evaluate(() => { const p = [...document.querySelectorAll('.ckx-panel')].find(x => /Putting us at risk today/.test(x.innerText)); return p ? p.innerText : ''; });
-const [leftList, rightList] = five.split('This month’s five priorities');
+const [leftList, rightList] = five.split(/Top 5: \d of 5 chosen/);      // the right-hand list is the Top 5 list (one list, 16 December 2026)
 R.ok(!!five && !/Fire at the office/.test(leftList || ''), 'it is off the cockpit’s left list');
-R.ok(/Fire at the office[\s\S]*accepted by client/i.test(rightList || ''), 'on this month’s five it reads accepted by client');
+R.ok(/Fire at the office[\s\S]*accepted by client/i.test(rightList || ''), 'on the Top 5 it stays, and reads accepted by client - nothing comes off by itself');
 
 // ── 5.5 the reminder shows with that risk and nowhere else ──
 const lines = await page.evaluate(() => Object.fromEntries(S.riskProfile.map(r => [r.id, _riskAccLines(r)])));

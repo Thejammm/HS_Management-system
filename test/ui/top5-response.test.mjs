@@ -17,6 +17,10 @@
 //  is retired. The form, its import and review, and what has come back
 //  (S.top5Resp) all stay in the code, so nothing stored is lost - this suite
 //  drives them directly.
+//  One Top 5 list (Simon's spec, 16 December 2026): the Top 5 is a list of
+//  risks, not a month mark on an action. r1 is on that list here; adding the
+//  proposals writes no mark, and a month mark already in the data is left
+//  untouched.
 //  Run: npm run test:ui
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, reporter } from './harness.mjs';
@@ -37,7 +41,7 @@ const STATE = () => ({
     risk('r4', 'Lone working in void property', 4, 3, { sheet: month }),
     risk('r5', 'Manual handling of kit', 3, 3, { sheet: month }),
     risk('r6', 'Office fire', 1, 3),
-  ], top5Resp: { list: [], own: {}, notes: {} } });
+  ], top5Resp: { list: [], own: {}, notes: {} }, actionSheets: { list: [], top5Risks: ['r1'] } });
 await seed(page, STATE(), 'cockpit');
 await wait(page, 600);
 
@@ -54,7 +58,7 @@ await wait(page, 600);
     return { pages: doc.getPageCount(), names, meta, sheet: _sheetRisks().map(z => z.id), said, kick: said.filter(s => /ON THE ACTION SHEET/.test(s)) };
   });
   R.ok(t.meta.ids.join(',') === t.sheet.join(',') && t.sheet.slice().sort().join(',') === 'r1,r2,r3,r4,r5', 'the form carries the risks ticked for the Risk Action Sheet, in the sheet\'s own order (' + t.meta.ids.join(',') + ')');
-  R.ok(t.kick.length === 5 && t.kick.filter(k => /THIS MONTH.S TOP 5/.test(k)).length === 1 && /THIS MONTH.S TOP 5/.test(t.kick[t.meta.ids.indexOf('r1')] || ''), 'each risk\'s page says it is on the action sheet, and r1\'s that it is this month\'s Top 5');
+  R.ok(t.kick.length === 5 && t.kick.filter(k => /ON THE TOP 5/.test(k)).length === 1 && /ON THE TOP 5/.test(t.kick[t.meta.ids.indexOf('r1')] || '') && !t.kick.some(k => /THIS MONTH/.test(k)), 'each risk\'s page says it is on the action sheet, and r1\'s that it is on the Top 5 list, with no month (one list, 16 December 2026)');
   R.ok(t.said.includes('RISK ACTION SHEET - YOUR PROPOSALS'), 'the form is titled as the Risk Action Sheet\'s proposals');
   R.ok(t.pages === 6 && t.meta.client === 'Example Architects Ltd', 'a front page and a page a risk; the form knows which client it is for');
   R.ok(t.names.includes('t5__name') && t.names.includes('t5_r1_a1_what') && t.names.includes('t5_r1_a3_due') && t.names.includes('t5_r1_comment') && t.names.includes('t5_r1_agree'), 'each risk has three actions (what / who / by when), a comment box and an agree tick');
@@ -155,18 +159,18 @@ const fill = (who, role, answers) => page.evaluate(async (who, role, answers) =>
     out.log1 = (made[1].log || []).map(l => l.type + ': ' + l.text);
     out.doneRows = [...document.getElementById('t5r-r1').querySelectorAll('.t5r-row.t5r-done')].length;
     out.toast = document.getElementById('toast').textContent;
-    out.plan = _top5List().map(a => a.desc);
+    out.list = _top5Risks().map(x => x.id).join(',');
     closeTop5Review(); out.closed = !document.getElementById('t5Ov');
     return out;
   });
   R.ok(/Add 3 to the plan/.test(t.btn), 'the button counts what is ticked');
-  R.ok(t.made.length === 3 && t.made[0] === 'Commission the R&D survey this month (revised) | Jo Fine | 2026-10-31 | Not started | ' + month + ' | Critical', 'the chosen proposals become real actions - what, who, by when, status, priority (a 4x4 risk is Critical) - the first taking the month\'s Top 5 mark');
+  R.ok(t.made.length === 3 && t.made[0] === 'Commission the R&D survey this month (revised) | Jo Fine | 2026-10-31 | Not started |  | Critical', 'the chosen proposals become real actions - what, who, by when, status, priority (a 4x4 risk is Critical) - with no month mark written (one list, 16 December 2026)');
   R.ok(t.made[1].startsWith('Get a UKAS-accredited surveyor in for the R&D survey | Sam Line | 2026-10-20 | Not started |  |'), 'the edited wording is what lands');
   R.ok(t.made[2].startsWith('Add asbestos to the pre-survey checklist | Priya Nair | 2026-11-30 | Not started |  |'), 'and the consultant\'s own line');
-  R.ok(t.oldMark === '' && t.plan.includes('Commission the R&D survey this month (revised)') && !t.plan.includes('Get the R&D survey'), 'the earlier Top 5 mark on the risk moves to the new first action - one mark per risk');
+  R.ok(t.oldMark === month && t.list === 'r1', 'the risk stays on the Top 5 list, and the month mark already in the data is left untouched (one list, 16 December 2026)');
   R.ok(t.log0.some(l => /^raised: From the leadership team.s proposals for the risk action sheet, .* - proposed by Jo Fine \(Managing Director\)$/.test(l)) && t.log0.some(l => l === 'comment: Consultant: Jo and Sam agree - survey first, then the checklist.') && t.log0.some(l => l === 'comment: Jo Fine: We should have done this already.') && t.log0.some(l => l === 'comment: Sam Line: Agree, and brief the team.'), 'each action\'s history says who proposed it; the note and the directors\' comments go on the first');
   R.ok(t.log1.some(l => /proposed by Sam Line/.test(l)), 'the second credits Sam');
-  R.ok(t.doneRows === 3 && /3 actions added to .* - the first is this month.s Top 5 action/.test(t.toast) && t.closed, 'added rows are marked on the plan and cannot be added twice; Close puts the screen away');
+  R.ok(t.doneRows === 3 && /3 actions added to .* - the risk is on the Top 5$/.test(t.toast) && t.closed, 'added rows are marked on the plan and cannot be added twice; the toast says the risk is on the Top 5; Close puts the screen away: ' + t.toast);
 }
 
 // ── no way in from the screens any more; the code and what came back stay ──

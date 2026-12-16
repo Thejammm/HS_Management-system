@@ -5,6 +5,10 @@
 //  action plan -> Done and "Where does this live now?" for each answer -> Later
 //  -> Send -> the PDF, the email and the sheet as the record -> the next meeting
 //  opens from it. Then the five sheet fixes, on a sheet that comes back by import.
+//  One Top 5 list (Simon's spec, 16 December 2026): sheet 1 went out before
+//  the list existed, so the list is set once from it; Simon then unticks r5
+//  and ticks r6 on the ladder before the meeting. The meeting is the list -
+//  nothing comes off by itself, nothing is topped up, no month mark is written.
 //  Run: npm run test:ui
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, reporter } from './harness.mjs';
@@ -69,18 +73,24 @@ const REF = await page.evaluate(() => Object.fromEntries(S.riskProfile.map(r => 
 
 // ── the last sheet goes out from the back office, as sheet 1 did ──
 await page.evaluate(async d => {
-  toggleRiskTop5('r6');           // a tick the sheet will not carry
+  _asState().top5Risks = ['r1', 'r2', 'r3', 'r4', 'r5'];
   asNewSheet();
   const s = S.actionSheets.list[0];
-  s.items = s.items.filter(i => i.ref.a !== 'r6');
   ['r1', 'r2', 'r3', 'r4', 'r5'].forEach(id => { if (!s.items.some(i => i.ref.a === id)) { const r = S.riskProfile.find(x => x.id === id), a = _riskTop5Action(r); s.items.push(_asItemFrom({ a: { ...a, ref: { t: 'risk', a: id, b: a.id }, rag: 'green' }, key: _asKey({ t: 'risk', a: id, b: a.id }), kind: 'top5', band: _riskScore(r).priority })); } });
   await downloadActionSheet(s.id);
   s.issuedAt = d; s.createdAt = d + 'T09:00:00.000Z';
+  delete S.actionSheets.top5Risks; delete S.actionSheets.top5SeededAt; delete S.actionSheets.top5SeedNote;      // a record from before the one list: a sheet out, no list yet
   saveData();
 }, day(-29));
 const before = await sheets();
 R.ok(before.length === 1 && before[0].no === 1 && before[0].issuedAt === day(-29), 'sheet 1 is out, downloaded a month ago');
 
+// ── the first look after the one list: set once from sheet 1, then r5 off and r6 on, on the ladder ──
+{
+  const t = await page.evaluate(() => { const seeded = _top5Risks().map(r => r.id).join(); toggleRiskTop5('r5'); toggleRiskTop5('r6');
+    return { seeded, now: _top5Risks().map(r => r.id).join(), marks: S.riskProfile.some(r => (r.actions || []).some(a => a.top5)) }; });
+  R.ok(t.seeded === 'r1,r2,r3,r4,r5' && t.now === 'r1,r2,r3,r4,r6' && !t.marks, 'the Top 5 list is set once from the last sheet; on the ladder r5 comes off and r6 goes on, with no month mark written (one list, 16 December 2026): ' + t.seeded + ' then ' + t.now);
+}
 // ── opening: a clear top-level button, a working copy, no new number ──
 {
   const t = await page.evaluate(() => {
@@ -93,7 +103,7 @@ R.ok(before.length === 1 && before[0].no === 1 && before[0].issuedAt === day(-29
       tiles: [...ov.querySelectorAll('.t5-tile')].map(x => x.innerText.replace(/\s+/g, ' ')).join(' / '), haz: (ov.querySelector('.t5-haz') || {}).innerText || '', kick: (ov.querySelector('.t5-kick') || {}).innerText || '', head: (ov.querySelector('.t5-h') || {}).innerText || '' };
   });
   R.ok(t.shown && /Top 5/.test(t.label), 'a clear button at the top of the Front door group (Stage C moved it from the header): "' + t.label + '"');
-  R.ok(t.open && t.nav === 5 && t.carried === 'r1,r2,r3,r4,r6', 'it opens on the last sheet\'s five with the ladder\'s tick on in place of the lowest unticked (a tick is always on, Simon 10 November 2026), a risk a screen: ' + t.carried);
+  R.ok(t.open && t.nav === 5 && t.carried === 'r1,r2,r3,r4,r6', 'it opens on the Top 5 list - the risks on the ladder\'s ticks, no more and no fewer - a risk a screen (one list, 16 December 2026): ' + t.carried);
   R.ok(t.list === 1 && t.working && t.base, 'a working copy that starts from sheet 1: no new sheet number until Send');
   R.ok(t.heads === 'how we fix it|who|by when|is it enough|comments|done', 'the table: the one column order, then Comments and Done (6 November 2026): ' + t.heads);
   R.ok(/CURRENT RISK RATING 25 CRITICAL/i.test(t.tiles) && /TARGET RISK RATING 6/i.test(t.tiles) && /Unprotected roof edges/.test(t.haz) && /Fatal injury/.test(t.haz), 'heading, current and target rating, hazard: as the PDF page (' + t.tiles + ')');
@@ -298,10 +308,10 @@ const answer = async (k, boxes, how) => {
   // earlier lines, the ladder
   const one = s1.items.map(i => i.ref.b + ':' + i.decision).join();
   R.ok(s1.items.every(i => i.decision), 'sheet 1\'s lines read as what the meeting did with them, so an action is on one live sheet (' + one + ')');
-  const ticks = await page.evaluate(m => ({ ticked: _top5List(m).map(a => a.ref.a).sort().join(), r6: _top5List(m).some(a => a.ref.a === 'r6') }), meet.slice(0, 7));
-  R.ok(ticks.r6 && !ticks.ticked.split(',').includes('r5'), 'Send sets the month\'s ladder ticks to the sheet: the ticked risk on it stays ticked, the one it replaced is not (' + ticks.ticked + ')');
-  const five = await page.evaluate(m => S.actionSheets.list.find(s => s.no === 2).items.map(i => ({ r: i.ref.a, o: _execOrigin(i.ref) })).filter(x => x.o && !_actClosed(x.o)).map(x => x.r).sort().join(), 0);
-  R.ok(ticks.ticked === five, 'and the ladder shows the sheet\'s open risks (' + five + ')');
+  const ticks = await page.evaluate(() => ({ list: _top5Risks().map(r => r.id).sort().join(), sheet: S.actionSheets.list.find(s => s.no === 2).items.map(i => i.ref.a).sort().join(),
+    marks: S.riskProfile.some(r => (r.actions || []).some(a => a.top5)) }));
+  R.ok(ticks.list === ticks.sheet && !ticks.marks, 'after Send the Top 5 list and sheet 2 hold the same risks, and Send writes no month mark (one list, 16 December 2026): ' + ticks.sheet);
+  R.ok(ticks.list === 'r1,r2,r3,r4,r6', 'a risk with all its actions done stays on the list until it is unticked - nothing comes off by itself: ' + ticks.list);
   R.ok(await page.evaluate(() => { openActionSheets('top5'); const t = document.getElementById('asOv').innerText, none = !document.querySelector('#asOv [onclick^="asDeleteSheet"]'); closeActionSheets(); return /Sheet 2/.test(t) && none; }), 'on the back office screen sheet 2 is a record: it cannot be deleted or rebuilt');
 }
 
@@ -323,17 +333,24 @@ const answer = async (k, boxes, how) => {
     return { baseNo: base.no, list: S.actionSheets.list.length, risks: w.items.map(i => i.ref.a).join(), comment: (document.getElementById('t5c-a3') || {}).value, a1Row: !!document.getElementById('t5r-a1'), meet: document.getElementById('t5Meet').value, strip: (document.querySelector('.t5-strip-stick') || {}).innerText || '', add: (document.querySelector('.t5-strip-add') || {}).innerText || '', trail: (document.querySelector('.t5-trail') || {}).innerText || '' }; });
   R.ok(t.baseNo === 2 && t.list === 2, 'it starts from sheet 2, and still no new number');
   R.ok(!t.a1Row, 'what was already done on the last sheet has dropped off the table');
-  R.ok(!t.risks.includes('r2') && !t.risks.includes('r3') && !t.risks.includes('r4'), 'a risk with everything done is not carried: ' + t.risks);
-  R.ok(t.risks.includes('r1') && t.risks.includes('r6'), 'everything still open is, the ticked risk among it: ' + t.risks);
-  R.ok(/still to be confirmed \(1\)/.test(t.strip) && t.strip.includes(REF.r4), 'done on a risk that has left the sheet: still asked about');
-  R.ok(/Suggested for this month \(\d\)/.test(t.add) && /Highest open risk/.test(t.add) && t.add.includes('Add') && t.risks.split(',').length === 2, 'the next risk is suggested with its reason, not added: ' + t.add.replace(/\s+/g, ' ').slice(0, 90));
+  const order = await page.evaluate(() => _top5Risks().map(r => r.id).join());
+  R.ok(t.risks.split(',').sort().join() === 'r1,r2,r3,r4,r6' && t.risks === order, 'the next meeting opens on the same list, in the list\'s ladder order - nothing comes off by itself, the risks with everything done included (one list, 16 December 2026): ' + t.risks);
+  const done = await page.evaluate(() => { t5Go(_t5W().items.findIndex(i => i.ref.a === 'r2')); return { strip: (document.querySelector('#t5Ov .t5-strip-done') || {}).innerText || '', rows: document.querySelectorAll('#t5Ov tr[id^="t5r-"]').length }; });
+  R.ok(/All actions done\. Take it off the Top 5 when you are ready\./.test(done.strip) && done.rows >= 2, 'a risk with all its actions done says so on its page, and shows the work done (' + done.rows + ' rows)');
+  R.ok(!/Suggested/.test(t.add) && !/＋\s*Add/.test(t.add), 'with five on the list, nothing is offered to add (a swap may be offered: a prompt only): ' + (t.add.replace(/\s+/g, ' ').slice(0, 90) || 'none'));
   R.ok(t.meet === day(0), 'the new meeting is dated today until you say otherwise');
   R.ok(/Sheet 1, /.test(t.trail) && /Sheet 2, /.test(t.trail), 'the sheets as sent are a trail: ' + t.trail);
+  // the meeting takes the finished one off, and a suggestion fills the room
+  const off = await page.evaluate(() => { t5RemoveRisk(_t5W().items.findIndex(i => i.ref.a === 'r4'));
+    return { risks: S.actionSheets.working.items.map(i => i.ref.a).join(), list: _top5Risks().map(r => r.id).join(), strip: (document.querySelector('.t5-strip-stick') || {}).innerText || '', add: (document.querySelector('.t5-strip-add') || {}).innerText || '' }; });
+  R.ok(off.risks.split(',').sort().join() === 'r1,r2,r3,r6' && off.list === off.risks, 'taking a risk off in the meeting takes it off the Top 5 list too: ' + off.list);
+  R.ok(/still to be confirmed \(1\)/.test(off.strip) && off.strip.includes(REF.r4), 'done on a risk that has left the sheet: still asked about');
+  R.ok(/^Suggested \(\d\)/.test(off.add.trim()) && /Highest open risk/.test(off.add) && off.add.includes('Add') && !/this month/i.test(off.add), 'with room, the next risk is suggested with its reason, not added: ' + off.add.replace(/\s+/g, ' ').slice(0, 90));
   await page.evaluate(() => { const b = document.querySelector('.t5-strip-add .btn'); b.click(); });
-  const after = await page.evaluate(() => ({ risks: S.actionSheets.working.items.map(i => i.ref.a).join(), at: S.actionSheets.working.items[_t5At].ref.a, n: document.querySelectorAll('.t5-nb').length }));
-  R.ok(after.n === 3 && !t.risks.includes(after.at) && after.risks.split(',').length === 3, 'pressing Add puts it on the sheet in the ladder\'s order, and goes to it (6 November 2026)');
+  const after = await page.evaluate(() => ({ risks: S.actionSheets.working.items.map(i => i.ref.a).join(), at: S.actionSheets.working.items[_t5At].ref.a, n: document.querySelectorAll('.t5-nb').length, list: _top5Risks().map(r => r.id).join() }));
+  R.ok(after.n === 5 && !off.risks.split(',').includes(after.at) && after.list === after.risks, 'pressing Add puts it on the sheet and the list in the ladder\'s order, and goes to it (6 November 2026): ' + after.risks);
   await page.evaluate(() => { document.getElementById('t5Ov').querySelector('.t5-off').click(); });
-  R.ok((await page.evaluate(() => S.actionSheets.working.items.length)) === 2, 'and a risk can be taken off again, its actions staying on the plan');
+  R.ok((await page.evaluate(() => S.actionSheets.working.items.length + ':' + _top5Risks().length)) === '4:4', 'and a risk can be taken off again, its actions staying on the plan');
   const fp = await page.evaluate(async () => { document.querySelector('.t5-strip-stick .t5-link').click(); const p = !!document.querySelector('#evidOverlay.t5-stick-ov'); document.querySelector('#evidOverlay input[value="none"]').click(); t5StickSave(); return { p, left: _t5StickList().length, stuck: !document.querySelector('.t5-strip-stick') }; });
   R.ok(fp.p && fp.left === 0 && fp.stuck, 'answering it clears the flag');
   await page.evaluate(() => closeLiveTop5());
@@ -365,9 +382,9 @@ const answer = async (k, boxes, how) => {
 {
   await seed(page, { riskProfile: risks(), company: { tradingName: 'Testing Client Ltd', slt: [] } }, 'cockpit');
   await injectCatch();
-  const t = await page.evaluate(async () => { delete S.actionSheets; openLiveTop5(); const w = S.actionSheets.working; const n = w.items.length, ids = new Set(w.items.map(i => i.ref.a)).size, list = S.actionSheets.list.length;
+  const t = await page.evaluate(async () => { delete S.actionSheets; ['r1', 'r2', 'r3', 'r4', 'r5'].forEach(id => toggleRiskTop5(id)); openLiveTop5(); const w = S.actionSheets.working; const n = w.items.length, ids = new Set(w.items.map(i => i.ref.a)).size, list = S.actionSheets.list.length;
     await t5Send(); const s = S.actionSheets.list[0]; return { n, ids, list, no: s.no, first: s.firstIssue, shown: document.getElementById('t5Ov').innerText, href: window.__links[0] }; });
-  R.ok(t.n === 5 && t.ids === 5 && t.list === 0, 'no sheet yet: the Top 5 from the ladder, one risk a screen, no sheet until Send');
+  R.ok(t.n === 5 && t.ids === 5 && t.list === 0, 'no sheet yet: the five ticked on the ladder, one risk a screen, no sheet until Send (one list, 16 December 2026)');
   R.ok(t.no === 1 && t.first === '', 'Send makes it sheet 1');
   R.ok(/No leadership team recorded yet/.test(t.shown) && t.href.startsWith('mailto:?'), 'with no leadership team recorded it says where to add them, and the email still opens');
   await page.evaluate(() => closeLiveTop5());
@@ -380,6 +397,7 @@ const answer = async (k, boxes, how) => {
   await page.evaluate(() => { delete S.actionSheets; });
   // back through the old route, the way a client still returns one
   const res = await page.evaluate(async d => {
+    _asState().top5Risks = ['r1', 'r2', 'r3', 'r4', 'r5'];      // the Top 5 list (one list, 16 December 2026)
     openActionSheets('top5'); asNewSheet();
     const s = S.actionSheets.list[0], i = s.items.findIndex(x => x.ref.a === 'r1'), n = i + 1;
     await downloadActionSheet(s.id);
@@ -424,7 +442,7 @@ const answer = async (k, boxes, how) => {
   await seed(page, { riskProfile: risks().slice(0, 5), company: { tradingName: 'Testing Client Ltd', slt: SLT } }, 'cockpit');
   await injectCatch();
   const t = await page.evaluate(async () => {
-    delete S.actionSheets; openLiveTop5();
+    delete S.actionSheets; _asState().top5Risks = ['r1', 'r2', 'r3', 'r4', 'r5']; openLiveTop5();      // the Top 5 list (one list, 16 December 2026)
     const w = S.actionSheets.working, i = w.items.findIndex(x => x.ref.a === 'r1'); t5Go(i);
     t5Comment(i, 'a1', 'Printed comment');
     await t5Send();

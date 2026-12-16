@@ -592,3 +592,24 @@ export function top5Of(state, month) {
     take(a, String(a.source || 'Added directly'), a.sourceLabel || ''));
   return out;
 }
+// ── The Top 5 as one list of risks (Simon, 16 December 2026). The app stores the risk ids in
+//    actionSheets.top5Risks, in the ladder's order as at its last save; each risk brings its most
+//    pressing open action (a port of the app's _riskTop5Action: overdue first, then the nearest date,
+//    which by date alone is the same order). A risk with every action done has nothing to list here. ──
+export function top5ListOf(state) {
+  const s = state || {};
+  const ids = (s.actionSheets && Array.isArray(s.actionSheets.top5Risks)) ? s.actionSheets.top5Risks : [];
+  const by = {};
+  (Array.isArray(s.riskProfile) ? s.riskProfile : []).forEach(r => { if (r && r.id && !r.deleted) by[r.id] = r; });
+  const out = [], seen = new Set();
+  ids.forEach(id => {
+    const r = by[id]; if (!r || seen.has(id)) return; seen.add(id);
+    const open = (r.actions || []).filter(a => a && !a.deleted && !a.hideFromPlan && String(a.desc || '').trim()
+      && actionStatusOf(a) !== 'Complete' && actionStatusOf(a) !== 'Accepted');
+    const a = open.slice().sort((x, y) => String(x.due || '9999').localeCompare(String(y.due || '9999')))[0];
+    if (!a) return;
+    out.push({ desc: String(a.desc || '(no description)'), owner: String(a.owner || ''), due: String(a.due || ''),
+      status: actionStatusOf(a), resolvedDate: '', source: 'Risk profile', sourceLabel: String(r.activity || r.hazard || 'Risk'), riskId: r.id });
+  });
+  return out;
+}

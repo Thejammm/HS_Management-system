@@ -22,6 +22,12 @@
 //  Then: two lines on one risk - the risk's table prints once, on the first
 //  line's page; a later line on that risk lists its own action alone, under a
 //  note naming that page, so no row (a gap row above all) is answered twice.
+//  One Top 5 list (Simon's spec, 16 December 2026): a Top 5 sheet holds the
+//  list's risks, one line each (its most pressing open action), in the
+//  ladder's order - nothing topped up from the ranking, nothing carried in
+//  for a risk off the list. A second line on a list risk is added from the
+//  plan by hand. Here r2 is rated 5x5 so the ladder runs r2, r1, r3 and the
+//  hand-added a4 and a2 make the same five lines the checks below read.
 //  Run: npm run test:ui
 // ══════════════════════════════════════════════════════════════
 import fs from 'node:fs';
@@ -38,7 +44,7 @@ const RISKS = [
   { id: 'r1', ref: 'R-001', activity: 'Work at height on roofs', likelihood: '4', severity: '5', actions: [
     { id: 'a1', desc: 'Fit edge protection to the loading bay roof', owner: 'Dave', due: day(30), status: 'Not started' },
     { id: 'a2', desc: 'Write a rescue plan for harness work', owner: '', due: '', status: 'Not started' }] },
-  { id: 'r2', ref: 'R-002', activity: 'Manual handling in the stores', likelihood: '2', severity: '3', actions: [
+  { id: 'r2', ref: 'R-002', activity: 'Manual handling in the stores', likelihood: '5', severity: '5', actions: [
     { id: 'a3', desc: 'Buy a pallet truck for the stores', owner: 'Sam', due: day(10), status: 'In progress', top5: month },
     { id: 'a4', desc: 'Manual handling training for stores staff', owner: '', due: day(60), status: 'Not started' }] },
   { id: 'r3', ref: 'R-003', activity: 'Vehicle movements in the yard', likelihood: '3', severity: '4', actions: [
@@ -125,19 +131,29 @@ await inject();
     return { btn, text, store: S.actionSheets, card };
   });
   R.ok(t.btn && t.card, 'the action sheet opens from the execution plan and has its card on the Reports tab');
-  R.ok(t.store === undefined && /No sheet yet/.test(t.text), 'opening it adds nothing to the client record');
+  // the one list may be set up empty the first time any Top 5 screen reads it (16 December 2026) - additive, and no sheet is written
+  const bare = t.store === undefined || (t.store && Array.isArray(t.store.list) && !t.store.list.length && !t.store.working && (!t.store.top5Risks || !t.store.top5Risks.length));
+  R.ok(bare && /No sheet yet/.test(t.text), 'opening it writes no sheet to the client record: ' + JSON.stringify(t.store));
   R.ok(!/Top 5 report/i.test(t.text), 'and its screen no longer points at a Top 5 report');
 }
 
 // ── the first five are the Top 5: the month's marks, then the Top 5's own ranking ──
-await page.evaluate(() => asNewSheet());
+await page.evaluate(() => { _asState().top5Risks = ['r1', 'r3', 'r2']; asNewSheet(); });
 await wait(page, 300);
 let s1 = await sheet(1);
-R.ok(s1 && s1.items.map(i => i.ref.b).join(',') === 'a3,a1,a5,a4,a2', 'the first five: one action a risk down the Top 5, then round again (' + (s1 && s1.items.map(i => i.ref.b).join(',')) + ')');
+R.ok(s1 && s1.items.map(i => i.ref.b).join(',') === 'a3,a1,a5', 'a new sheet holds one line a risk on the Top 5 list - its most pressing open action - in the ladder\'s order, nothing topped up from the ranking (one list, 16 December 2026): ' + (s1 && s1.items.map(i => i.ref.b).join(',')));
 {
   const t = await page.evaluate(() => ({ five: _top5Five().map(f => f.z.id), lines: S.actionSheets.list[0].items.slice(0, 3).map(i => i.ref.a) }));
-  R.ok(t.five.length === 3 && JSON.stringify(t.five) === JSON.stringify(t.lines), 'the sheet leads with the month’s Top 5 risks, in the Top 5’s own order (' + t.lines.join(',') + ')');
+  R.ok(t.five.length === 3 && JSON.stringify(t.five) === JSON.stringify(t.lines), 'the sheet\'s lines are the Top 5 list\'s risks, in the same order as the list (' + t.lines.join(',') + ')');
 }
+{
+  const t = await page.evaluate(() => { const sid = S.actionSheets.list[0].id, sel = document.getElementById('asAdd-' + sid);
+    return { offered: sel ? [...sel.options].map(o => o.value).filter(Boolean) : [], first: sel ? sel.options[0].textContent : '' }; });
+  R.ok(t.offered.length > 0 && t.offered.every(k => /^risk:r[123]:/.test(k)) && /Add another action on a Top 5 risk/.test(t.first), 'with room on the sheet, the add box offers other actions on the Top 5 risks only: ' + t.offered.join(' '));
+}
+for (const k of ['risk:r2:a4:', 'risk:r1:a2:']) { await page.select('#asAdd-' + s1.id, k); await page.evaluate(sid => asAddItem(sid), s1.id); await wait(page, 150); }
+s1 = await sheet(1);
+R.ok(s1 && s1.items.map(i => i.ref.b).join(',') === 'a3,a1,a5,a4,a2', 'a second action on a risk on the list goes on by hand, up to five lines (' + (s1 && s1.items.map(i => i.ref.b).join(',')) + ')');
 {
   const ownRef = await page.evaluate(() => S.riskProfile.find(r => r.id === 'r1').ref);   // the app numbers its own risks
   R.ok(!!ownRef && s1.items[1].riskRef === ownRef && s1.items[1].risk === 'Work at height on roofs' && s1.items[1].band === 'Critical' && s1.items[1].owner === 'Dave' && !!s1.items[1].due, 'each line carries its risk, band, owner and target from the plan');
@@ -624,9 +640,10 @@ await wait(page, 300);
 let s2;
 {
   s2 = await sheet(2);
-  // the two carried lines lead, in the Top 5's ranking as it stands now (it moves as risks are dealt with)
-  const want = await page.evaluate(() => { const o = _asRiskOrder(); return ['a1', 'a5'].sort((x, y) => o.indexOf(x === 'a1' ? 'r1' : 'r3') - o.indexOf(y === 'a1' ? 'r1' : 'r3')).join(','); });
-  R.ok(s2 && s2.items.slice(0, 3).map(i => i.ref.b).join(',') === 'a3,' + want, 'the next sheet leads with this month\'s Top 5 tick (a tick outranks a carry, Simon 10 November 2026), then what was carried back, then carries on down the Top 5 (' + (s2 && s2.items.map(i => i.ref.b).join(',')) + ')');
+  // one line a risk on the list, in the ladder's order (r2, r1, r3); the carried ones keep what they were carried with
+  // a3 was done on sheet 1, so r2's line is now its training (a4)
+  const want = await page.evaluate(() => _top5Risks().map(r => (_riskTop5Action(r) || {}).id).join(','));
+  R.ok(s2 && want === 'a4,a1,a5' && s2.items.map(i => i.ref.b).join(',') === want, 'the next sheet holds the Top 5 list\'s risks again, one line each - its most pressing open action now - in the ladder\'s order, no top-up and nothing for a risk off the list (one list, 16 December 2026): ' + (s2 && s2.items.map(i => i.ref.b).join(',')));
   const c1 = s2.items.find(i => i.ref.b === 'a1'), c5 = s2.items.find(i => i.ref.b === 'a5');
   R.ok(c1.rec === COMPROMISE && c1.carriedFrom === 1, 'the compromise goes out as that action’s recommended control');
   R.ok(c5.rec === RECS[2] && c5.carriedFrom === 1, 'a carried line keeps its recommendation');
@@ -708,13 +725,14 @@ await seed(page, { riskProfile: RISKS.concat([{ id: 'r4', activity: 'Asbestos in
     delete S.actionSheets;
     toggleRiskTop5('r3');                       // the tick on the risk ladder
     const marked = S.riskProfile.find(r => r.id === 'r3').actions.filter(a => a.top5).map(a => a.id);
+    _asState().top5Risks.push('r4');            // on the list with nothing open: as a risk whose last action was done after it was ticked
     asNewSheet(); openActionSheets();
     const s = S.actionSheets.list[0];
     return { marked, five: _top5Five().map(f => f.z.id), lines: s.items.map(i => i.ref.b), risks: s.items.map(i => i.ref.a),
       gap: [...document.querySelectorAll('#asOv .as-warn')].map(x => x.innerText).find(t => /In the Top 5/.test(t)) || '' };
   });
-  R.ok(t.marked.join() === 'a5' && t.lines.join(',') === 'a5,a3,a1,a6,a4', 'a risk ticked on the ladder puts its action at the head of the sheet (' + t.lines.join(',') + ')');
-  R.ok(t.five.join(',') === 'r3,r2,r4,r1' && t.risks.slice(0, 3).join(',') === 'r3,r2,r1', 'the sheet follows the month’s Top 5, in its order (' + t.five.join(',') + ')');
+  R.ok(t.marked.join() === '' && t.lines.join(',') === 'a5', 'a risk ticked on the ladder is on the sheet with its most pressing open action, no month mark written and nothing topped up from the ranking (one list, 16 December 2026): ' + t.lines.join(','));
+  R.ok(t.five.join(',') === 'r4,r3' && t.risks.join(',') === 'r3', 'the sheet follows the Top 5 list, in the ladder\'s order (' + t.five.join(',') + ')');
   R.ok(/In the Top 5 with nothing to send: .*Asbestos in the plant room/.test(t.gap) && /add one on the risk/.test(t.gap), 'a Top 5 risk with no open action is named, not silently left off');
   await page.evaluate(() => closeActionSheets());
 }
@@ -735,6 +753,7 @@ let q;
 {
   const t = await page.evaluate(async () => {
     delete S.actionSheets; window._sltSaveBlob = () => {};
+    _asState().top5Risks = ['q1', 'q2'];      // the Top 5 list (one list, 16 December 2026)
     openActionSheets('top5'); asNewSheet();
     const s = _asList('top5')[0], i = s.items.findIndex(x => x.key === 'risk:q1:q1a:');
     s.items.forEach(it => { it.rec = 'Our control for ' + it.desc; });
@@ -808,14 +827,15 @@ let q;
   }, q.sid, day(40));
   const tail = t.next.slice(-t.agreedKeys.length);
   R.ok(t.decided && /every line answered on it has been decided already/.test(t.msg), 'a copy whose answered lines are all decided says so: ' + t.msg.slice(0, 120));
-  R.ok(t.next.length === 5 && !t.agreedKeys.includes(t.next[0].key) && tail.every(x => t.agreedKeys.includes(x.key)),
-    'a line agreed with the client waits at the back of the queue - the next five moves on down the list (' + t.next.map(x => x.key).join(' ') + ')');
+  R.ok(t.next.length === 2 && t.next.map(x => x.key).join(' ') === 'risk:q1:q1a: risk:q2:q2a:',
+    'the next sheet holds the Top 5 list\'s risks again: an agreed line is still its risk\'s most pressing open action, so it goes out again; nothing tops it up (one list, 16 December 2026): ' + t.next.map(x => x.key).join(' '));
   R.ok(t.next.filter(x => t.agreedKeys.includes(x.key)).every(x => x.rec === t.recs[x.key] && !!x.rec && x.from === 0), 'and when it goes out again it takes the control it was agreed with');
 }
 {
   // the next sheet goes out as the third form; its paper copy is keyed in row by row
   const t = await page.evaluate(async () => {
-    const s = _asList('top5').find(x => x.no === 2), i = s.items.findIndex(x => x.key === 'risk:q2:q2b:');
+    // the yard line: its risk's most pressing action is the walkways; its table prints the walkways, then the signs
+    const s = _asList('top5').find(x => x.no === 2), i = s.items.findIndex(x => x.key === 'risk:q2:q2a:');
     await downloadActionSheet(s.id);
     const f = k => __rowIn(s.id, i).rows[k] || {}, out = { i, before: s.returnedAt || '', today: _asToday() };
     out.ks = Object.keys(__rowIn(s.id, i).rows).map(Number).sort((a, b) => a - b);
@@ -838,7 +858,7 @@ let q;
 }
 {
   const t = await page.evaluate(async () => {
-    delete S.actionSheets;
+    delete S.actionSheets; _asState().top5Risks = ['q1', 'q2'];
     const LONG = ('Install a permanent fall-arrest anchor system on every roof with a certified installer, inspected annually under LOLER and BS EN 795, with a written rescue plan, trained users and a permit for every access. ').repeat(9);
     const r = S.riskProfile[0]; r.actions.filter(a => a.hideFromPlan).forEach(a => { a.deleted = true; });
     r.actions.push({ id: 'k9', desc: LONG, owner: '', due: '', status: 'Not started', hideFromPlan: true });

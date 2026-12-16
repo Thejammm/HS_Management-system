@@ -1033,11 +1033,15 @@ export function buildBoardReport(state, opts = {}) {
     });
   }
   if (!hide.fiveInHand) {
-    // ONE choosing mechanism: the risks behind this month's Top 5 ticks.
-    const chosenIds = new Set();
-    ((state && state.riskProfile) || []).forEach(r => { if (r && (r.actions || []).some(a => a && !a.deleted && a.top5 === X.t5Month)) chosenIds.add(r.id); });
+    // ONE list (Simon, 16 December 2026): the risks on the Top 5, stored by the app in the ladder's order as at
+    // its last save. Data not opened in the app since then still has only the month marks, so those are read.
+    const t5ids = (state && state.actionSheets && Array.isArray(state.actionSheets.top5Risks)) ? state.actionSheets.top5Risks : null;
+    const chosenIds = new Set(t5ids || []);
+    if (!t5ids) ((state && state.riskProfile) || []).forEach(r => { if (r && (r.actions || []).some(a => a && !a.deleted && a.top5 === X.t5Month)) chosenIds.add(r.id); });
     const top = D.holdS.breaches.concat(D.holdS.nextWorst).slice(0, 5);
-    const chosen = D.holdS.rows.filter(z => chosenIds.has(z.id)).sort(holdWorstFirst).slice(0, 5);
+    const chosen = t5ids
+      ? D.holdS.rows.filter(z => chosenIds.has(z.id)).sort((a, b) => t5ids.indexOf(a.id) - t5ids.indexOf(b.id))
+      : D.holdS.rows.filter(z => chosenIds.has(z.id)).sort(holdWorstFirst).slice(0, 5);
     const topIds = new Set(top.map(z => z.id));
     const bmById = {}; B.rows.forEach(z => { bmById[z.id] = z; });
     const fvById = {}; ((state && state.riskProfile) || []).forEach(r => { if (r) fvById[r.id] = r; });
@@ -1045,8 +1049,8 @@ export function buildBoardReport(state, opts = {}) {
     const li = z => ({ name: String(z.name), band: (z.band || '-').toUpperCase(), bandColour: TIER_COLOURS[z.band] || '#b7b7ba', word: word(z), atTarget: !!(bmById[z.id] && bmById[z.id].atTarget), reviewDue: !!(bmById[z.id] && bmById[z.id].reviewDue), macro: macroOf(fvById[z.id], state), acc: acceptanceLinesOf(fvById[z.id], state) });
     fiveBlocks.push({ type: 'twinPanels',
       left:  { title: 'Highest-rated risks', rows: top.map(z => Object.assign(li(z), { both: chosenIds.has(z.id) })), empty: 'No rated risks.' },
-      right: { title: 'This month’s five priorities', rows: chosen.map(z => Object.assign(li(z), { both: topIds.has(z.id) })), empty: 'Populated from this month’s Top 5 on the client execution plan.' },
-      footnote: '● = appears on both lists. Left: system ranking by band and control state. Right: the five selected for this month.' });
+      right: { title: t5ids ? ('Top 5: ' + chosen.length + ' of 5 chosen') : 'This month’s five priorities', rows: chosen.map(z => Object.assign(li(z), { both: topIds.has(z.id) })), empty: t5ids ? 'None chosen yet.' : 'Populated from this month’s Top 5 on the client execution plan.' },
+      footnote: '● = appears on both lists. Left: system ranking by band and control state. Right: ' + (t5ids ? 'the Top 5 chosen by the consultant.' : 'the five selected for this month.') });
   }
   const ladderPages = ladBlocks.map((blk, i) => ({
     label: 'Risk ladder' + (ladBlocks.length > 1 ? (' · part ' + (i + 1) + ' of ' + ladBlocks.length) : ''), section: 'riskLadder', blocks: [ mast,
@@ -1280,7 +1284,7 @@ export function buildBoardReport(state, opts = {}) {
         ? { type: 'dataTable', title: 'Priorities - the five for ' + mLabel(X.t5Month),
             cols: [ { header: 'What we will do', w: '52%' }, { header: 'Owner', w: '24%' }, { header: 'By', w: '24%' } ],
             rows: t5.map(a => [ cut(a.desc, 80), a.owner || 'to be named', a.due ? fmtD(a.due) : 'to be dated' ]) }
-        : { type: 'textBlock', title: 'Priorities for the next 6-12 months', body: 'No Top 5 is marked for this month yet. The priorities are for the meeting to agree - they go on the plan as dated, owned actions.' },
+        : { type: 'textBlock', title: 'Priorities for the next 6-12 months', body: 'No Top 5 has been chosen yet. The priorities are for the meeting to agree - they go on the plan as dated, owned actions.' },
       notes(3) ]);
 
     // 10 · what leadership needs to know, support or decide

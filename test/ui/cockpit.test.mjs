@@ -17,8 +17,10 @@ await wait(page, 700);
 {
   const t = await page.evaluate(() => {
     // the ladder left the cockpit for its own tab (6 November 2026): read it there, and make sure the cockpit no longer draws it
-    const onCockpit = !![...document.querySelectorAll('#tab-cockpit .ckx-panel')].find(p => /Risk ladder/.test(p.textContent));
-    switchTab('ladder'); const panel = [...document.querySelectorAll('#tab-ladder .ckx-panel')].find(p => /Risk ladder/.test(p.textContent));
+    // found by the panel's own heading: the cockpit's Top 5 panel names the Risk ladder in its words since the one list (16 December 2026)
+    const isLadder = p => ((p.querySelector(':scope > h4') || {}).textContent || '').trim() === 'Risk ladder';
+    const onCockpit = !![...document.querySelectorAll('#tab-cockpit .ckx-panel')].find(isLadder);
+    switchTab('ladder'); const panel = [...document.querySelectorAll('#tab-ladder .ckx-panel')].find(isLadder);
     if (!panel || onCockpit) { switchTab('cockpit'); return { missing: true, onCockpit }; }
     const txt = panel.innerText.replace(/\s+/g, ' ');      // read while the tab is showing, so the CSS upper-casing of the band labels is in the text
     switchTab('cockpit');

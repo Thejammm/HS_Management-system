@@ -787,8 +787,11 @@ const A_RISKS = () => ([
 {
   await seed(page, { riskProfile: [], company: COMPANY, meetings: [], decisions: [],
     actionPlan: [{ id: 'fp1', desc: 'Renew the employers liability insurance certificate and put it on the noticeboard', owner: 'Jo Fine', due: day(14), status: 'Not started', priority: 'High', source: 'Added directly' }] }, 'cockpit');
-  const sid = await page.evaluate(() => { delete S.actionSheets; asNewSheet(); const s = _asList('top5')[0]; if (!s) return null; asRec(s.id, s.items[0].key, 'Keep the certificate current and displayed.'); return s.id; });
-  R.ok(!!sid, 'setup: a Top 5 sheet with one free action');
+  // a new Top 5 sheet holds risks only (one list, 16 December 2026); a sheet made before then can hold a free action, and still has to reprint
+  const sid = await page.evaluate(() => { delete S.actionSheets; const st = _asState(), c = _asCandidates(null, 'top5')[0]; if (!c) return null;
+    const s = { id: 'as_free', kind: 'top5', no: 1, createdAt: new Date().toISOString(), issuedAt: '', returnedAt: '', returnedBy: '', file: '', items: [_asItemFrom(c)] }; st.list.push(s);
+    asRec(s.id, s.items[0].key, 'Keep the certificate current and displayed.'); return s.id; });
+  R.ok(!!sid, 'setup: a Top 5 sheet with one free action, as one made before the one list holds it');
   if (sid) await sheetOf('Top 5, one free action', sid);
 }
 

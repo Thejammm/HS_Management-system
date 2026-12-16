@@ -19,6 +19,9 @@
 //  (gaps, no cap, one draft) -> its PDF -> quick minutes -> From the meeting
 //  -> the sheet back with meeting rows -> the proposals form, no way in from
 //  the sheet -> the two kinds kept apart, built the same -> a reload.
+//  One Top 5 list (Simon's spec, 16 December 2026): the Top 5 tick puts the
+//  risk on one list (no month, no mark on its actions); the Sheet column for
+//  the Risk Action Sheet stays monthly, as it was.
 //  Run: npm run test:ui
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, reporter } from './harness.mjs';
@@ -137,7 +140,7 @@ let riskShape = '', riskHeads = '';
   });
   R.ok(t.n === 7 && t.boxes === 7, 'every rated risk on the ladder has a Sheet box (' + t.boxes + ' of ' + t.n + ' lines)');
   R.ok(t.after, 'the Sheet box sits in a column of its own, after the Top 5 tick');
-  R.ok(t.head === 'Sheet · 0' && /^Top 5 · 0 of 5 for /.test(t.t5head), 'the Sheet column has its own head beside the Top 5 one: ' + t.head + ' | ' + t.t5head);
+  R.ok(t.head === 'Sheet · 0' && /^Top 5 · 0 of 5 chosen$/.test(t.t5head), 'the Sheet column has its own head beside the Top 5 one, which counts the one list (16 December 2026): ' + t.head + ' | ' + t.t5head);
   R.ok(t.title === 'Put this risk on the Risk Action Sheet for ' + label + ' - as many as you like', 'the box says what it does: ' + t.title);
 }
 {
@@ -166,17 +169,17 @@ let riskShape = '', riskHeads = '';
   const t = await page.evaluate(() => {
     const t5box = () => __line('Fire in the paint store').querySelector('.ckl-t5 input');
     let b = t5box(); b.checked = true; b.dispatchEvent(new Event('change'));
-    const out = { r7sheet: __risk('r7').sheet || '', a7: __risk('r7').actions[0].top5 || '', head: __text(__ladder().querySelector('.ckl-head-sh')),
+    const out = { r7sheet: __risk('r7').sheet || '', a7: __risk('r7').actions[0].top5 || '', listed: _top5Risks().map(r => r.id).join(), head: __text(__ladder().querySelector('.ckl-head-sh')),
       shOn: __line('Fire in the paint store').querySelector('.ckl-sh input').checked };
     b = t5box(); b.checked = false; b.dispatchEvent(new Event('change'));
-    out.a7after = __risk('r7').actions[0].top5 || '';
+    out.a7after = __risk('r7').actions[0].top5 || ''; out.listedAfter = _top5Risks().length;
     const sb = __line('Asbestos in the plant room').querySelector('.ckl-sh input'); sb.checked = false; sb.dispatchEvent(new Event('change'));
     out.r4 = __risk('r4').sheet || ''; out.r4box = __line('Asbestos in the plant room').querySelector('.ckl-sh input').checked;
     out.head2 = __text(__ladder().querySelector('.ckl-head-sh')); out.n = _sheetRisks().length;
     return out;
   });
-  R.ok(t.a7 === month && t.r7sheet === '' && !t.shOn && t.head === 'Sheet · 6', 'a Top 5 tick marks the action for the Top 5 and leaves the risk off the Risk Action Sheet');
-  R.ok(t.a7after === '', 'unticking the Top 5 takes its mark off again');
+  R.ok(t.listed === 'r7' && t.a7 === '' && t.r7sheet === '' && !t.shOn && t.head === 'Sheet · 6', 'a Top 5 tick puts the risk on the Top 5 list, writes no month mark, and leaves the risk off the Risk Action Sheet (one list, 16 December 2026)');
+  R.ok(t.listedAfter === 0 && t.a7after === '', 'unticking the Top 5 takes it off the list again');
   R.ok(t.r4 === '' && !t.r4box && t.head2 === 'Sheet · 5' && t.n === 5, 'unticking a Sheet box takes the risk off the sheet: ' + t.head2);
 }
 
@@ -204,14 +207,14 @@ let riskShape = '', riskHeads = '';
 // ── 3. a client login sees both columns, and can change neither ──
 {
   const t = await page.evaluate(month => {
-    const a7 = __risk('r7').actions[0]; a7.top5 = month;
+    _asState().top5Risks = ['r7'];      // r7 on the Top 5 list (one list, 16 December 2026)
     const keep = window._roLocked; window._roLocked = () => true; renderLadder();
     const L = __ladder();
     const out = { boxes: L.querySelectorAll('.ckl-sh input, .ckl-t5 input').length, tools: !!L.querySelector('.ckl-tools button'),
       shStar: __text(__line('Work at height on the loading bay roof').querySelector('.ckl-sh')),
       shNone: __text(__line('Fire in the paint store').querySelector('.ckl-sh')),
       t5Star: __text(__line('Fire in the paint store').querySelector('.ckl-t5')) };
-    window._roLocked = keep; a7.top5 = ''; renderLadder();
+    window._roLocked = keep; _asState().top5Risks = []; renderLadder();
     out.back = __ladder().querySelectorAll('.ckl-sh input').length;
     return out;
   }, month);
@@ -233,7 +236,8 @@ let riskShape = '', riskHeads = '';
       cards[i].c.querySelector('.rep-btn').click();
       const ov = document.getElementById('asOv');
       out.opened = ov ? __text(ov.querySelector('.slt-bar .slt-k')) : '';
-      out.store = S.actionSheets === undefined;
+      // the one list may already be set up (empty) by the ladder (16 December 2026): opening the screen writes no sheet
+      out.store = S.actionSheets === undefined || (!(S.actionSheets.list || []).length && !S.actionSheets.working);
       closeActionSheets();
     }
     switchTab('cockpit');
@@ -244,7 +248,7 @@ let riskShape = '', riskHeads = '';
   R.ok(t.next, 'the card follows the Top 5 Action Sheet and Legal Duties Sheet cards');
   R.ok(t.descs.every(d => /control/i.test(d) && /comment/i.test(d) && /\bwho\b/i.test(d) && /by when/i.test(d)), 'both action sheet cards say what the pages now carry - the controls, the comments, who and by when: ' + t.descs.join(' / '));
   R.ok(t.meta === '5 risks ticked for ' + label, 'the card counts the risks ticked for the month: ' + t.meta);
-  R.ok(t.opened === 'Risk action sheet' && t.store, 'its button opens the risk action sheets, and opening them adds nothing to the client record (' + t.opened + ')');
+  R.ok(t.opened === 'Risk action sheet' && t.store, 'its button opens the risk action sheets, and opening them writes no sheet to the client record (' + t.opened + ')');
 }
 
 // ── 5. a risk action sheet ──
@@ -636,6 +640,7 @@ const MACT = { what: 'Get the yard gate fixed', who: 'Dave Marlow', due: '15/11/
     asDecide(sid, k2, 'carry', 1);
     const out = { carried: (_asItem(sid, k2) || {}).decision, k2, rec2 };
     const live1 = s1.items.filter(i => !i.decision).map(i => i.key);     // still in play on risk sheet 1
+    _asState().top5Risks = ['r4', 'r7'];      // the Top 5 list (one list, 16 December 2026): two risks not on the risk sheet
     asNewSheet();
     const t5 = _asList('top5')[0] || null;
     out.t5 = t5 ? { no: t5.no, kind: t5.kind || '', keys: t5.items.map(i => i.key), from: t5.items.map(i => i.carriedFrom || 0) } : null;

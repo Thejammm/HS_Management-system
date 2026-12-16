@@ -2,11 +2,14 @@
 //  A ticked risk is on the Top 5, whatever its rank (Simon, 10 November 2026:
 //  "if i tick it it should be in the top 5 ... even if its not the top five
 //  risks", and "add the top five radio button to the risk profile screen").
-//  In the user's order: tick on the register -> open a risk, tick at its top
-//  -> the meeting opens with every tick on, the lowest unticked off -> a fifth
-//  tick -> a sixth refused -> take one off in the meeting -> reopen -> reload
-//  -> the action sheets screen -> one store with the ladder -> read only ->
-//  first use with no data.
+//  One Top 5 list (Simon's spec, 16 December 2026): the list starts as the
+//  five on the last sheet sent, and changes only when a tick is changed.
+//  In the user's order: the list as it starts -> a sixth refused -> untick
+//  the five on the register -> tick three lower -> open a risk, tick at its
+//  top -> the meeting opens with exactly the ticks, nothing topped up -> a
+//  fifth tick -> a sixth refused -> take one off in the meeting -> reopen ->
+//  reload -> the action sheets screen -> one store with the ladder -> read
+//  only -> first use with no data.
 //  Run: npm run test:ui
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, openRegister, reporter } from './harness.mjs';
@@ -55,13 +58,25 @@ await openRegister(page);
   R.ok(t.spans === '11', 'every row, band and theme heading spans the 11 columns: ' + t.spans);
   R.ok(t.boxes === 8, 'one tick box a risk');
 }
+{
+  const t = await page.evaluate(() => ({ on: [...document.querySelectorAll('table.rpt td.rpt-t5 input:checked')].length, marks: S.riskProfile.some(r => (r.actions || []).some(a => a.top5)) }));
+  R.ok(await ticked() === 'r1,r2,r3,r4,r5' && t.on === 5 && !t.marks, 'the Top 5 list starts as the five on the last sheet sent, ticked on the register, and no month mark is written (one list, 16 December 2026): ' + await ticked());
+  await toasts();
+  await page.click(box('r6')); await wait(page, 250);
+  const tt = await toasts(), on6 = await page.evaluate(() => document.querySelector('tr.rpt-row[onclick*="\'r6\'"] td.rpt-t5 input').checked);
+  R.ok(tt.some(x => x === 'Five are already on the Top 5. Take one off first.') && !on6 && await ticked() === 'r1,r2,r3,r4,r5', 'with five on, a sixth tick is refused in so many words and its box shows unticked: ' + tt.join(' | '));
+  const before = await page.evaluate(() => JSON.stringify(S.riskProfile.map(r => (r.actions || []).map(a => [a.desc, a.owner, a.due, a.status]))));
+  for (const id of ['r1', 'r2', 'r3', 'r4', 'r5']) { await page.click(box(id)); await wait(page, 250); }
+  const tt2 = await toasts(), after = await page.evaluate(() => JSON.stringify(S.riskProfile.map(r => (r.actions || []).map(a => [a.desc, a.owner, a.due, a.status]))));
+  R.ok(await ticked() === '' && tt2.length === 5 && tt2.every(x => /taken off the Top 5\. Its actions stay on the plan\.$/.test(x)) && after === before, 'unticking the five on the register takes each off the Top 5, says so, and leaves their actions as they were: ' + tt2[0]);
+}
 for (const id of ['r6', 'r7', 'r8']) { await page.click(box(id)); await wait(page, 250); }
 {
   const t = await page.evaluate(() => ({ open: _riskModalOpen, on: [...document.querySelectorAll('table.rpt td.rpt-t5 input:checked')].length }));
   R.ok(await ticked() === 'r6,r7,r8', 'ticking three lower risks on the register marks them for the Top 5: ' + await ticked());
   R.ok(!t.open && t.on === 3, 'the tick does not open the risk, and the boxes stay ticked after the screen redraws');
   const tt = await toasts();
-  R.ok(tt.some(x => x.includes(REF.r6) && /is in the Top 5/.test(x)), 'each tick says so: ' + tt[0]);
+  R.ok(tt.some(x => x.includes(REF.r6) && /is on the Top 5$/.test(x)), 'each tick says so: ' + tt[0]);
 }
 // ── open a risk, edit it, tick it at the top ──
 await page.click('tr.rpt-row[onclick*="\'r5\'"]'); await wait(page, 350);
@@ -75,27 +90,27 @@ await page.click('tr.rpt-row[onclick*="\'r5\'"]'); await wait(page, 350);
   R.ok(await ticked() === 'r5,r6,r7,r8', 'four ticked now: ' + await ticked());
   await page.evaluate(() => _riskCloseModal()); await toasts();
 }
-// ── the meeting: every tick on, whatever its rank; the lowest unticked off to make room ──
+// ── the meeting: exactly the ticks, whatever their rank; nothing topped up (one list, 16 December 2026) ──
 {
   const t = await page.evaluate(() => { openLiveTop5(); const w = _t5W(); const i6 = w.items.findIndex(i => i.ref.a === 'r6'); return { why: _t5WhyOf(w.items[i6]), ladder: !!document.querySelector('.t5-strip-ladder'), ticksOff: [...document.querySelectorAll('.t5-strip')].some(s => /Send takes that tick off/.test(s.innerText)) }; });
   const on = await ids(), tt = await toasts();
-  R.ok(on === 'r1,r5,r6,r7,r8', 'the meeting opens with every ticked risk on it, in the ladder\'s order: ' + on);
-  R.ok(tt.some(x => x.includes('now on the sheet: ' + [REF.r6, REF.r7, REF.r8].join(', ') + '. Taken off to make room: ' + [REF.r2, REF.r3, REF.r4].join(', ') + ' (their actions stay on the plan)')), 'it says which went on and which came off, each in the ladder\'s order, and that their actions stay on the plan: ' + tt.join(' | '));
+  R.ok(on === 'r5,r6,r7,r8', 'the meeting opens with exactly the four on the Top 5, in the ladder\'s order - nothing topped up from the ladder or the last sheet: ' + on);
+  R.ok(!tt.some(x => /Taken off to make room|now on the sheet/.test(x)), 'nothing is taken off to make room, so there is nothing to explain: ' + (tt.join(' | ') || 'no message'));
   R.ok(t.why === 'Ticked for the Top 5', 'each ticked page says why it is there: ' + t.why);
   R.ok(!t.ladder, 'no Swap is offered against a ticked risk');
   R.ok(!t.ticksOff, 'and no warning that Send would take a tick off');
   await page.evaluate(() => closeLiveTop5());
 }
-// ── a fifth tick: the operational risks are gone ──
+// ── a fifth tick: the five are exactly the ticks ──
 await page.evaluate(() => switchTab('risk')); await openRegister(page);
 await page.click(box('r4')); await wait(page, 300); await toasts();
 {
   await page.evaluate(() => openLiveTop5());
   const on = await ids(), tt = await toasts();
   R.ok(on === 'r4,r5,r6,r7,r8', 'tick five and the sheet is exactly those five, the operational risks off: ' + on);
-  R.ok(tt.some(x => x.includes('now on the sheet: ' + REF.r4 + '. Taken off to make room: ' + REF.r1 + ' (its actions stay on the plan)')), 'it says ' + REF.r4 + ' went on and ' + REF.r1 + ' came off: ' + tt.join(' | '));
-  const t = await page.evaluate(() => ({ ladder: !!document.querySelector('.t5-strip-ladder'), five: _top5Five().map(f => f.z.id).join() }));
-  R.ok(!t.ladder, 'with all five ticked there is nothing to swap');
+  R.ok(!tt.some(x => /Taken off to make room/.test(x)), 'nothing came off to make room for it: ' + (tt.join(' | ') || 'no message'));
+  const t = await page.evaluate(() => { const s = document.querySelector('.t5-strip-ladder'); return { ladder: s ? s.textContent : '', five: _top5Five().map(f => f.z.id).join(), list: _top5Risks().map(r => r.id).join() }; });
+  R.ok(/On the ladder’s top five, not on this sheet/.test(t.ladder) && t.list === 'r4,r5,r6,r7,r8', 'with five on, the ladder\'s higher risks are offered with a Swap - a prompt only, the list does not move unless it is pressed (' + t.list + ')');
   R.ok(t.five === 'r4,r5,r6,r7,r8', 'the cockpit\'s five read the same ticks: ' + t.five);
   await page.evaluate(() => closeLiveTop5());
 }
@@ -104,7 +119,7 @@ await page.evaluate(() => switchTab('risk')); await openRegister(page);
 await page.click(box('r3')); await wait(page, 300);
 {
   const tt = await toasts(), on = await page.evaluate(() => document.querySelector('tr.rpt-row[onclick*="\'r3\'"] td.rpt-t5 input').checked);
-  R.ok(tt.some(x => /Five are already marked/.test(x)) && !on && await ticked() === 'r4,r5,r6,r7,r8', 'a sixth tick is refused, and its box shows unticked');
+  R.ok(tt.some(x => x === 'Five are already on the Top 5. Take one off first.') && !on && await ticked() === 'r4,r5,r6,r7,r8', 'a sixth tick is refused, and its box shows unticked');
 }
 // ── take a ticked risk off in the meeting: its tick goes too, so it does not come back ──
 {
@@ -113,7 +128,7 @@ await page.click(box('r3')); await wait(page, 300);
   await page.click('.t5-off'); await wait(page, 250);
   const tt = await toasts();
   R.ok(await ids() === 'r4,r5,r6,r7' && await ticked() === 'r4,r5,r6,r7', 'Take this risk off the sheet takes it off, and its tick with it');
-  R.ok(tt.some(x => x.includes(REF.r8) && /Top 5 tick with it/.test(x) && /stay on the plan/.test(x)), 'and says so: ' + tt.join(' | '));
+  R.ok(tt.some(x => x.includes(REF.r8) && /taken off the Top 5/.test(x) && /stay on the plan/.test(x)), 'and says so: ' + tt.join(' | '));
   const after = await page.evaluate(() => JSON.stringify(S.riskProfile.find(r => r.id === 'r8').actions.map(a => [a.desc, a.owner, a.due, a.status])));
   R.ok(after === before, 'its action is otherwise exactly as it was');
   await page.evaluate(() => closeLiveTop5());
@@ -131,11 +146,13 @@ await watchToasts();
   await page.evaluate(() => closeLiveTop5());
 }
 // ── the action sheets screen: First five is the ticks, and a carried line never pushes a tick off ──
+//    (the Top 5 list lives with the sheets, so it is kept across the reset)
 {
   await page.evaluate(() => { switchTab('risk'); }); await openRegister(page);
   await page.click(box('r8')); await wait(page, 250); await toasts();
   const t = await page.evaluate(d => {
-    delete S.actionSheets; const st = _asState();
+    const keepList = _asState().top5Risks.slice();
+    delete S.actionSheets; const st = _asState(); st.top5Risks = keepList;
     const ref = { t: 'risk', a: 'r1', b: 'r1a' };
     st.list.push({ id: 'as_back', kind: 'top5', no: 1, formV: 3, colsV: 2, createdAt: d + 'T10:00:00.000Z', issuedAt: d, meetingDate: '', firstIssue: '', returnedAt: d, returnedBy: 'Jo Fine', file: '',
       items: [{ key: _asKey(ref), ref, desc: 'Action r1', risk: 'r1', riskRef: '', band: 'Critical', owner: 'Ann Reed', due: '', rec: 'Review the contract terms', carriedFrom: 0, why: 'ladder', resp: { outcome: 'carry', what: '', date: '', by: '' }, decision: 'carry', decidedAt: d, dnote: 'Carried', acceptedBy: '' }], stickOpen: [] });
@@ -147,7 +164,7 @@ await watchToasts();
     closeActionSheets(); return out;
   }, day(-40));
   R.ok(t.on === 'r4,r5,r6,r7,r8', 'First five on the action sheets screen is the five ticked, ahead of a line carried back from the client: ' + t.on);
-  R.ok(/ticked for the Top 5 first, whatever its rank/.test(t.tip), 'its button says so: ' + t.tip);
+  R.ok(/^The risks on the Top 5, one line each/.test(t.tip), 'its button says so: ' + t.tip);
 }
 // ── one store: a tick on the ladder shows on the register, and the other way ──
 {

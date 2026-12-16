@@ -7,7 +7,7 @@
 // from the app itself) and scripts/check-app-report-consistency.mjs diffs the
 // two implementations on a seeded edge-case state - run it before deploying
 // anything that touches either side.
-import { sifOf, worstSeverityOf, controlStatusOf, MATURITY_DOMAINS, HOLD_STATES, HOLD_ORDER, holdOf, holdSummaryOf, planStateOf, docFor, trainingRowsOf, top5Of, top5MonthOf, top5PrevMonthOf, reviewDueOf } from './app-contract.js';
+import { sifOf, worstSeverityOf, controlStatusOf, MATURITY_DOMAINS, HOLD_STATES, HOLD_ORDER, holdOf, holdSummaryOf, planStateOf, docFor, trainingRowsOf, top5Of, top5ListOf, top5MonthOf, top5PrevMonthOf, reviewDueOf } from './app-contract.js';
 export { sifOf, worstSeverityOf, controlStatusOf, MATURITY_DOMAINS, HOLD_STATES, HOLD_ORDER, holdOf, holdSummaryOf, planStateOf, docFor, trainingRowsOf, top5Of, top5MonthOf, top5PrevMonthOf };
 
 // ── Tier banding ──
@@ -310,7 +310,8 @@ export function deriveBoardExtras(state, opts = {}) {
   // five actually went - the loop the client feels.
   const t5Month = top5MonthOf(today);
   const t5Prev = top5PrevMonthOf(t5Month);
-  const top5 = top5Of(s, t5Month);
+  // one Top 5 list (16 December 2026); data not opened in the app since then still has only the month marks
+  const top5 = (s.actionSheets && Array.isArray(s.actionSheets.top5Risks)) ? top5ListOf(s) : top5Of(s, t5Month);
   const top5Last = top5Of(s, t5Prev);
 
   // Closing the loop - movement since the audit baseline (if snapshots exist).

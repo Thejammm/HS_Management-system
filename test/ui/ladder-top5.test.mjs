@@ -7,6 +7,9 @@
 //  marks the risk's most pressing open action, so the execution plan, the
 //  cockpit's five, the Top 5 action sheet and the board report all read the
 //  same marks. (The Top 5 Risks report was removed on 2026-10-07.)
+//  One Top 5 list (Simon's spec, 16 December 2026): a tick now puts the RISK
+//  on one list that stays until it is unticked - no month, no mark written on
+//  its actions. The checks below read that list.
 //  Run: npm run test:ui
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, reporter, RISKS } from './harness.mjs';
@@ -39,7 +42,7 @@ const ladder = () => page.evaluate(() => {
   const t = await ladder();
   R.ok(t.lines.length >= 5 && t.lines.every(l => l.tick), 'every rated risk on the ladder has a Top 5 tick (' + t.lines.length + ' lines)');
   R.ok(t.lines.every(l => l.ref && l.ref === l.want), 'each line carries the risk\'s ref, the same chip as on the pathway (' + t.lines.map(l => l.ref).join(', ') + ')');
-  R.ok(/Top 5 · 0 of 5 for /.test(t.head), 'the column head counts the five for the month: ' + t.head);
+  R.ok(/Top 5 · 0 of 5 chosen/.test(t.head), 'the column head counts the Top 5 list, with no month (one list, 16 December 2026): ' + t.head);
 }
 
 // ── tick: the risk's most pressing open action is marked ──
@@ -49,15 +52,16 @@ const ladder = () => page.evaluate(() => {
     const line = [...document.querySelectorAll('.ckl-line')].find(l => /fall from height/.test(l.textContent));
     const box = line.querySelector('.ckl-t5 input'); box.checked = true; box.dispatchEvent(new Event('change'));
     const r = S.riskProfile.find(x => x.id === 'v2');
-    return { marks: r.actions.map(a => a.id + ':' + (a.top5 || '')).join(','), plan: _top5List().map(a => a.desc).join('|') };
+    return { marks: r.actions.map(a => a.id + ':' + (a.top5 || '')).join(','), list: _top5Risks().map(x => x.id).join(','),
+      pick: (_riskTop5Action(r) || {}).id, plan: _top5Risks().map(x => (_riskTop5Action(x) || {}).desc).join('|') };
   });
   const after = await ladder();
-  R.ok(t.marks === 'v2a1:,v2a2:' + month + ',v2a3:', 'ticking a risk marks its most pressing open action - the overdue one, not the later or the done one (' + t.marks + ')');
-  R.ok(t.plan === 'Survey every skylight before work starts', 'and it is in the execution plan\'s Top 5');
+  R.ok(t.list === 'v2' && t.marks === 'v2a1:,v2a2:,v2a3:', 'ticking a risk puts the risk on the Top 5 list and writes no month mark on its actions (one list, 16 December 2026): ' + t.list + ' (' + t.marks + ')');
+  R.ok(t.pick === 'v2a2' && t.plan === 'Survey every skylight before work starts', 'its most pressing open action is the overdue one, not the later or the done one');
   R.ok(after.lines.find(l => /fall from height/.test(l.name)).on && /Top 5 · 1 of 5/.test(after.head), 'the tick stays and the head counts it: ' + after.head);
   R.ok(after.picks.some(p => /Top 5 action\s*Survey every skylight before work starts\s*Surveyor · by /.test(p)), 'the line says which action is the priority');
   R.ok(after.lines.map(l => l.name).join('|') === before, 'nothing on the ladder moves when a box is ticked');
-  R.ok(/This month.s five priorities[\s\S]*fall from height/.test(after.five), 'the cockpit\'s five priorities shows it straight away');
+  R.ok(/Top 5: 1 of 5 chosen[\s\S]*fall from height/.test(after.five), 'the cockpit\'s Top 5 shows it straight away');
 }
 
 // ── a risk with nothing open cannot be a priority yet, and says why ──
@@ -66,42 +70,42 @@ const ladder = () => page.evaluate(() => {
     const line = [...document.querySelectorAll('.ckl-line')].find(l => /road collision/.test(l.textContent));
     const box = line.querySelector('.ckl-t5 input'); box.checked = true; box.dispatchEvent(new Event('change'));
     const again = [...document.querySelectorAll('.ckl-line')].find(l => /road collision/.test(l.textContent)).querySelector('.ckl-t5 input');
-    return { toast: document.getElementById('toast').textContent, unticked: !again.checked, n: _top5List().length };
+    return { toast: document.getElementById('toast').textContent, unticked: !again.checked, n: _top5Risks().length };
   });
-  R.ok(/Nothing open on \S+ A serious road collision/.test(t.toast) && t.unticked && t.n === 1, 'a risk with no open action is refused with the reason, and the box unticks itself');
+  R.ok(/Nothing open on \S+ A serious road collision driving for work to make a priority\. Open it and add an action first\./.test(t.toast) && t.unticked && t.n === 1, 'a risk with no open action is refused in the spec\'s words, and the box unticks itself: ' + t.toast);
 }
 
 // ── five is the limit, the same limit as the plan ──
 {
   const t = await page.evaluate(() => {
-    S.actionPlan = [1, 2, 3, 4].map(i => ({ id: 'f' + i, desc: 'Free action ' + i, owner: 'Office', due: '2099-01-0' + i, status: 'Not started', top5: new Date().toISOString().slice(0, 7) }));
+    _asState().top5Risks = ['v2', 'v3', 'v4', 'v5', 'v6'];      // five on the list: the list holds risks, so a sixth risk is the one refused
     renderLadder();
     const line = [...document.querySelectorAll('.ckl-line')].find(l => /Fire breaking out/.test(l.textContent));
     const box = line.querySelector('.ckl-t5 input'); box.checked = true; box.dispatchEvent(new Event('change'));
     const again = [...document.querySelectorAll('.ckl-line')].find(l => /Fire breaking out/.test(l.textContent)).querySelector('.ckl-t5 input');
-    return { toast: document.getElementById('toast').textContent, unticked: !again.checked, n: _top5List().length,
+    return { toast: document.getElementById('toast').textContent, unticked: !again.checked, n: _top5Risks().length,
       head: document.querySelector('.ckl-head').textContent };
   });
-  R.ok(/Five are already marked/.test(t.toast) && t.unticked && t.n === 5 && /5 of 5/.test(t.head), 'with five already marked, a sixth is refused and unticks itself');
+  R.ok(t.toast === 'Five are already on the Top 5. Take one off first.' && t.unticked && t.n === 5 && /5 of 5/.test(t.head), 'with five on the list, a sixth is refused in the spec\'s words and unticks itself: ' + t.toast);
 }
 
 // ── untick takes it off ──
 {
   const t = await page.evaluate(() => {
-    S.actionPlan = [];
+    _asState().top5Risks = ['v2'];
     renderLadder();
     const line = [...document.querySelectorAll('.ckl-line')].find(l => /fall from height/.test(l.textContent));
     const box = line.querySelector('.ckl-t5 input'); box.checked = false; box.dispatchEvent(new Event('change'));
-    return { marks: S.riskProfile.find(x => x.id === 'v2').actions.filter(a => a.top5).length, n: _top5List().length,
+    return { marks: S.riskProfile.find(x => x.id === 'v2').actions.filter(a => a.top5).length, n: _top5Risks().length, open: S.riskProfile.find(x => x.id === 'v2').actions.filter(a => a.status !== 'Complete').length,
       on: [...document.querySelectorAll('.ckl-line')].find(l => /fall from height/.test(l.textContent)).querySelector('.ckl-t5 input').checked };
   });
-  R.ok(t.marks === 0 && t.n === 0 && !t.on, 'unticking a risk clears the month\'s mark from its actions');
+  R.ok(t.n === 0 && !t.on && t.marks === 0 && t.open === 2, 'unticking a risk takes it off the list; its actions stay as they were: ' + t.n + ' on the list, ' + t.open + ' open actions kept');
 }
 
 // ── a client login sees the five, but cannot change them ──
 {
   const t = await page.evaluate(() => {
-    S.riskProfile.find(x => x.id === 'v2').actions[1].top5 = new Date().toISOString().slice(0, 7);
+    _asState().top5Risks = ['v2'];
     const keep = window._roLocked; window._roLocked = () => true; renderLadder();
     const out = { boxes: document.querySelectorAll('.ckl-t5 input').length, star: [...document.querySelectorAll('.ckl-line')].find(l => /fall from height/.test(l.textContent)).querySelector('.ckl-t5').textContent };
     window._roLocked = keep; renderLadder();
@@ -128,7 +132,7 @@ const ladder = () => page.evaluate(() => {
     asKind('risk'); out.risk = said(document.getElementById('asOv'));
     closeActionSheets(); switchTab('cockpit');
     try { out.fn = new Function('return typeof openTopFivePrint')() === 'function'; } catch (e) { out.fn = false; }
-    out.picks = _top5List().length;
+    out.picks = _top5Risks().length;
     return out;
   });
   const REPORT = /Top 5 (risks )?report|Top 5 Risks/i;
@@ -137,7 +141,7 @@ const ladder = () => page.evaluate(() => {
   R.ok(!t.titles.includes('Top 5 Risks') && t.titles.includes('Top 5 Action Sheet') && !REPORT.test(t.cards), 'the Reports tab has no Top 5 Risks card, and no card mentions one');
   R.ok(!REPORT.test(t.top5) && !REPORT.test(t.risk), 'the action sheet screens no longer point at it');
   R.ok(!t.fn, 'and the app has no Top 5 report to open');
-  R.ok(t.picks === 1, 'the month\'s ticks are still there - they choose the Top 5 action sheet\'s five');
+  R.ok(t.picks === 1, 'the Top 5 list is still there - it chooses the Top 5 sheet\'s risks');
 }
 
 await R.done(browser, errors);

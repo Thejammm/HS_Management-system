@@ -7,6 +7,11 @@
 //  the first meeting of all shows reasons too. Then the sidebar: four groups in
 //  order, every button kept, the views unchanged, a group closed and remembered
 //  across a reload.
+//  One Top 5 list (Simon's spec, 16 December 2026): the suggestions stay, as
+//  prompts, renamed "Suggested". Add goes through top5Add, which refuses a risk
+//  with no open action in the ladder's words, so here only the highest open
+//  risk can go on; the new issue and the two checks are named but refused.
+//  The first meeting of all holds what is ticked and nothing else.
 //  Run: npm run test:ui
 // ══════════════════════════════════════════════════════════════
 import { openApp, seed, wait, reporter } from './harness.mjs';
@@ -39,21 +44,23 @@ await page.evaluate(d => { const st = _asState(); st.list.push({ id: 'as_last', 
     const sug = _t5Suggest(w); return { on: w.items.map(i => i.ref.a).join(), order: sug.map(s => s.r.id + ':' + s.kind + ':' + s.reason.replace(/\d+ \w{3} \d{4}/, 'DATE')), strip: strip ? strip.innerText.replace(/\s+/g, ' ') : '', adds: strip ? strip.querySelectorAll('button').length : 0, why: (document.querySelector('.t5-why-p') || {}).innerText || '' }; });
   R.ok(t.on === 'r1', 'the copy carries r1 from last month\'s sheet');
   R.ok(t.order.join(' | ') === 'r1:carry:Carried from last meeting | r7:new:New: raised DATE | r2:check:Check overdue: Fire alarm test (was due DATE) | r3:check:Failed check DATE: Water temperature log | r4:top:Highest open risk', 'five named in order, each with its reason: ' + t.order.join(' | '));
-  R.ok(/Suggested for this month \(4\)/.test(t.strip) && /New: raised/.test(t.strip) && /Check overdue: Fire alarm test/.test(t.strip) && /Failed check/.test(t.strip) && /Highest open risk/.test(t.strip) && t.adds === 5, 'the four not yet on it are offered with Add each and Add all');
+  R.ok(/Suggested \(4\)/.test(t.strip) && !/this month/i.test(t.strip) && /New: raised/.test(t.strip) && /Check overdue: Fire alarm test/.test(t.strip) && /Failed check/.test(t.strip) && /Highest open risk/.test(t.strip) && t.adds === 5, 'the four not yet on it are offered with Add each and Add all');
   R.ok(/Carried from last meeting/i.test(t.why), 'the page says why r1 is on the sheet: ' + t.why);
   R.ok(!/control/i.test(t.strip), 'no "control" in the suggestion');
   // add one, then all, then take one off
   await page.evaluate(() => { [...document.querySelectorAll('.t5-strip-add button')].find(b => /Add$/.test(b.textContent.trim()) && b.closest('.t5-offer') && /Trailing cables/.test(b.closest('.t5-offer').textContent)).click(); });
-  const one = await page.evaluate(() => ({ on: S.actionSheets.working.items.map(i => i.ref.a).join(), why: S.actionSheets.working.items[1].whyText, page: (document.querySelector('.t5-why-p') || {}).innerText || '', rows: document.querySelectorAll('.t5-newr').length, left: (document.querySelector('.t5-strip-add') || {}).innerText || '' }));
-  R.ok(one.on === 'r1,r7' && /^New: raised/.test(one.why) && /New: raised/i.test(one.page), 'Add puts the new issue on and keeps its reason on the page');
-  R.ok(one.rows >= 1 && /Suggested for this month \(3\)/.test(one.left), 'an issue with nothing planned shows "No action yet, add one"; three are still suggested');
+  const one = await page.evaluate(() => ({ on: S.actionSheets.working.items.map(i => i.ref.a).join(), list: _top5Risks().map(r => r.id).join(), toast: (document.getElementById('toast') || {}).textContent || '', left: (document.querySelector('.t5-strip-add') || {}).innerText || '' }));
+  R.ok(one.on === 'r1' && one.list === 'r1' && /^Nothing open on .*Trailing cables across the studio floor to make a priority\. Open it and add an action first\.$/.test(one.toast), 'Add on the new issue, with nothing planned yet, is refused in the spec\'s words (one list, 16 December 2026): ' + one.toast);
+  R.ok(/Suggested \(4\)/.test(one.left), 'and it is still suggested, so it can go on once it has an action');
   await page.evaluate(() => t5AddAll());
   const all = await page.evaluate(() => ({ on: S.actionSheets.working.items.map(i => i.ref.a).join(), ladder: _riskDisplayOrder().map(r => r.id).filter(id => S.actionSheets.working.items.some(i => i.ref.a === id)).join(), strip: !!document.querySelector('.t5-strip-add:not(.t5-strip-ladder)'), whys: S.actionSheets.working.items.map(i => _t5WhyOf(i).replace(/\d+ \w{3} \d{4}/, 'DATE')) }));
-  R.ok(all.on.split(',').sort().join() === 'r1,r2,r3,r4,r7' && all.on === all.ladder && !all.strip, 'Add all fills the five in the ladder\'s order (6 November 2026), and the suggestion goes: ' + all.on);
-  R.ok(all.whys.slice().sort().join(' | ') === 'Carried from last meeting | Check overdue: Fire alarm test (was due DATE) | Failed check DATE: Water temperature log | Highest open risk | New: raised DATE', 'every line carries its reason: ' + all.whys.join(' | '));
+  const allToast = await page.evaluate(() => (document.getElementById('toast') || {}).textContent || '');
+  const skipped = await page.evaluate(() => ['r7', 'r2', 'r3'].map(id => _riskRefOf(S.riskProfile.find(r => r.id === id))));
+  R.ok(all.on === 'r1,r4' && all.on === all.ladder && all.strip && /^Not added, nothing open yet: /.test(allToast) && skipped.every(ref => ref && allToast.includes(ref)), 'Add all puts on the suggestions with open work, in the ladder\'s order, and names the ones it could not (one list, 16 December 2026): ' + all.on + ' / ' + allToast);
+  R.ok(all.whys.join(' | ') === 'Carried from last meeting | Highest open risk', 'every line carries its reason: ' + all.whys.join(' | '));
   await page.evaluate(() => { t5Go(S.actionSheets.working.items.findIndex(i => i.ref.a === 'r4')); document.querySelector('.t5-off').click(); });
   const off = await page.evaluate(() => ({ on: S.actionSheets.working.items.map(i => i.ref.a).join(), strip: (document.querySelector('.t5-strip-add') || {}).innerText || '' }));
-  R.ok(off.on.split(',').sort().join() === 'r1,r2,r3,r7' && /Suggested for this month \(1\)/.test(off.strip) && /Highest open risk/.test(off.strip), 'a risk taken off is suggested again; the ladder order stays the fallback');
+  R.ok(off.on === 'r1' && /Suggested \(4\)/.test(off.strip) && /Highest open risk/.test(off.strip), 'a risk taken off is suggested again; the ladder order stays the fallback');
   const red = await page.evaluate(() => { const rgb = c => { const m = /rgba?\((\d+), (\d+), (\d+)/.exec(c); return m ? [+m[1], +m[2], +m[3]] : null; }; const redish = c => { const x = rgb(c); return !!x && x[0] > 150 && x[1] < 110 && x[2] < 110; }; return [...document.querySelectorAll('#t5Ov .t5-strip-add *')].filter(e => { const s = getComputedStyle(e); return redish(s.color) || redish(s.backgroundColor); }).length; });
   R.ok(red === 0, 'no red');
   await page.evaluate(() => { closeLiveTop5(); delete S.actionSheets.working; });
@@ -61,7 +68,7 @@ await page.evaluate(d => { const st = _asState(); st.list.push({ id: 'as_last', 
 // ── the first meeting of all: the copy is the ladder's five, each with a reason ──
 {
   const t = await page.evaluate(() => { delete S.actionSheets; toggleRiskTop5('r5'); openLiveTop5(); const w = S.actionSheets.working; const out = { n: w.items.length, whys: w.items.map(i => _t5WhyOf(i)), strip: !!document.querySelector('.t5-strip-add') }; closeLiveTop5(); delete S.actionSheets; return out; });
-  R.ok(t.n === 4 && t.whys.filter(x => x === 'Ticked on the risk ladder').length === 1 && t.whys.filter(x => x === 'Highest open risk').length === 3 && t.strip, 'with no sheet yet the ladder\'s risks with open work are on (four here), in the ladder\'s order (6 November 2026), each saying why, and the room is suggested: ' + t.whys.join(' | '));
+  R.ok(t.n === 1 && t.whys.join() === 'Ticked for the Top 5' && t.strip, 'with no sheet yet the meeting holds what is ticked and nothing else - no top-up (one list, 16 December 2026) - saying why, and the room is suggested: ' + t.whys.join(' | '));
 }
 
 // ── C2: four plain groups, in order, every button kept ──

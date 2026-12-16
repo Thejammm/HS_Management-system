@@ -59,7 +59,7 @@ await go({ company: { tradingName: 'Testing Client Ltd', slt: [{ name: 'Jo Fine'
   const b = await page.evaluate(() => { document.querySelector('.t5-strip-ladder button').click(); document.querySelector('.t5-strip-ladder button').click(); return { on: _t5W().items.map(i => i.ref.a).join(), strip: !!document.querySelector('.t5-strip-ladder') }; });
   R.ok(b.on === 'r1,r2,r3,r4,r5' && !b.strip, 'when the sheet is the ladder\'s top five the strip goes: ' + b.on);
   await page.evaluate(() => { closeLiveTop5(); delete S.actionSheets.working; });
-  const room = await page.evaluate(s => { S.actionSheets.list = [s]; openLiveTop5(); const o = { ladder: !!document.querySelector('.t5-strip-ladder'), sug: !!document.querySelector('.t5-strip-add') }; closeLiveTop5(); delete S.actionSheets.working; return o; }, sheetOf(['r6', 'r7']));
+  const room = await page.evaluate(s => { S.actionSheets.list = [s]; S.actionSheets.top5Risks = ['r6', 'r7']; openLiveTop5(); /* two on the Top 5 list: room (one list, 16 December 2026) */ const o = { ladder: !!document.querySelector('.t5-strip-ladder'), sug: !!document.querySelector('.t5-strip-add') }; closeLiveTop5(); delete S.actionSheets.working; return o; }, sheetOf(['r6', 'r7']));
   R.ok(!room.ladder && room.sug, 'with room on the sheet the suggestions offer them, so the strip stays away');
   const ro = await page.evaluate(s => { S.actionSheets.list = [s]; const keep = window._roLocked; window._roLocked = () => true; openLiveTop5(); const o = { ladder: !!document.querySelector('.t5-strip-ladder'), team: !!document.querySelector('.t5-strip-team') }; closeLiveTop5(); window._roLocked = keep; return o; }, sheetOf(['r1', 'r2', 'r6', 'r7', 'r8']));
   R.ok(!ro.ladder && !ro.team, 'a read-only login sees neither strip');
@@ -97,7 +97,7 @@ await go();
   R.ok(!v.ro && !v.client && v.back, 'only the consultant sees the list: not a read-only login, not the client\'s view');
   // the guide says all this
   const g = await page.evaluate(() => { switchTab('howto'); const t = document.getElementById('howtoContainer').innerText; switchTab('cockpit'); return t; });
-  R.ok(/From key personnel/.test(g) && /Swap takes the lowest unticked risk off/.test(g) && /Nothing typed reaches the record/.test(g), 'the guide covers all three');
+  R.ok(/From key personnel/.test(g) && /Swap takes the lowest risk on the sheet off the Top 5/.test(g) && !/lowest unticked/.test(g) && /Nothing typed reaches the record/.test(g), 'the guide covers all three, Swap in the one list\'s words (16 December 2026)');
 }
 // ── gap 4: not yet rated, flagged on the ladder with the boxes inline. Simon: "do not set any likelihood, severity or target scores yourself" ──
 {

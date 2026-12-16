@@ -3286,7 +3286,7 @@ details.as-old>summary{cursor:pointer;font-weight:700;font-size:13.5px}
       </div>
     </div>
     <div class="header-right">
-      <button class="btn btn-primary btn-sm no-print" id="t5Btn" onclick="openLiveTop5()" title="The five risks in front of the leadership team, edited live in the meeting">This month's Top 5</button>
+      <button class="btn btn-primary btn-sm no-print" id="t5Btn" onclick="openLiveTop5()" title="The Top 5 risks in front of the leadership team, edited live in the meeting">Top 5</button>
       <button class="btn btn-outline btn-sm no-print" id="qaBtn" onclick="quickAddIssue()" title="Capture an issue in one line - it goes on the register to be assessed">＋ Add an issue</button>
       <span class="save-indicator" id="saveIndicator"></span>
       <button class="btn btn-ghost btn-sm no-print" id="themeToggle" onclick="toggleTheme()" title="Toggle light / dark mode" aria-label="Toggle light or dark mode" style="color:var(--text-muted);border-color:var(--border);padding:6px 9px;line-height:0;"><span id="themeToggleIcon"></span></button>
@@ -3466,7 +3466,7 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
          applyViewMode are untouched. -->
     <button class="tab-btn active" data-tab="cockpit" onclick="switchTab('cockpit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg> Cockpit</button>
     <button class="tab-btn" data-tab="works" id="navWorks" onclick="switchTab('works')" title="The record of what is now in place: where it lives, who owns it, when it is next checked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> <span class="wk-nav-t">How we work now</span></button>
-    <button class="tab-btn" data-tab="ladder" id="navLadder" onclick="switchTab('ladder')" title="Every risk ranked by its current rating, with this month's Top 5 and Sheet ticks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M6 12h12"/><path d="M8 18h8"/></svg> Risk ladder</button>
+    <button class="tab-btn" data-tab="ladder" id="navLadder" onclick="switchTab('ladder')" title="Every risk ranked by its current rating, with the Top 5 and this month's Sheet ticks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M6 12h12"/><path d="M8 18h8"/></svg> Risk ladder</button>
     <button class="tab-btn" data-tab="howto" id="navHowTo" onclick="switchTab('howto')" title="The journey through Compass, start to finish, screen by screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> How to use Compass</button>
     <div class="nav-phase" style="--ph:#2563EB"><div class="nav-phase-label"><b>1</b> Set up</div><button class="tab-btn" data-tab="company" onclick="switchTab('company')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg> Company setup</button></div>
     <div class="nav-phase" style="--ph:#7C3AED"><div class="nav-phase-label"><b>2</b> Assess</div><button class="tab-btn" data-tab="risk" onclick="switchTab('risk')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.4-7.66 8.95a1 1 0 0 1-.67 0C7.5 20.4 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg> Risk profile (Operation)</button><button class="tab-btn" data-tab="requirements" onclick="switchTab('requirements')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Legal duties</button><button class="tab-btn" data-tab="maturity" onclick="switchTab('maturity')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> Maturity level</button></div>
@@ -4582,7 +4582,7 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
     #t5Btn,#t5SendBtn,.t5-stick-f .btn-primary{color:#1D1F20;}
     .t5-body{max-width:1280px;margin:0 auto;padding:10px 20px 36px;}
     .t5-strip{border:1px solid var(--border);border-left:4px solid var(--text-muted);background:var(--surface);padding:6px 12px;margin-bottom:8px;font-size:12.5px;line-height:1.5;}
-    .t5-strip-stick,.t5-strip-add{border-left-color:var(--accent);}
+    .t5-strip-stick,.t5-strip-add,.t5-strip-done{border-left-color:var(--accent);}
     .t5-offer{display:inline-flex;align-items:center;gap:6px;margin-left:10px;}
     .t5-page{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);padding:12px 16px 14px;}
     .t5-kicks{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
@@ -10141,6 +10141,7 @@ _checkAppVersion();
 })();
 function saveData(){
   try{ _chartSnap(); }catch(e){}      // the ladder's monthly snapshot, kept current as records change (nothing else is touched)
+  try{ _top5Tidy(); }catch(e){}       // the Top 5 list saved in the ladder's order, for reports made away from the app
   // Consultant working on a client (dial-in) is READ-WRITE: the edits go to the
   // client's server record (Auth.activeTenantId() is the client's tenant while
   // dialled in). We do NOT cache the client's data in the consultant's own
@@ -16109,7 +16110,7 @@ const COCKPIT_WIDGETS = {
       // meeting the ladder was the screen that showed what is wrong in order,
       // but choosing the five meant hunting the app for each risk's ref).
       try{ _riskRefsEnsure(); }catch(e){}
-      const m5=_top5Month(), n5=_top5List(m5).length, t5ro=_roLocked()||_empView();
+      const m5=_top5Month(), n5=_top5Risks().length, t5ro=_roLocked()||_empView();
       // The Sheet column (Simon, 2026-10-07): the risks for the Risk Action
       // Sheet, as many as he likes - read from the one list the sheet reads.
       const sh=_sheetRisks(m5), shIds=new Set(sh.map(s=>s.id)), tools=!t5ro&&_isConsultantish();
@@ -16125,11 +16126,11 @@ const COCKPIT_WIDGETS = {
       // dashed outline and its tag: not a health and safety risk), its Top 5 action right under it,
       // the current score in the band's colour, and the two ticks in columns of their own.
       const row=(z,band,gone)=>{
-        const pick=_riskTop5Picked(z.r, m5), onSh=shIds.has(z.id), ops=_riskMode(z.r)==='ops', c=ctlOf(z), col=_LADDER_BAND[band]||_LADDER_BAND[''];
+        const on5=_riskTop5Picked(z.r), pick=on5?_riskTop5Action(z.r):null, onSh=shIds.has(z.id), ops=_riskMode(z.r)==='ops', c=ctlOf(z), col=_LADDER_BAND[band]||_LADDER_BAND[''];
         const ch=gone?null:(CH.rows[z.id]||{}), left=gone?(CH.out[z.id]||{}):null;
         const mk=_riskMacroOf(z.r), cat=mk?('<span class="ckl-cat"><i style="background:'+_macroColour(mk)+';"></i>'+esc(_macroName(mk))+'</span>'):'';
         const meta=(gone?('<span class="ckc-outm" title="Now under control: its current rating is at or below its target">'+esc(left.words||'')+'</span>'):'')+(ops?'<span class="ckl-opstag" title="An operational (business) risk - not a health and safety risk">Operational</span>':'')+_riskTierTag(z.r)+cat;
-        return '<div class="ckl-line'+(ops?' ckl-ops':'')+(pick?' ckl-on5':'')+'">'
+        return '<div class="ckl-line'+(ops?' ckl-ops':'')+(on5?' ckl-on5':'')+'">'
           +(gone
             ? ('<span class="ckc-pos" title="Not on the ladder: under control">–</span>'
               +'<span class="ckc-last" title="'+(left.last?('Position at the end of '+esc(_top5MonthLabel(CH.prevKey))):'Not on the ladder last month')+'">'+(left.last||'–')+'</span>'
@@ -16144,13 +16145,14 @@ const COCKPIT_WIDGETS = {
             +'<button type="button" class="ckl-name" onclick="_gotoRisk(\''+z.id+'\')" title="'+(_riskFullTip(z.r)?(esc(_riskFullTip(z.r))+' - '):'')+esc(c.t)+' - click to open">'
               +'<span class="ckl-dot ckl-dot-'+c.k+'" aria-hidden="true"></span><span class="ckl-title">'+esc(_riskShort(z.r))+'</span></button>'
             +(meta?('<div class="ckl-meta">'+meta+'</div>'):'')
+            +((on5&&!pick)?'<div class="ckl-pick"><span class="ckl-pick-k">Top 5</span><span class="ckl-pick-t">All actions done. Take it off the Top 5 when you are ready.</span></div>':'')
             +(pick?('<div class="ckl-pick"><span class="ckl-pick-k">Top 5 action</span><span class="ckl-pick-t">'+esc(String(pick.desc||'').slice(0,160))+'</span>'
               +((pick.owner||pick.due)?('<span class="ckl-pick-m">'+[pick.owner?esc(pick.owner):'', pick.due?('by '+esc(fmtDate(pick.due))):''].filter(Boolean).join(' · ')+'</span>'):'')+'</div>'):'')
             +_riskAccHTML(z.r, 'acc-lad')
           +'</div>'
           +'<span class="ckl-score" style="background:'+col+';" title="Current rating '+esc(String(z.sc.rating||''))+' ('+esc(band)+')'+((z.sc.l&&z.sc.s)?(' - likelihood '+esc(String(z.sc.l))+' x severity '+esc(String(z.sc.s))):'')+'">'+esc(String(z.sc.rating||''))+'</span>'
-          +'<span class="ckl-t5"'+((t5ro&&pick)?' title="One of the five priorities for this month"':'')+'>'+(t5ro?(pick?'✓':'')
-            :('<input type="checkbox" '+(pick?'checked ':'')+'onchange="toggleRiskTop5(\''+z.id+'\')" aria-label="Top 5 for '+esc(_top5MonthLabel(m5))+': '+esc(z.name)+'" title="'+(pick?'One of the five for '+esc(_top5MonthLabel(m5))+' - untick to take it off':'Make this one of the five priorities for '+esc(_top5MonthLabel(m5))+' - its most pressing open action is marked on the execution plan')+'">'))+'</span>'
+          +'<span class="ckl-t5"'+((t5ro&&on5)?' title="On the Top 5"':'')+'>'+(t5ro?(on5?'✓':'')
+            :('<input type="checkbox" '+(on5?'checked ':'')+'onchange="toggleRiskTop5(\''+z.id+'\')" aria-label="Top 5: '+esc(z.name)+'" title="'+(on5?'On the Top 5. Untick to take it off.':'Put this risk on the Top 5. Five at most.')+'">'))+'</span>'
           +'<span class="ckl-sh"'+((t5ro&&onSh)?' title="On the Risk Action Sheet for this month"':'')+'>'+(t5ro?(onSh?'✓':'')
             :('<input type="checkbox" '+(onSh?'checked ':'')+'onchange="toggleRiskSheet(\''+z.id+'\')" aria-label="Risk Action Sheet: '+esc(z.name)+'" title="Put this risk on the Risk Action Sheet for '+esc(_top5MonthLabel(m5))+' - as many as you like">'))+'</span>'
           +'</div>'; };
@@ -16166,7 +16168,7 @@ const COCKPIT_WIDGETS = {
           +(on.length?on.map(z=>row(z,b)).join(''):'<div class="ckl-none">None at this level.</div>')+'</section>'; };
       const unrated=B.rows.filter(z=>!z.sc.priority);
       return '<div class="ckx-panel ckl"><h4>Risk ladder</h4><div class="ckl-headrow"><span class="ckl-sub">Ranked by current risk rating, highest first. Falling is good news.</span>'
-        +'<span class="ckl-head" title="This month’s five priorities - the same five as the Top 5 on the execution plan">Top 5 · '+n5+' of '+TOP5_MAX+' for '+esc(_top5MonthLabel(m5))+'</span>'
+        +'<span class="ckl-head" title="The risks on the Top 5, five at most - the same risks as the live Top 5, the execution plan and the sheet">Top 5 · '+n5+' of '+TOP5_MAX+' chosen</span>'
         +'<span class="ckl-head ckl-head-sh" title="The risks on the Risk Action Sheet for '+esc(_top5MonthLabel(m5))+' - tick as many as you like">Sheet · '+sh.length+'</span>'
         +(unrated.length?('<button type="button" class="ckl-head-nr no-print" onclick="_ckrJump()" title="These risks have no score yet, so they are not on the chart. Go to the list">Not yet rated · '+unrated.length+'</button>'):'')
         +(()=>{ const n=_ladderNoTarget().length; return n?('<button type="button" class="ckl-head-nr ckl-head-nt no-print" onclick="_cktJump()" title="These risks have no target, so they can never read as under control. Go to the list">No target · '+n+'</button>'):''; })()+'</div>'
@@ -16179,7 +16181,7 @@ const COCKPIT_WIDGETS = {
         +(tools?_cklSuggestHTML(m5):'')
         +(CH.isFirst?('<div class="ckc-first-note" style="margin:0 0 8px;">The chart starts in '+esc(_top5MonthLabel(CH.firstMonth))+'. Last month’s position and the moves show from next month.</div>'):'')
         +'<div class="ckl-wrap"><div class="ckl-cols" aria-hidden="true"><span class="ckl-c-pos" title="This month’s position">Now</span><span class="ckl-c-last" title="Last month’s position">Last</span><span class="ckl-c-mths" title="How many months it has been on the ladder">Mths</span><span class="ckl-c-move" title="The move since last month. Falling is good news">Move</span><span class="ckl-c-ref">Ref</span><span class="ckl-c-risk">Risk</span><span class="ckl-c-sc">Score</span>'
-        +'<span class="ckl-c-t5" title="This month’s five priorities">Top 5</span><span class="ckl-c-sh" title="The Risk Action Sheet">Sheet</span></div>'
+        +'<span class="ckl-c-t5" title="The Top 5: tick up to five risks. They stay until you untick them">Top 5</span><span class="ckl-c-sh" title="The Risk Action Sheet">Sheet</span></div>'
         +['Critical','High','Medium','Low'].map(band).join('')
         +_ckrSectionHTML()+_cktSectionHTML()
         +(()=>{ const gone=B.rows.filter(z=>z.sc.priority && z.dep.ctl==='In place').map(z=>({ z, m:(CH.out[z.id]||{}).month||'' })).sort((a,b)=>String(b.m).localeCompare(String(a.m))||_ladderCmp(a.z.r,b.z.r));
@@ -16190,17 +16192,15 @@ const COCKPIT_WIDGETS = {
         +'<div class="ckl-key"><span><i class="ckl-dot ckl-dot-unc"></i>uncontrolled</span><span><i class="ckl-dot ckl-dot-part"></i>no residual target set</span>'
         +'<span><i class="ckl-dot ckl-dot-ok"></i>controlled as reasonably practicable</span><span><i class="ckl-dot ckl-dot-rev"></i>controlled - review due</span>'
         +'<span><i class="ckl-key-ops"></i>operational risk - not health and safety</span>'
-        +'<span class="ckl-key-note">Select a risk to open it.'+(t5ro?'':' Tick up to five as this month’s priorities. Tick the Sheet column for the Risk Action Sheet - as many as you like.')+'</span></div></div>';
+        +'<span class="ckl-key-note">Select a risk to open it.'+(t5ro?'':' Tick up to five risks for the Top 5; they stay until you untick them. Tick the Sheet column for the Risk Action Sheet - as many as you like.')+'</span></div></div>';
     } },
   boardFive: { id:'boardFive', label:'Putting us at risk today', group:'Board', render:x=>{
       const B=_boardModel(); const H=_holdSummary();
       if(!B.total) return '<div class="ckx-panel"><h4>Putting us at risk today</h4><div class="ck-pending">No risks recorded yet.</div></div>';
       const top=H.breaches.concat(H.nextWorst).slice(0,5).sort((a,b)=>_ladderCmp(a.r,b.r));
-      // ONE choosing mechanism (Simon): the Top 5 tick box on the execution
-      // plan. The chosen risks are the risks behind this month's ticked five.
-      const _m5=_top5Month();
-      const _chosenIds=new Set(); (S.riskProfile||[]).forEach(rr=>{ if((rr.actions||[]).some(a=>!a.deleted&&a.top5===_m5)) _chosenIds.add(rr.id); });
-      const chosen=H.rows.filter(z=>_chosenIds.has(z.id)).sort((a,b)=>_riskPrioCmp(a.r,b.r)).slice(0,5).sort((a,b)=>_ladderCmp(a.r,b.r));
+      // ONE list (Simon, 16 December 2026): the risks on the Top 5, in the ladder's order. Fewer chosen shows fewer.
+      const _chosenIds=new Set(_top5Risks().map(r=>r.id));
+      const chosen=H.rows.filter(z=>_chosenIds.has(z.id)).sort((a,b)=>_ladderCmp(a.r,b.r));
       const topIds=top.map(z=>z.id), choIds=chosen.map(z=>z.id);
       const word=z=>{ if(z.hold && z.hold.accepted) return 'accepted by client'; const bz=B.rows.find(b=>b.id===z.id); return (bz&&bz.atTarget)?(bz.reviewDue?'controlled - review due':'controlled as reasonably practicable'):(z.breach?'needs attention':z.hold.label.toLowerCase()); };
       const atT=z=>{ const bz=B.rows.find(b=>b.id===z.id); return !!(bz&&bz.atTarget); };
@@ -16216,9 +16216,9 @@ const COCKPIT_WIDGETS = {
         +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">'
         +'<div style="border:1px solid var(--border);border-radius:10px;padding:11px 13px;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Highest-rated risks</div>'
         +(top.length?top.map((z,i)=>fr(z,i,choIds)).join(''):'<div class="ck-pending">No rated risks.</div>')+'</div>'
-        +'<div style="border:1px solid var(--border);border-radius:10px;padding:11px 13px;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">This month\u2019s five priorities</div>'
-        +(chosen.length?chosen.map((z,i)=>fr(z,i,topIds)).join(''):'<div class="ck-pending">Populated from this month\u2019s Top 5 on the client execution plan.</div>')+'</div></div>'
-        +'<div style="display:flex;gap:18px;font-size:11px;color:var(--text-muted);margin-top:8px;flex-wrap:wrap;"><span><span style="color:#7C3AED;font-weight:800;">\u25cf</span> appears on both lists</span><span>Left: system ranking by band and control state. Right: the five selected for this month.</span></div></div>';
+        +'<div style="border:1px solid var(--border);border-radius:10px;padding:11px 13px;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Top 5: '+chosen.length+' of 5 chosen</div>'
+        +(chosen.length?chosen.map((z,i)=>fr(z,i,topIds)).join(''):'<div class="ck-pending">None chosen yet. Tick up to five on the Risk ladder.</div>')+'</div></div>'
+        +'<div style="display:flex;gap:18px;font-size:11px;color:var(--text-muted);margin-top:8px;flex-wrap:wrap;"><span><span style="color:#7C3AED;font-weight:800;">\u25cf</span> appears on both lists</span><span>Left: system ranking by band and control state. Right: the Top 5 chosen on the Risk ladder.</span></div></div>';
     } },
 };
 
@@ -16498,12 +16498,12 @@ function renderReports(){
     { title:'Top 5 Action Sheet', accent:'#B45309', tint:'#FBF0E6', fn:'openActionSheets()',
       meta:(function(){ try{ const l=_asList('top5'); if(!l.length) return 'Five actions out, comments back against each control, a decision each'; const s=l.slice().sort((a,b)=>b.no-a.no)[0]; return 'Sheet '+s.no+' - '+_asSheetStatus(s).label; }catch(e){ return 'Five actions at a time'; } })(),
       icon:svg('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'),
-      desc:'The month\'s Top 5 for the leadership team, five actions at a time: a cover with the five at a glance, then a page an action with its risk, the controls we recommend and, against each control, the leadership team\'s comments, who will do it and by when. Fillable on screen, or printed and written on. Import the returned file and each comment lands back under its own control, ready to go on the plan - then decide each line and send the next five.',
+      desc:'The Top 5 for the leadership team, set out as the Completed Actions report: the risks on the Top 5 in the ladder\'s order, each with the controls we recommend and, against each, the leadership team\'s comments, who will do it and by when. Fillable on screen, or printed and written on. Import the returned file and each comment lands back under its own control, ready to go on the plan - then decide each line.',
       tags:['Client','Fillable','Comments by control'] },
     { title:'Legal Duties Sheet', accent:'#0F766E', tint:'#E6F4F2', fn:"openActionSheets('legal')",
       meta:(function(){ try{ const n=_legalDutyRisks().length, l=_asList('legal'); if(!n) return 'No legal duties on the risk profile yet'; const s=l.slice().sort((a,b)=>b.no-a.no)[0]; return n+' legal dut'+(n!==1?'ies':'y')+(s?(' · '+_asName(s)+' - '+_asSheetStatus(s).label):''); }catch(e){ return 'Every legal duty, a page each'; } })(),
       icon:svg('<path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7h6z"/><path d="M19 7l-3 7h6z"/><path d="M8 21h8"/>'),
-      desc:'Built like the Top 5 sheet for every legal duty on the risk profile: a cover with the duties at a glance, then a page a duty with its rating, the actions we recommend and, against each, the leadership team\'s comments, owner and target date. Fillable on screen, or print and write on it; imported back under each action.',
+      desc:'Every legal duty on the risk profile for the leadership team, set out as the Completed Actions report: each duty with its citation and rating, the actions we recommend and, against each, the leadership team\'s comments, owner and target date. Fillable on screen, or print and write on it; imported back under each action.',
       tags:['Client','Fillable','Legal duties'] },
     { title:'Risk Action Sheet', accent:'#B45309', tint:'#FBF0E6', fn:"openActionSheets('risk')",
       meta:(function(){ try{ const m=_top5Month(), n=_sheetRisks(m).length, k=_asList('risk').length; return n?(n+' risk'+(n!==1?'s':'')+' ticked for '+_top5MonthLabel(m)+(k?(' · '+k+' sheet'+(k!==1?'s':'')):'')):'Nothing ticked yet - tick the Sheet column on the Risk ladder'; }catch(e){ return 'Any number of risks, for the client meeting'; } })(),
@@ -17198,36 +17198,97 @@ function _execActions(){
     norm(src, a.sourceLabel||(rk?(rk.activity||rk.hazard):''), {t:'free', a:a.id}, a); });
   return out;
 }
-// ── Top 5 for the month: the consultant's own pick from the plan. The value
-//    stored is the MONTH it was picked for, so history reads itself. ──
+// ── The old Top 5 month marks: the MONTH an action was picked for. Since 16 December 2026 the Top 5 is one
+//    list of risks (_top5Risks below). Nothing writes a month mark now; the old marks stay in the data untouched,
+//    and _top5List can still read them, though no screen does. ──
 const TOP5_MAX = 5;
 function _top5Month(){ return new Date().toISOString().slice(0,7); }
 function _top5PrevMonth(m){ const d=new Date((m||_top5Month())+'-01T12:00:00'); d.setMonth(d.getMonth()-1); return d.toISOString().slice(0,7); }
 function _top5MonthLabel(m){ try{ return new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}); }catch(e){ return m; } }
 function _top5List(month){ month=month||_top5Month(); return _execActions().filter(a=>a.top5===month); }
-function toggleTop5(refStr){
-  if(_blockIfReadOnly()) return;
-  let ref; try{ ref=JSON.parse(decodeURIComponent(refStr)); }catch(e){ return; }
-  const o=_execOrigin(ref); if(!o) return;
-  const month=_top5Month();
-  if(o.top5===month){ o.top5=''; }
-  else {
-    // The box has already ticked itself - the browser does that before we get
-    // here. Refusing the sixth without repainting leaves six ticks on screen
-    // against five on the list, so the screen would contradict the state.
-    if(_top5List(month).length>=TOP5_MAX){ showToast('Five are already marked for '+_top5MonthLabel(month)+' - untick one first','info'); _refreshActionViews(); return; }
-    o.top5=month;
-  }
-  if(typeof _stamp==='function') _stamp(o,'updated');
-  saveData(); _refreshActionViews();
-}
+
 // ── Choosing the five from the risk ladder (Simon, 2026-10-01) ──
 // The Top 5 stays a pick of ACTIONS - one tick, one store, so the execution
 // plan, the cockpit's five and the board report all read the same marks.
 // Ticking a risk marks its most pressing open action for the month (overdue
 // first, then the soonest due); unticking clears the month's mark from every
 // action on the risk.
-function _riskTop5Picked(r, month){ return ((r&&r.actions)||[]).find(a=>a&&!a.deleted&&a.top5===(month||_top5Month()))||null; }
+// The Top 5 is one list of risks (Simon, 16 December 2026: "Compass: one Top 5 list"): the risks he picks,
+// kept until he changes them. No month, no top-up from the ranking, and nothing comes off but by top5Remove.
+// Stored as risk ids in S.actionSheets.top5Risks and read only through _top5Risks(), in the ladder's order.
+// The month marks (a.top5) already on actions stay in the data untouched; nothing here reads or writes them.
+function _top5Ids(){
+  const st=_asState();
+  if(!Array.isArray(st.top5Risks)) _top5Seed(st);
+  if(_top5SeedPending && !_top5NoteAt && !_roLocked() && _isConsultantish()) _top5NoteAt=setTimeout(_top5SeedNoteShow, 900);
+  return st.top5Risks;
+}
+// Once, where no list is stored yet: the risks on the live Top 5 as it stands (the working copy, or the last
+// sheet as the working copy would be made from it). Never the ranking: with no Top 5 sheet sent, it starts empty.
+function _top5Seed(st){
+  const by={}; (S.riskProfile||[]).forEach(r=>{ if(r && r.id && !r.deleted) by[r.id]=r; });
+  let from=[];
+  if(st.working && Array.isArray(st.working.items)) from=st.working.items;
+  else {
+    const sheets=_asList('top5').slice().sort((a,b)=>(b.no||0)-(a.no||0));
+    if(sheets.some(s=>s.issuedAt)) from=(sheets[0].items||[]).filter(_t5StillOpen);
+  }
+  const ids=[]; from.forEach(it=>{ const id=_t5RiskKey(it); if(by[id] && ids.indexOf(id)<0) ids.push(id); });
+  st.top5Risks=ids.map(id=>by[id]).sort(_ladderCmp).slice(0,TOP5_MAX).map(r=>r.id);
+  st.top5SeededAt=new Date().toISOString();
+  // no save from here: a render can run before the record has loaded. The list goes with the next save,
+  // and until then the same stored data gives the same list.
+  // the one-off message waits on the page, for this client only, and never in the record: a save made before it shows
+  // would otherwise carry it, and the record would change again when it did
+  if(!_roLocked() && st.top5Risks.length) _top5SeedPending=_top5NoteKey();
+}
+var _top5NoteAt=0, _top5SeedPending='';
+function _top5NoteKey(){ let t=''; try{ t=(typeof Auth!=='undefined' && Auth.activeTenantId && Auth.activeTenantId())||''; }catch(e){} return 'ahs:top5:oneList:'+(t||'local'); }
+function _top5SeedNoteShow(){
+  _top5NoteAt=0;
+  const due=_top5SeedPending; _top5SeedPending='';
+  if(!due || due!==_top5NoteKey()) return;      // set for another client, since left
+  try{ if(localStorage.getItem(_top5NoteKey())) return; localStorage.setItem(_top5NoteKey(), new Date().toISOString()); }catch(e){}
+  showToast('Your Top 5 is now one list. It has been set from your last Top 5 sheet. Change it on the Risk ladder.','info',10000);
+}
+// The one reader: the risks on the Top 5, deleted ones left out, in the ladder's order.
+function _top5Risks(){
+  const ids=_top5Ids(); if(!ids.length) return [];
+  const by={}; (S.riskProfile||[]).forEach(r=>{ if(r && r.id && !r.deleted) by[r.id]=r; });
+  const out=[]; ids.forEach(id=>{ if(by[id] && out.indexOf(by[id])<0) out.push(by[id]); });
+  return out.sort(_ladderCmp);
+}
+function _riskTop5Picked(r){ return !!(r && r.id && _top5Risks().some(x=>x.id===r.id)); }
+// The two writers. Each goes through the read-only guard, saves, and repaints every screen that shows the Top 5.
+function top5Add(riskId){
+  if(_blockIfReadOnly()) return false;
+  const r=(S.riskProfile||[]).find(x=>x && x.id===riskId && !x.deleted); if(!r){ _top5Repaint(); return false; }
+  if(_riskTop5Picked(r)) return true;
+  const ref=_riskRefOf(r), name=(ref?(ref+' '):'')+String(r.activity||r.hazard||'this risk');
+  // the box has already ticked itself: every refusal repaints, so the screen never shows a tick the list does not hold
+  if(_top5Risks().length>=TOP5_MAX){ _top5Repaint(); showToast('Five are already on the Top 5. Take one off first.','info'); return false; }
+  if(!_riskTop5Action(r)){ _top5Repaint(); showToast('Nothing open on '+name+' to make a priority. Open it and add an action first.','info'); return false; }
+  const st=_asState(), known=new Set((S.riskProfile||[]).filter(x=>x && x.id && !x.deleted).map(x=>x.id));
+  st.top5Risks=_top5Ids().filter(id=>known.has(id)).concat([r.id]);      // a deleted risk's id goes as a new one comes on
+  _top5Repaint();
+  return true;
+}
+function top5Remove(riskId){
+  if(_blockIfReadOnly()) return false;
+  const st=_asState(), ids=_top5Ids();
+  if(ids.indexOf(riskId)<0){ _top5Repaint(); return false; }
+  st.top5Risks=ids.filter(id=>id!==riskId);
+  _top5Repaint();
+  return true;
+}
+// Saved in the ladder's order as at the save, so a report made away from the app (the board report on the
+// server) reads the same five in the same order without a second copy of the ladder's rules.
+function _top5Tidy(){
+  const st=S && S.actionSheets; if(!st || !Array.isArray(st.top5Risks) || st.top5Risks.length<2) return;
+  const by={}; (S.riskProfile||[]).forEach(r=>{ if(r && r.id) by[r.id]=r; });
+  const next=st.top5Risks.filter(id=>by[id]).map(id=>by[id]).sort(_ladderCmp).map(r=>r.id).concat(st.top5Risks.filter(id=>!by[id]));
+  if(next.join('|')!==st.top5Risks.join('|')) st.top5Risks=next;
+}
 function _riskTop5Action(r){
   const open=((r&&r.actions)||[]).filter(a=>a&&!a.deleted&&!a.hideFromPlan&&String(a.desc||'').trim()&&_actionStatus(a)!=='Complete'&&_actionStatus(a)!=='Accepted');
   return open.slice().sort((a,b)=>{ const ao=_actionStatus(a)==='Overdue'?0:1, bo=_actionStatus(b)==='Overdue'?0:1; if(ao!==bo) return ao-bo; return String(a.due||'9999').localeCompare(String(b.due||'9999')); })[0]||null;
@@ -17235,30 +17296,22 @@ function _riskTop5Action(r){
 // The Top 5 tick on the risk profile: the same mark as the ladder's tick, so either screen shows and changes
 // the one store (Simon, 10 November 2026: "add the top five radio button to the risk profile screen").
 function _riskT5BoxHTML(r, withWord){
-  const m5=_top5Month(), ml=esc(_top5MonthLabel(m5)), pick=_riskTop5Picked(r, m5), ro=_roLocked()||(typeof _empView==='function' && _empView());
+  const pick=_riskTop5Picked(r), ro=_roLocked()||(typeof _empView==='function' && _empView());
   const name=(_riskRefOf(r)?(_riskRefOf(r)+' '):'')+String(r.activity||r.hazard||'');
-  if(ro) return pick?('<span class="rp-t5-ro" title="On the Top 5 for '+ml+'">'+(withWord?'Top 5 ':'')+'\u2713</span>'):'';
-  const tip=pick?('On the Top 5 for '+ml+' - untick to take it off'):('Put this risk on the Top 5 for '+ml+', whatever its rank. Its most pressing open action is marked on the execution plan. Five at most.');
-  const box='<input type="checkbox" '+(pick?'checked ':'')+'onchange="toggleRiskTop5(\''+r.id+'\')" aria-label="Top 5 for '+ml+': '+esc(name)+'" title="'+tip+'">';
+  if(ro) return pick?('<span class="rp-t5-ro" title="On the Top 5">'+(withWord?'Top 5 ':'')+'\u2713</span>'):'';
+  const tip=pick?'On the Top 5. Untick to take it off.':'Put this risk on the Top 5. Five at most.';
+  const box='<input type="checkbox" '+(pick?'checked ':'')+'onchange="toggleRiskTop5(\''+r.id+'\')" aria-label="Top 5: '+esc(name)+'" title="'+tip+'">';
   return withWord?('<label class="rp-t5 no-print" title="'+tip+'">'+box+'Top 5</label>'):box;
 }
-function _top5Repaint(){ saveData(); _refreshActionViews(); try{ if(document.getElementById('tab-cockpit').classList.contains('active')) _keepScroll(renderCockpit); }catch(e){} _ladderRepaint(); }
+function _top5Repaint(){ saveData(); _refreshActionViews(); try{ if(document.getElementById('tab-cockpit').classList.contains('active')) _keepScroll(renderCockpit); }catch(e){} _ladderRepaint();
+  try{ if(document.getElementById('t5Ov') && !_t5Sent){ _t5SyncToList(_t5W()); _t5Render(); } }catch(e){} }      // the live Top 5, if it is open, follows the list
 function toggleRiskTop5(riskId){
   if(_blockIfReadOnly()) return;
-  const r=(S.riskProfile||[]).find(x=>x.id===riskId); if(!r) return;
-  const month=_top5Month(), ref=_riskRefOf(r), name=(ref?(ref+' '):'')+String(r.activity||r.hazard||'This risk');
-  const marked=(r.actions||[]).filter(a=>a&&!a.deleted&&a.top5===month);
-  if(marked.length){
-    marked.forEach(a=>{ a.top5=''; if(typeof _stamp==='function') _stamp(a,'updated'); });
-    _top5Repaint(); showToast(name+' taken off the Top 5 for '+_top5MonthLabel(month),'info'); return;
-  }
-  const a=_riskTop5Action(r);
-  // The box has already ticked itself; every refusal repaints so the screen
-  // never shows a tick the state does not hold.
-  if(!a){ _top5Repaint(); showToast('Nothing open on '+name+' to make a priority - open it and add an action first','info'); return; }
-  if(_top5List(month).length>=TOP5_MAX){ _top5Repaint(); showToast('Five are already marked for '+_top5MonthLabel(month)+' - untick one first','info'); return; }
-  a.top5=month; if(typeof _stamp==='function') _stamp(a,'updated');
-  _top5Repaint(); showToast('✓ '+name+' is in the Top 5 for '+_top5MonthLabel(month)+' - "'+String(a.desc).slice(0,60)+'" is marked on the execution plan','success');
+  const r=(S.riskProfile||[]).find(x=>x && x.id===riskId); if(!r) return;
+  const ref=_riskRefOf(r), name=(ref?(ref+' '):'')+String(r.activity||r.hazard||'This risk');
+  // the ladder, the suggested five and the risk profile all tick through here (one Top 5 list, 16 December 2026)
+  if(_riskTop5Picked(r)){ if(top5Remove(r.id)) showToast(name+' taken off the Top 5. Its actions stay on the plan.','info'); return; }
+  if(top5Add(r.id)) showToast('✓ '+name+' is on the Top 5','success');
 }
 // ── The Risk Action Sheet's risks (Simon, 2026-10-07) ──
 // Ticked in the Sheet column on the cockpit's risk ladder: as many as he
@@ -17285,19 +17338,14 @@ function toggleRiskSheet(riskId){
 // The month's five, shown on the plan itself: what is marked, and how last
 // month's five actually went. Plain counts - no scoring.
 function _top5BannerHTML(){
-  const m=_top5Month(), five=_top5List(m), prevM=_top5PrevMonth(m), prev=_top5List(prevM);
-  const done=prev.filter(function(a){ return a.status==='Complete'||a.status==='Accepted'; }).length;
-  const names=five.map(function(a){ return esc(String(a.desc||'(no description)').slice(0,42)); }).join(' &middot; ');
-  const mid = five.length
-    ? (five.length+' of 5 marked: '+names)
-    : '0 of 5 marked - tick them on the Risk ladder';
-  const last = prev.length
-    ? '<span style="font-size:12px;color:var(--text-muted);margin-left:auto;">Last month: '+done+' of '+prev.length+' delivered</span>'
-    : '';
-  return '<div class="no-print" style="border:1.5px solid #B4530955;background:#B4530910;border-radius:9px;padding:10px 14px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">'
-    + '<span style="font-weight:700;color:#B45309;">Top 5 for '+_top5MonthLabel(m)+'</span>'
+  // the Top 5 list itself (Simon, 16 December 2026); the month's "delivered" count went with the month marks
+  const five=_top5Risks();
+  const names=five.map(function(r){ const ref=_riskRefOf(r); return esc((ref?(ref+' '):'')+_riskShort(r)); }).join(' &middot; ');
+  const mid = five.length ? names : 'None chosen yet. Tick up to five on the Risk ladder.';
+  return '<div class="no-print" style="border:1px solid var(--border);border-left:4px solid var(--accent);background:var(--accent-light);padding:10px 14px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">'
+    + '<span style="font-weight:700;color:var(--text);">Top 5: '+five.length+' of 5 chosen</span>'
     + '<span style="font-size:12.5px;color:var(--text-muted);">'+mid+'</span>'
-    + last + '<button type="button" class="btn btn-outline btn-sm" style="'+(last?'':'margin-left:auto;')+'" onclick="openActionSheets()" title="Five actions out to the leadership team with the controls we recommend; their comments, who and by when come back against each control, a decision each">Action sheet</button></div>';
+    + '<button type="button" class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="openActionSheets()" title="Five actions out to the leadership team with the controls we recommend; their comments, who and by when come back against each control, a decision each">Action sheet</button></div>';
 }
 
 function _execOpenCount(){ return _execActions().filter(x=>x.status!=='Complete' && x.status!=='Accepted').length; }
@@ -17955,7 +18003,7 @@ function renderExecPlan(){
       <td title="${esc(resTip)}"><select${dis} onchange="updateExecAction('${rk}','status',this.value)" style="width:100%;font-size:12px;padding:4px 3px;border:1px solid var(--border);border-radius:6px;background:transparent;color:inherit;">${STATUSES.map(s=>`<option${s===a.raw?' selected':''}>${s}</option>`).join('')}</select></td>
       <td>${esc(a.priority||'-')}</td>
       <td title="${esc(a.source)}${a.sourceLabel?(' · '+esc(a.sourceLabel)):''}${_rkAt?' · controlled as reasonably practicable':''}">${_rkAt?`<span class="badge" style="border-color:#16A34A;color:#16A34A;background:#16A34A1a;" title="This risk is controlled as reasonably practicable">${esc(a.source)} \u2713</span>`:`<span class="badge badge-muted">${esc(a.source)}</span>`}</td>
-      <td style="text-align:center;">${dis?(a.top5===_top5Month()?'★':''):`<input type="checkbox" title="Mark this as one of the five priorities for ${_top5MonthLabel(_top5Month())} - they lead the board report and get checked off next month" ${a.top5===_top5Month()?'checked':''} onchange="toggleTop5('${rk}')" style="width:16px;height:16px;cursor:pointer;accent-color:#B45309;vertical-align:middle;">`}</td>`:''}
+      <td style="text-align:center;">${(!closed && _riskTop5Picked(_rkR))?'<span title="This risk is on the Top 5. Change the Top 5 on the Risk ladder." style="font-weight:800;color:var(--accent);">★</span>':''}</td>`:''}
     </tr>${opn?`<tr><td colspan="${_epDetail?9:5}" style="white-space:normal;overflow:visible;">${resTip?`<div style="font-size:12px;color:#16A34A;font-weight:600;margin:2px 0 5px;">${esc(resTip)}</div>`:''}${_epWhatHTML(a)}${_epKeptHTML(a)}${_actionLogPanelHTML(a)}</td></tr>`:''}`;
   };
   // The same colgroup on every list, so every column lines up everywhere.
@@ -17972,7 +18020,7 @@ function renderExecPlan(){
     +gbChip('theme','Risk theme','Read the plan by the high level risk category each action belongs to - what each part of the business is moving')
     +gbChip('month','Target date','Read the plan as a delivery timeline, month by month')
     +gbChip('level','Risk level','Read the plan by how serious the risk behind each action is - one block a band, in the order you sort by')
-    +(_epCanDetail()?('<button type="button" class="no-print ep-gb'+(_epDetail?' on':'')+'" id="epDetailBtn" style="margin-left:8px;" onclick="toggleEpDetail()" title="Show or hide Status, Priority, Source and the Top 5 tick">Detail</button>'):'')
+    +(_epCanDetail()?('<button type="button" class="no-print ep-gb'+(_epDetail?' on':'')+'" id="epDetailBtn" style="margin-left:8px;" onclick="toggleEpDetail()" title="Show or hide Status, Priority, Source and the Top 5 mark">Detail</button>'):'')
     +'<button type="button" class="btn btn-primary btn-sm no-print" id="epPdfBtn" style="margin-left:10px;" onclick="downloadActionPlan()" title="The plan as shown under each risk, as an A4 PDF">Print / PDF</button></span>';
   const fDelivered=delivered.filter(_epXFPass);
   const byMonth={};
@@ -24290,14 +24338,10 @@ function setBoardSection(id, hide){
 // up from the ranking - needs attention first, then the next worst. The Top 5
 // action sheet leads with them (_asRiskOrder). The retired Top 5 Risks report
 // (templates/top-five.js, removed 7 October 2026) read them the same way.
+// The Top 5 list and nothing else, in the ladder's order: fewer than five chosen gives fewer (Simon, 16 December 2026).
 function _top5Five(){
-  const H=_holdSummary(), month=_top5Month();
-  const chosenIds=new Set(); (S.riskProfile||[]).forEach(r=>{ if(r&&(r.actions||[]).some(a=>a&&!a.deleted&&a.top5===month)) chosenIds.add(r.id); });
-  // the ladder's order, the same as its suggested five, so the two can never disagree (Simon, 6 November 2026)
-  const byLadder=(a,b)=>_ladderCmp(a.r,b.r);
-  const chosen=H.rows.filter(z=>chosenIds.has(z.id)).sort(byLadder).slice(0,5);
-  const ranked=H.rows.filter(z=>!chosenIds.has(z.id) && z.r && _riskScore(z.r).rating && _riskControlStatus(z.r)!=='In place').sort(byLadder);
-  return chosen.map(z=>({ z, chosen:true })).concat(ranked.slice(0,5-chosen.length).map(z=>({ z, chosen:false })));
+  const H=_holdSummary(), ids=new Set(_top5Risks().map(r=>r.id));
+  return H.rows.filter(z=>ids.has(z.id)).sort((a,b)=>_ladderCmp(a.r,b.r)).map(z=>({ z, chosen:true }));
 }
 function _top5Open(r){
   const today=new Date().toISOString().slice(0,10), late=a=>!!(a.due&&a.due<today);
@@ -24377,7 +24421,7 @@ async function buildTop5FormPDF(){
   five.forEach((f,i)=>{
     const r=f.z.r||{}, id=_top5Fid(f.z.id), ref=_riskRefOf(r), sc=_riskScore(r), tg=_riskTarget(r), hold=f.z.hold||{reasons:[]};
     newPage();
-    page.drawText(A('RISK '+(i+1)+' OF '+five.length+(ref?('  -  '+ref):'')+'  -  '+'ON THE ACTION SHEET'+(f.chosen?" - THIS MONTH'S TOP 5":'')),{x:ML,y:y-8,size:7,font:bold,color:GREY}); y-=14;
+    page.drawText(A('RISK '+(i+1)+' OF '+five.length+(ref?('  -  '+ref):'')+'  -  '+'ON THE ACTION SHEET'+(f.chosen?' - ON THE TOP 5':'')),{x:ML,y:y-8,size:7,font:bold,color:GREY}); y-=14;
     text(f.z.name||'',15,{bold:true,color:NAVY,gap:4});
     text('Now '+band(sc,tg),9.5,{bold:true,color:(sc.priority==='Critical'||sc.priority==='High')?RED:INK,gap:6});
     label('Why it is on the list');
@@ -24582,11 +24626,8 @@ function t5Apply(rid){
     return a;
   });
   t.list.filter(x=>x.month===month).forEach(resp=>{ const e=(resp.risks||{})[rid]; if(e&&e.comment) _logAdd(made[0],'comment',resp.name+': '+e.comment); });
-  // the month's mark: the first action added, replacing any earlier mark on this risk
-  let markMsg='';
-  const had=(r.actions||[]).filter(a=>a&&!a.deleted&&a.top5===month&&made.indexOf(a)<0);
-  had.forEach(a=>{ a.top5=''; _stamp(a,'updated'); });
-  if(had.length){ made[0].top5=month; markMsg=' - the first is this month’s Top 5 action'; }
+  // the Top 5 is a list of risks (Simon, 16 December 2026): no mark to move between actions, only to say so
+  const markMsg=_riskTop5Picked(r)?' - the risk is on the Top 5':'';
   _stamp(r,'updated'); saveData(); _refreshActionViews(); _top5ReviewRender();
   showToast('✓ '+made.length+' action'+(made.length!==1?'s':'')+' added to '+(_riskRefOf(r)||'the risk')+markMsg,'success',6000);
 }
@@ -24919,8 +24960,8 @@ function _asRiskOrder(){
   H.rows.slice().sort((a,b)=>_riskRankCmp(a.r,b.r)).forEach(add);
   return out;
 }
-// What goes on the next sheet, in order: the actions marked Top 5 for the
-// month (a tick outranks everything, Simon 10 November 2026); anything carried
+// What goes on the next sheet, in order: the actions on the risks on the
+// Top 5 (the list outranks everything, Simon 10 November 2026); anything carried
 // back from the last sheet; then one action a risk down
 // the Top 5's ranking (its most pressing: overdue first, then soonest), so the
 // first sheet is the Top 5 itself; then the rest of each risk's actions a
@@ -24950,18 +24991,18 @@ function _asCandidates(exceptSheetId, kind){
   // would never see them again)
   const held=new Set();
   Object.keys(carried).forEach(k=>{ if(carried[k].kind!==K){ held.add(k); delete carried[k]; } });
-  const month=_top5Month(), order=risk ? (K==='legal' ? _legalDutyRisks() : _sheetRisks(month)).map(z=>z.id) : _asRiskOrder(), rankOf=id=>{ const n=order.indexOf(id); return n<0?9999:n; };
+  const t5on=new Set(risk?[]:_top5Risks().map(x=>x.id)), month=_top5Month(), order=risk ? (K==='legal' ? _legalDutyRisks() : _sheetRisks(month)).map(z=>z.id) : _asRiskOrder(), rankOf=id=>{ const n=order.indexOf(id); return n<0?9999:n; };
   const press=(x,y)=>(x.late-y.late) || String(x.a.due||'9999').localeCompare(String(y.a.due||'9999'));
   const byRank=(x,y)=>(x.rank-y.rank) || press(x,y);
   const all=_asOpenActions()
-    .map(a=>{ const key=_asKey(a.ref), r=_execRiskOf(a); return { a, key, kind:K, band:_epBandOf(a), carry:carried[key]||null, agreed:(!carried[key] && agreed[key])||null, top:!risk && a.top5===month, riskId:r?r.id:'', rank:rankOf(r?r.id:''), late:a.rag==='red'?0:1 }; })
+    .map(a=>{ const key=_asKey(a.ref), r=_execRiskOf(a); return { a, key, kind:K, band:_epBandOf(a), carry:carried[key]||null, agreed:(!carried[key] && agreed[key])||null, top:!risk && !!r && t5on.has(r.id), riskId:r?r.id:'', rank:rankOf(r?r.id:''), late:a.rag==='red'?0:1 }; })
     .filter(c=>(!live.has(c.key) || (c.top && !liveSame.has(c.key))) && !held.has(c.key) && (!risk || c.carry || c.rank<9999));
   const out=[], used=new Set(), risksIn=new Set();
   const take=c=>{ if(used.has(c.key)) return; used.add(c.key); out.push(c); if(c.riskId) risksIn.add(c.riskId); };
   // the lines agreed with the client wait until everything else is out
-  // ... except a line ticked for this month's Top 5: the tick outranks an earlier agreement
+  // ... except a line whose risk is on the Top 5: the Top 5 outranks an earlier agreement
   const fresh=all.filter(c=>!c.agreed || c.top);
-  // a tick for this month's Top 5 goes first, whatever its rank and whatever was carried (Simon, 10 November 2026)
+  // a risk on the Top 5 goes first, whatever its rank and whatever was carried (Simon, 10 November 2026)
   fresh.filter(c=>c.top).sort(byRank).forEach(take);
   fresh.filter(c=>c.carry).sort(byRank).forEach(take);
   const perRisk={}; fresh.filter(c=>c.riskId && !used.has(c.key)).forEach(c=>{ (perRisk[c.riskId]=perRisk[c.riskId]||[]).push(c); });
@@ -25038,7 +25079,7 @@ function _asRender(){
         +'<button class="btn btn-outline btn-sm" onclick="importActionSheet()" title="A sheet the client filled in on screen and sent back">⭱ Import a returned sheet</button>')
       +'<button class="btn btn-ghost btn-sm" onclick="closeActionSheets()">Close</button></div>'
     : '<div class="slt-bar">'+kinds+'<div class="slt-t"><div class="slt-k">Top 5 action sheet</div><div class="slt-h">'+esc(_sltClient())+'</div></div>'
-      +(ro?'':'<button class="btn btn-primary btn-sm" onclick="asNewSheet()"'+(draftOpen?' disabled title="Finish the draft sheet first"':' title="Every risk ticked for the Top 5 first, whatever its rank, then anything carried back, then on down the ladder"')+'>＋ '+(sheets.length?'Next five':'First five')+'</button>'
+      +(ro?'':'<button class="btn btn-primary btn-sm" onclick="asNewSheet()"'+(draftOpen?' disabled title="Finish the draft sheet first"':' title="The risks on the Top 5, one line each with its most pressing open action, in the ladder\'s order"')+'>＋ '+(sheets.length?'Next five':'First five')+'</button>'
         +'<button class="btn btn-outline btn-sm" onclick="importActionSheet()" title="A sheet the client filled in on screen and sent back">⭱ Import a returned sheet</button>')
       +'<button class="btn btn-ghost btn-sm" onclick="closeActionSheets()">Close</button></div>';
   let intro;
@@ -25080,8 +25121,9 @@ function _asSheetHTML(s, latest, ro, dis){
   const cands=open ? _asCandidates(s.id, K) : [];
   let add='';
   if(open){
-    const offer=cands.filter(c=>!items.some(i=>i.key===c.key));
-    add='<div class="as-add"><select id="asAdd-'+esc(s.id)+'"><option value="">＋ Add an action from the plan</option>'
+    // a Top 5 sheet holds the Top 5 list's risks and nothing else (one list, 16 December 2026): another action on one of them, never a risk off the list
+    const offer=cands.filter(c=>!items.some(i=>i.key===c.key) && (_asPerRisk(K) || c.top));
+    if(offer.length) add='<div class="as-add"><select id="asAdd-'+esc(s.id)+'"><option value="">'+(_asPerRisk(K)?'＋ Add an action from the plan':'＋ Add another action on a Top 5 risk')+'</option>'
       +offer.map(c=>'<option value="'+esc(c.key)+'">'+esc((c.band?(c.band+' · '):'')+String(c.a.desc).slice(0,90)+(c.a.due?(' · '+fmtDate(c.a.due)):''))+'</option>').join('')+'</select>'
       +'<button class="btn btn-outline btn-sm" onclick="asAddItem('+sid+')">Add</button></div>';
   }
@@ -25102,8 +25144,8 @@ function _asSheetHTML(s, latest, ro, dis){
     gap=noAct.length ? '<div class="as-warn" style="margin:10px 0 0;">In the Top 5 with nothing to send: '+noAct.map(esc).join('; ')+'. '+(noAct.length===1?'It has':'They have')+' no open action - add one on the risk and it is offered here.</div>' : '';
     // the ladder's ticks have moved on since this sheet was started: say which, and offer to rebuild it
     const miss=(!locked && latest) ? _asTicksMissing(s) : [];
-    if(miss.length) gap+='<div class="as-warn as-ticks" style="margin:10px 0 0;"><b>Ticked Top 5 on the risk ladder but not on this sheet:</b> '+miss.map(esc).join('; ')+'.'
-      +(ro?'':' <button class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="asRebuild('+sid+')" title="Re-takes this sheet\'s lines from the ladder\'s Top 5 ticks, topped up from the ladder - any notes you have written stay with their actions">↻ Rebuild from the ladder\'s Top 5</button>')+'</div>';
+    if(miss.length) gap+='<div class="as-warn as-ticks" style="margin:10px 0 0;"><b>On the Top 5 but not on this sheet:</b> '+miss.map(esc).join('; ')+'.'
+      +(ro?'':' <button class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="asRebuild('+sid+')" title="Re-takes this sheet\'s lines from the Top 5 - any notes you have written stay with their actions">↻ Rebuild from the Top 5</button>')+'</div>';
   }
   const foot=ro?'':'<div class="as-foot">'
     +'<button class="btn btn-primary btn-sm" onclick="downloadActionSheet('+sid+')"'+(items.length?'':' disabled')+' title="A fillable PDF - it can also be printed and written on">⭳ '+(s.issuedAt?'Download the sheet again':'Download the sheet to send')+'</button>'
@@ -25277,8 +25319,8 @@ function asNewSheet(kind){
     gaps=_asRiskGaps({ items:[], kind:K }, cands).gaps.length;
     if(!picks.length && !gaps){ showToast('Every open action on the ticked risks is already on another sheet, or carried for the next Top 5 sheet','info'); return; }
   } else {
-    picks=_asCandidates(null).slice(0,AS_MAX);
-    if(!picks.length){ showToast('Nothing open on the execution plan to put on a sheet','info'); return; }
+    picks=_asTop5Picks(null);
+    if(!picks.length){ showToast(_top5Risks().length ? 'Nothing to put on a new sheet: every open action on the Top 5 risks is done or on a sheet still out.' : 'Nothing on the Top 5 to put on a sheet. Tick up to five on the Risk ladder.','info'); return; }
   }
   const no=_asList(K).reduce((m,s)=>Math.max(m,s.no||0),0)+1;
   const ns={ id:'as_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), kind:K, no, createdAt:new Date().toISOString(), issuedAt:'', returnedAt:'', returnedBy:'', file:'', items:picks.map(_asItemFrom) };
@@ -25295,6 +25337,7 @@ function asAddItem(sid){
   const K=_asKindOf(s);
   if(K==='top5' && s.items.length>=AS_MAX){ showToast('Five is the sheet - take one off first','info'); return; }
   const c=_asCandidates(s.id, K).find(x=>x.key===sel.value); if(!c || s.items.some(i=>i.key===c.key)) return;
+  if(K==='top5' && !c.top){ showToast('Only actions on risks on the Top 5 go on a Top 5 sheet. Tick the risk on the Risk ladder first.','info'); return; }
   const it=_asItemFrom(c); if(it.why==='ladder') it.why='added'; s.items.push(it); saveData(); _asRender();
 }
 // A ticked risk with no open action: what needs to be done, typed on the
@@ -25321,23 +25364,28 @@ function asRemoveItem(sid, key){ if(_blockIfReadOnly()) return; const s=_asSheet
 function asRec(sid, key, v){ if(_roLocked()) return; const it=_asItem(sid,key); if(!it) return; it.rec=v; scheduleAutoSave(); }
 // The month's ticked Top 5 actions a Top 5 sheet does not carry, named by their risk.
 function _asTicksMissing(s){
-  const on=new Set((s.items||[]).map(i=>i.key));
-  return _top5List(_top5Month()).filter(a=>!on.has(_asKey(a.ref))).map(a=>{ const r=_execRiskOf(a), ref=r?_riskRefOf(r):''; return (ref?(ref+' '):'')+(r?String(r.activity||r.hazard||''):String(a.desc||'')); });
+  const on=new Set((s.items||[]).map(i=>{ const r=_execRiskOf({ ref:i.ref }); return r?r.id:''; }).filter(Boolean));
+  return _top5Risks().filter(r=>!on.has(r.id) && _riskTop5Action(r)).map(r=>{ const ref=_riskRefOf(r); return (ref?(ref+' '):'')+String(r.activity||r.hazard||''); });
 }
-// Rebuild a Top 5 sheet that has not come back from the ladder's ticks, topped up from the ladder. A note
-// written on a line stays with its action; the sheet goes back to a draft to be downloaded again.
+// A Top 5 sheet's lines: the most pressing open action on each risk on the Top 5, in the ladder's order.
+// Nothing from the ranking fills a gap (one Top 5 list, Simon, 16 December 2026).
+function _asTop5Picks(exceptSheetId){
+  const seen=new Set();
+  return _asCandidates(exceptSheetId,'top5').filter(c=>{ if(!c.top || !c.riskId || seen.has(c.riskId)) return false; seen.add(c.riskId); return true; }).slice(0,AS_MAX);
+}
+// Rebuild a Top 5 sheet that has not come back from the Top 5. A note written on a line stays with its
+// action; the sheet goes back to a draft to be downloaded again.
 function asRebuild(sid){
   if(_blockIfReadOnly()) return;
   const s=_asSheet(sid); if(!s || _asKindOf(s)!=='top5') return;
   if((s.items||[]).some(i=>_asHasResp(i) || i.decision)){ showToast('This sheet has come back - start the next one instead','info'); return; }
   const notes={}; (s.items||[]).forEach(i=>{ if(String(i.rec||'').trim()) notes[i.key]=i.rec; });
-  const picks=_asCandidates(s.id,'top5').slice(0,AS_MAX);
-  if(!picks.length){ showToast('Nothing open on the execution plan to put on a sheet','info'); return; }
+  const picks=_asTop5Picks(s.id);
+  if(!picks.length){ showToast('Nothing on the Top 5 to put on a sheet. Tick up to five on the Risk ladder.','info'); return; }
   s.items=picks.map(c=>{ const it=_asItemFrom(c); if(notes[it.key] && !String(it.rec||'').trim()) it.rec=notes[it.key]; return it; });
   s.issuedAt='';
   saveData(); _asRender();
-  const t=s.items.filter(i=>i.why==='tick').length;
-  showToast('✓ '+_asName(s)+' rebuilt - '+t+' ticked Top 5'+(s.items.length>t?(', '+(s.items.length-t)+' next on the ladder'):'')+'. Download it again to send.','success',7000);
+  showToast('✓ '+_asName(s)+' rebuilt from the Top 5. Download it again to send.','success',7000);
 }
 function asDeleteSheet(sid){
   if(_blockIfReadOnly()) return;
@@ -26649,13 +26697,14 @@ function _t5ItemCopy(it, fromNo){
 function _t5Build(){
   const w={ id:'aw_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), baseId:'', draftId:'', meetingDate:_asToday(), createdAt:new Date().toISOString(), items:[], closed:{} };
   const sheets=_asList('top5').slice().sort((a,b)=>(b.no||0)-(a.no||0)), last=sheets[0]||null, seen=new Set();
-  if(!last){
-    _asCandidates(null,'top5').forEach(c=>{ const id=c.riskId||c.key; if(seen.has(id) || w.items.length>=AS_MAX) return; seen.add(id); w.items.push(_asItemFrom(c)); });
-    return w;
+  if(last){
+    if(last.issuedAt) w.baseId=last.id;
+    else { w.draftId=last.id; const sent=sheets.find(s=>s.issuedAt); if(sent) w.baseId=sent.id; }
+    // a line whose risk is on the Top 5 carries with everything written on it; the rest stay behind (one Top 5 list, 16 December 2026)
+    const on=new Set(_top5Risks().map(r=>r.id));
+    (last.items||[]).forEach(it=>{ const id=_t5RiskKey(it); if(seen.has(id) || !on.has(id)) return; seen.add(id); w.items.push(_t5ItemCopy(it, last.issuedAt?last.no:0)); });
   }
-  if(last.issuedAt) w.baseId=last.id;
-  else { w.draftId=last.id; const sent=sheets.find(s=>s.issuedAt); if(sent) w.baseId=sent.id; }
-  (last.items||[]).forEach(it=>{ const id=_t5RiskKey(it); if(seen.has(id)) return; seen.add(id); if(_t5StillOpen(it)) w.items.push(_t5ItemCopy(it, last.issuedAt?last.no:0)); });
+  _t5SyncToList(w); _t5SortItems(w);
   return w;
 }
 // Read only: looked at, never saved.
@@ -26678,7 +26727,11 @@ function _t5Keep(w, a){
   const since=base.meetingDate ? String(base.createdAt||'').slice(0,10) : String(base.issuedAt||'');
   return !!since && String(a.completedDate||a.acceptDate||'')>since;
 }
-function _t5Rows(w, it){ return _asSheetActRows(it, a=>_t5Keep(w,a)); }
+function _t5Rows(w, it){
+  // a risk on the Top 5 with every action done shows the work done until it is taken off (16 December 2026)
+  const r=_execRiskOf({ ref:it&&it.ref }), allDone=!!(r && !_riskTop5Action(r));
+  return _asSheetActRows(it, a=>allDone || _t5Keep(w,a));
+}
 // Done, and where it lives still to be confirmed: asked again at the next meeting.
 function _t5StickList(){ return _execActions().filter(a=>a.status==='Complete').map(a=>({ x:a, o:_execOrigin(a.ref), r:_execRiskOf(a) })).filter(z=>z.o && z.o.stickDue && !_embedIsSet(z.o)); }
 // The next risks in the Top 5's own order, for the room left on the sheet. The
@@ -26691,50 +26744,32 @@ function _t5Offer(w){
     if(_t5StillOpen({ ref:{ t:'risk', a:r.id, b:'' } })) out.push(r); });
   return out;
 }
-// A tick on the ladder for this month that is not on this copy: Send clears it, so say so now.
-function _t5TicksOff(w){
-  const on=new Set(w.items.map(_t5RiskKey)), month=String(w.meetingDate||_asToday()).slice(0,7), out=[];
-  _top5List(month).forEach(a=>{ const r=_execRiskOf(a), id=r?r.id:_asKey(a.ref); if(on.has(id)) return; const n=(r?_riskRefOf(r):'')+' '+(r?(r.activity||r.hazard||''):(a.desc||'')); if(out.indexOf(n.trim())<0) out.push(n.trim()); });
-  return out;
-}
-
 // ── the screen ──
-// Every risk ticked for this month's Top 5 is on the sheet as the meeting opens, whatever its rank
-// and whatever was carried from the last sheet (Simon, 10 November 2026: "if i tick it it should be in
-// the top 5"). To make room the lowest risk that is not ticked comes off; a ticked one never does.
-function _t5TickedRisks(month){
-  const seen=new Set(), out=[];
-  _top5List(month).forEach(a=>{ const r=_execRiskOf(a), o=_execOrigin(a.ref); if(r && o && !seen.has(r.id)){ seen.add(r.id); out.push({ r, a:o }); } });
-  return out.sort((x,y)=>_ladderCmp(x.r,y.r));      // the ladder's order
+// The meeting holds the Top 5 list, no more and no less (one Top 5 list, Simon, 16 December 2026): a risk on
+// the list with no line gets one; a line whose risk is off the list comes off, its actions staying on the plan.
+// A line that stays keeps everything written on it. Sorted into the ladder's order when a risk comes on.
+function _t5ListLine(r, why){
+  const a=_riskTop5Action(r), it=_t5ItemCopy({ ref:{ t:'risk', a:r.id, b:a?a.id:'' }, desc:a?a.desc:'', risk:r.activity||r.hazard||'', rec:'' }, 0);
+  it.whyText=why||'Ticked for the Top 5';
+  return it;
 }
-function _t5ApplyTicks(w){
-  if(!w || !Array.isArray(w.items)) return null;
-  const ticked=_t5TickedRisks(String(w.meetingDate||_asToday()).slice(0,7)); if(!ticked.length) return null;
-  const tick=new Set(ticked.map(z=>z.r.id)), order=_riskDisplayOrder(), added=[], off=[];
-  const name=r=>_riskRefOf(r)||_riskShort(r);
-  ticked.forEach(z=>{
-    if(w.items.some(it=>_t5RiskKey(it)===z.r.id)) return;
-    if(w.items.length>=AS_MAX){
-      let out=-1, low=-1;
-      w.items.forEach((it,i)=>{ const r=_execRiskOf({ ref:it.ref }); if(r && tick.has(r.id)) return; const k=r?order.indexOf(r):order.length; if(k>=low){ low=k; out=i; } });
-      if(out<0) return;
-      const gone=w.items.splice(out,1)[0], gr=_execRiskOf({ ref:gone.ref }); off.push({ k:gr?order.indexOf(gr):order.length, t:gr?name(gr):String(gone.risk||'a line') });
-    }
-    const it=_t5ItemCopy({ ref:{ t:'risk', a:z.r.id, b:z.a.id }, desc:z.a.desc||'', risk:z.r.activity||z.r.hazard||'', rec:'' }, 0);
-    it.whyText='Ticked for the Top 5';
-    w.items.push(it); added.push(name(z.r));
-  });
-  return added.length ? { added, off:off.sort((x,y)=>x.k-y.k).map(x=>x.t) } : null;
+function _t5SyncToList(w){
+  if(!w || !Array.isArray(w.items)) return false;
+  const list=_top5Risks(), on=new Set(list.map(r=>r.id)), seen=new Set(), keep=[];
+  w.items.forEach(it=>{ const k=_t5RiskKey(it); if(on.has(k) && !seen.has(k)){ seen.add(k); keep.push(it); } });
+  let added=false;
+  list.forEach(r=>{ if(!seen.has(r.id)){ seen.add(r.id); keep.push(_t5ListLine(r)); added=true; } });
+  const changed=added || keep.length!==w.items.length;
+  w.items=keep; if(added) _t5SortItems(w);
+  return changed;
 }
 function openLiveTop5(){
   _t5Sent=null; _t5RO=null; _t5At=0; _t5Typed={};
-  let ticks=null;
-  try{ const w=_t5W(); ticks=_t5ApplyTicks(w); if(ticks && !_roLocked()) scheduleAutoSave(); _t5SortItems(w); }catch(e){ console.error('Top 5 ticks',e); }      // the ladder's order, set as it opens: nothing moves while the meeting works on it
+  try{ const w=_t5W(); if(_t5SyncToList(w) && !_roLocked()) scheduleAutoSave(); _t5SortItems(w); }catch(e){ console.error('Top 5 list',e); }      // the list in the ladder's order, set as it opens: nothing moves while the meeting works on it
   let ov=document.getElementById('t5Ov');
   if(!ov){ ov=document.createElement('div'); ov.id='t5Ov'; ov.className='slt-ov'; document.body.appendChild(ov); }
   document.body.classList.add('slt-open');
   _t5Render(); ov.scrollTop=0;
-  if(ticks) showToast('Ticked for the Top 5, now on the sheet: '+ticks.added.join(', ')+(ticks.off.length?('. Taken off to make room: '+ticks.off.join(', ')+' ('+(ticks.off.length>1?'their':'its')+' actions stay on the plan)'):''),'info',7000);
 }
 function closeLiveTop5(){
   try{ const el=document.activeElement; if(el && el.blur) el.blur(); }catch(e){}
@@ -26756,7 +26791,7 @@ function _t5Render(){
   const from=base ? ('From sheet '+base.no+', '+(base.meetingDate?'reviewed ':'sent ')+fmtDate(base.meetingDate||base.issuedAt)) : 'First sheet';
   const nav=w.items.map((it,i)=>{ const r=_execRiskOf({ ref:it.ref }), ref=r?_riskRefOf(r):'';
     return '<button type="button" class="t5-nb'+(i===_t5At?' t5-nb-on':'')+'" onclick="t5Go('+i+')" title="'+esc(r?(r.activity||r.hazard||''):(it.risk||''))+'">'+(i+1)+(ref?(' · '+esc(ref)):'')+'</button>'; }).join('');
-  const bar='<div class="slt-bar t5-bar"><div class="slt-t"><div class="slt-k">This month\'s Top 5 · '+esc(from)+'</div><div class="slt-h">'+esc(_sltClient())+'</div></div>'
+  const bar='<div class="slt-bar t5-bar"><div class="slt-t"><div class="slt-k">Top 5 · '+esc(from)+'</div><div class="slt-h">'+esc(_sltClient())+'</div></div>'
     +'<label>Meeting date<input type="date" id="t5Meet" value="'+esc(w.meetingDate||'')+'"'+dis+' onchange="t5MeetDate(this.value)"></label>'
     +(ro?'<span class="slt-muted">Read only</span>':'<button type="button" class="btn btn-primary btn-sm" id="t5SendBtn" onclick="t5Send()" title="Saves this version as the record of the meeting, downloads the PDF and opens the email to the leadership team">Send</button>')
     +'<button type="button" class="btn btn-ghost btn-sm" onclick="closeLiveTop5()">Close</button>'
@@ -26776,12 +26811,10 @@ function _t5StripsHTML(w, ro){
   if(stick.length) out+='<div class="t5-strip t5-strip-stick"><b>Done, where it lives now still to be confirmed ('+stick.length+'):</b> '
     +stick.map((z,n)=>{ const ref=z.r?_riskRefOf(z.r):'', dz=String(z.o.desc||''), t=(ref?(ref+' '):'')+(dz.length>70?(dz.slice(0,70).replace(/\s+\S*$/,'')+'…'):dz); return ro?esc(t):('<button type="button" class="t5-link" onclick="t5StickAt('+n+')">'+esc(t)+'</button>'); }).join(' · ')+'</div>';
   const sug=(w.items.length<AS_MAX) ? _t5Suggest(w).filter(s=>!s.on).sort((a,b)=>_ladderCmp(a.r,b.r)) : [];
-  if(sug.length && !ro) out+='<div class="t5-strip t5-strip-add"><b>Suggested for this month ('+sug.length+'):</b> '
+  if(sug.length && !ro) out+='<div class="t5-strip t5-strip-add"><b>Suggested ('+sug.length+'):</b> '
     +sug.map(s=>'<span class="t5-offer"><span>'+esc((_riskRefOf(s.r)?(_riskRefOf(s.r)+' '):'')+_riskShort(s.r))+' <i class="t5-why">'+esc(s.reason)+'</i></span><button type="button" class="btn btn-outline btn-xs" onclick="t5AddRisk('+_asQ(s.r.id)+')">＋ Add</button></span>').join('')
-    +(sug.length>1?'<button type="button" class="btn btn-primary btn-xs" onclick="t5AddAll()" title="Puts every suggested risk on the sheet">Add all</button>':'')+'</div>';
+    +(sug.length>1?'<button type="button" class="btn btn-primary btn-xs" onclick="t5AddAll()" title="Puts every suggested risk on the Top 5, up to five">Add all</button>':'')+'</div>';
   out+=_t5LadderStripHTML(w, ro)+_t5TeamStripHTML(ro);
-  const off=_t5TicksOff(w);
-  if(off.length && !ro) out+='<div class="t5-strip">Ticked on the risk ladder for this month but not on this sheet: '+off.map(esc).join('; ')+'. Send takes that tick off, so the ladder and the sheet show the same five.</div>';
   return out;
 }
 function _t5TileHTML(label, sc, none){
@@ -26794,7 +26827,7 @@ function _t5PageHTML(w, it, i, ro, dis){
   const r=_execRiskOf({ ref:it.ref });
   const name=r?_riskShort(r):(it.risk||'Action');
   const kick='Priority '+(i+1)+' of '+w.items.length;
-  const off=ro?'':'<button type="button" class="t5-link t5-off" onclick="t5RemoveRisk('+i+')" title="Takes this risk off the sheet, and off this month’s Top 5 ticks. Its actions stay on the plan.">Take this risk off the sheet</button>';
+  const off=ro?'':'<button type="button" class="t5-link t5-off" onclick="t5RemoveRisk('+i+')" title="Takes this risk off the Top 5. Its actions stay on the plan.">Take this risk off the sheet</button>';
   const why=_t5WhyOf(it);
   const wrong=r?_asRiskWrong(r):[];
   const top=r ? ('<div class="t5-top" id="t5Top">'+_t5TileHTML('Current risk rating', _riskScore(r), 'Not yet rated')+'<div class="t5-arrow">→</div>'+_t5TileHTML('Target risk rating', _riskTarget(r), 'Target not yet set')
@@ -26810,12 +26843,18 @@ function _t5PageHTML(w, it, i, ro, dis){
   }).join('');
   const more=(r && !ro) ? _t5NewRowHTML(i, '', 'm', 'Add another action') : '';
   const acc=r ? _riskAccHTML(r, 'acc-t5') : '';
-  return '<section class="t5-page"><div class="t5-kicks"><div class="t5-kick">'+esc(kick)+(why?('<span class="t5-why-p">'+esc(why)+'</span>'):'')+'</div>'+off+'</div><h2 class="t5-h"'+((r&&_riskFullTip(r))?(' title="'+esc(_riskFullTip(r))+'"'):'')+'>'+(r?_riskRefChip(r):'')+esc(name)+'</h2>'+top+acc
+  return '<section class="t5-page"><div class="t5-kicks"><div class="t5-kick">'+esc(kick)+(why?('<span class="t5-why-p">'+esc(why)+'</span>'):'')+'</div>'+off+'</div><h2 class="t5-h"'+((r&&_riskFullTip(r))?(' title="'+esc(_riskFullTip(r))+'"'):'')+'>'+(r?_riskRefChip(r):'')+esc(name)+'</h2>'+top+acc+_t5DoneHTML(r)
     +'<table class="t5-table"><colgroup><col style="width:31%"><col style="width:17%"><col style="width:12%"><col style="width:9%"><col style="width:26%"><col style="width:5%"></colgroup>'
     +'<thead><tr><th>How we fix it</th><th>Who</th><th>By when</th><th>Is it enough</th><th>Comments</th><th class="t5-c">Done</th></tr></thead><tbody>'+html+more+'</tbody></table>'
     +(r ? _remBlockHTML(r, 't5') : '')
     +'<div class="t5-pager">'+(i>0?'<button type="button" class="btn btn-ghost btn-sm" onclick="t5Go('+(i-1)+')">Previous risk</button>':'<span></span>')
     +(i<w.items.length-1?'<button type="button" class="btn btn-outline btn-sm" onclick="t5Go('+(i+1)+')">Next risk</button>':'<span></span>')+'</div></section>';
+}
+// A risk on the Top 5 whose actions are all done stays until it is taken off; its page says so (16 December 2026).
+function _t5DoneHTML(r){
+  if(!r || _riskTop5Action(r)) return '';
+  const done=(r.actions||[]).some(a=>a && !a.deleted && !a.hideFromPlan && String(a.desc||'').trim() && _actClosed(a));
+  return done ? '<div class="t5-strip t5-strip-done">All actions done. Take it off the Top 5 when you are ready.</div>' : '';
 }
 function _t5StatusWords(a){ return [_actionStatus(a), String(a.priority||'').trim()].filter(Boolean).join(' · '); }
 // A comment shows whole on a shared screen: the box is as tall as its words.
@@ -27027,14 +27066,14 @@ function _remRefresh(){
   try{ const t=document.getElementById('tab-triage'); if(t && t.classList.contains('active')) renderTriage(); }catch(e){}
 }
 // An open action on the plan becomes a note: its words and owner go with it.
-// Never a control row, never closed work, and this month's Top 5 only on a yes.
+// Never a control row, never closed work, and a Top 5 risk's most pressing action only on a yes.
 function remFromAction(rid, aid){
   if(_blockIfReadOnly() || !_remShow()) return;
   const r=_remRisk(rid); if(!r || !Array.isArray(r.actions)) return;
   const k=r.actions.findIndex(x=>x && x.id===aid); if(k<0) return;
   const a=r.actions[k];
   if(a.deleted || a.hideFromPlan || _actClosed(a)) return;
-  if(a.top5 && a.top5===_top5Month() && !confirm('This action is one of this month’s Top 5. Make it a note anyway?\n\nIt comes off this month’s Top 5.')) return;
+  if(_riskTop5Picked(r) && _riskTop5Action(r)===a && !confirm('This is the most pressing action on a risk on the Top 5. Make it a note anyway?\n\nThe risk stays on the Top 5.')) return;
   const text=String(a.desc||'').trim();
   const n={ id:_remId(), text, who:String(a.owner||'').trim(), createdAt:new Date().toISOString(), createdBy:(_actor().name||''), doneAt:'', fromAction:JSON.parse(JSON.stringify(a)) };
   if(!Array.isArray(r.remNotes)) r.remNotes=[];
@@ -27138,27 +27177,27 @@ function t5Add(i, cid, k){
   saveData(); try{ _refreshActionViews(); }catch(e){}
   _t5Render();
 }
+// On and off the sheet is on and off the Top 5, through its two writers (one Top 5 list, Simon, 16 December 2026).
 function t5AddRisk(rid){
   if(_blockIfReadOnly()) return;
-  const w=_t5W(); if(w.items.length>=AS_MAX) return;
+  const w=_t5W();
   const r=(S.riskProfile||[]).find(x=>x.id===rid); if(!r || w.items.some(it=>_t5RiskKey(it)===r.id)) return;
-  const a=_riskTop5Action(r), ref={ t:'risk', a:r.id, b:a?a.id:'' };
   const sug=_t5Suggest(w).find(s=>s.r.id===r.id);
-  const it=_t5ItemCopy({ ref, desc:a?a.desc:'', risk:r.activity||r.hazard||'', rec:'' }, 0); it.whyText=sug?sug.reason:'Added by hand';
-  w.items.push(it);
-  _t5SortItems(w); _t5At=w.items.indexOf(it); _t5Typed={};      // it takes its place in the ladder's order, and the page goes to it
+  if(!top5Add(r.id)){ _t5Render(); return; }
+  _t5SyncToList(w);
+  const it=w.items.find(x=>_t5RiskKey(x)===r.id);
+  if(it){ it.whyText=sug?sug.reason:'Added by hand'; _t5At=w.items.indexOf(it); }
+  _t5Typed={};      // it takes its place in the ladder's order, and the page goes to it
   scheduleAutoSave(); _t5Render();
 }
 function t5RemoveRisk(i){
   if(_blockIfReadOnly()) return;
   const w=_t5W(), it=w.items[i]; if(!it) return;
+  const r=_execRiskOf({ ref:it.ref });
   w.items.splice(i,1); _t5Typed={};
-  // a ticked risk taken off comes off the Top 5 ticks too, or it would be back when the meeting next opens (Simon, 10 November 2026)
-  const r=_execRiskOf({ ref:it.ref }), month=String(w.meetingDate||_asToday()).slice(0,7);
-  let unticked=false;
-  if(r) (r.actions||[]).forEach(a=>{ if(a && !a.deleted && a.top5===month){ a.top5=''; if(typeof _stamp==='function') _stamp(a,'updated'); unticked=true; } });
+  if(r) top5Remove(r.id);
   scheduleAutoSave(); _t5Render();
-  if(unticked) showToast((_riskRefOf(r)||_riskShort(r))+' taken off the sheet, and its Top 5 tick with it. Its actions stay on the plan.','info');
+  showToast((r?(_riskRefOf(r)||_riskShort(r)):'The line')+' taken off the Top 5. Its actions stay on the plan.','info');
 }
 
 // ── make it stick: one question, the close-out's own filing behind it ──
@@ -27274,13 +27313,7 @@ function _t5SettleEarlier(s, base, md){
     });
   });
 }
-// The ladder and the sheet show the same five (Simon, 5 November 2026).
-function _t5SetTicks(s, md){
-  const month=String(md).slice(0,7), mine=new Set();
-  (s.items||[]).forEach(it=>{ const o=_execOrigin(it.ref); if(o && !_actClosed(o)) mine.add(o); });
-  _execActions().filter(a=>a.top5===month).forEach(a=>{ const o=_execOrigin(a.ref); if(o && !mine.has(o)){ o.top5=''; _stamp(o,'updated'); } });
-  mine.forEach(o=>{ if(o.top5!==month){ o.top5=month; _stamp(o,'updated'); } });
-}
+
 // The email: to the leadership team on Company setup, pre-written. A mailto cannot
 // carry the PDF, so it is downloaded first and attached in Outlook.
 function _t5Mail(s){
@@ -27302,6 +27335,7 @@ async function t5Send(){
   if(!w.items.length){ showToast('Nothing on this sheet to send','info'); return; }
   const btn=document.getElementById('t5SendBtn'); if(btn) btn.disabled=true;
   const md=w.meetingDate||_asToday(), draft=w.draftId?_asSheet(w.draftId):null, base=w.baseId?_asSheet(w.baseId):null, no=_t5No(w);
+  _t5SortItems(w);      // the record is made in the ladder's order: Priority 1 is the first on the ladder
   const items=w.items.map(it=>_t5Freeze(w,it));
   // done on a risk no longer on the sheet still has to be asked about: it goes at the end of the sheet
   const printed=new Set(); items.forEach(it=>it.sentRows.forEach(x=>{ if(x.aid) printed.add(x.aid); }));
@@ -27314,8 +27348,7 @@ async function t5Send(){
   // the PDF is made: only now does anything else change
   if(draft) st.list=st.list.filter(x=>x!==draft);
   _t5SettleEarlier(s, base, md);
-  _t5SetTicks(s, md);
-  delete st.working;
+  delete st.working;      // the next meeting is made from this sheet and the Top 5 list (_t5Build)
   saveData();
   const fname=_t5FileName(s), mail=_t5Mail(s);
   _sltSaveBlob(new Blob([bytes],{ type:'application/pdf' }), fname);
@@ -27329,7 +27362,7 @@ async function t5Send(){
 function _t5SentHTML(){
   const s=_asSheet(_t5Sent.sid); if(!s) return '';
   const mail=_t5Mail(s);
-  return '<div class="slt-bar t5-bar"><div class="slt-t"><div class="slt-k">This month\'s Top 5</div><div class="slt-h">'+esc(_sltClient())+'</div></div><button type="button" class="btn btn-ghost btn-sm" onclick="closeLiveTop5()">Close</button></div>'
+  return '<div class="slt-bar t5-bar"><div class="slt-t"><div class="slt-k">Top 5</div><div class="slt-h">'+esc(_sltClient())+'</div></div><button type="button" class="btn btn-ghost btn-sm" onclick="closeLiveTop5()">Close</button></div>'
     +'<div class="t5-body"><section class="t5-page t5-sent"><h2 class="t5-h">'+esc(_asTitle(s))+' is the record of the meeting on '+esc(fmtDate(s.meetingDate))+'</h2>'
     +'<ol><li><b>The PDF has downloaded:</b> '+esc(_t5Sent.fname)+' <button type="button" class="t5-link" onclick="t5TrailPdf('+_asQ(s.id)+')">Download it again</button></li>'
     +'<li><b>The email has opened'+(mail.names.length?(' to '+esc(mail.names.join(', '))):'')+'.</b> Attach the PDF in Outlook and send. <button type="button" class="t5-link" onclick="t5SentMail()">Open the email again</button></li></ol>'
@@ -27884,8 +27917,13 @@ function _t5Suggest(w){
 }
 function t5AddAll(){
   if(_blockIfReadOnly()) return;
-  const w=_t5W();
-  _t5Suggest(w).filter(s=>!s.on).forEach(s=>{ if(w.items.length<AS_MAX) t5AddRisk(s.r.id); });
+  const w=_t5W(), skip=[];
+  _t5Suggest(w).filter(s=>!s.on).forEach(s=>{
+    if(_top5Risks().length>=TOP5_MAX) return;
+    if(!_riskTop5Action(s.r)){ skip.push(_riskRefOf(s.r)||_riskShort(s.r)); return; }
+    t5AddRisk(s.r.id);
+  });
+  if(skip.length) showToast('Not added, nothing open yet: '+skip.join(', ')+'. Open each and add an action first.','info',7000);
 }
 
 // ── C2. The sidebar in four plain groups ──
@@ -28291,7 +28329,7 @@ function renderLadder(){
   const w=COCKPIT_WIDGETS.boardLadder; let body='';
   try{ body=w.render(_cockpitContext()); }catch(e){ body='<div class="ckx-panel"><div class="ck-pending">The risk ladder could not render - '+esc(String(e && e.message || e))+'</div></div>'; }
   cont.innerHTML='<div class="ck-head"><h2>'+esc(_cockpitClientName())+'</h2><span class="ck-sub">Risk ladder</span></div>'
-    +'<div class="slt-muted" style="margin:-6px 0 12px;">The chart of every rated risk not yet under control, numbered from the highest current risk, with this month’s Top 5 and Risk Action Sheet ticks. Read it before the meeting. A Top 5 tick puts a risk on this month’s Top 5 whatever its rank: the meeting opens with every ticked risk on the sheet. Tick here or on the risk profile, five at most.</div>'
+    +'<div class="slt-muted" style="margin:-6px 0 12px;">The chart of every rated risk not yet under control, numbered from the highest current risk, with the Top 5 and this month’s Risk Action Sheet ticks. Read it before the meeting. A Top 5 tick puts a risk on the Top 5 whatever its rank, and it stays until you untick it: the meeting opens with exactly those risks. Tick here or on the risk profile, five at most.</div>'
     +_ckTip('boardLadder', body);
 }
 function _ladderRepaint(){ try{ if(document.getElementById('tab-ladder').classList.contains('active')) _keepScroll(renderLadder); }catch(e){} }
@@ -28301,7 +28339,7 @@ const COCKPIT_TIPS={
   boardLadder:'Risk ladder: every rated risk not yet under control, numbered from the highest current risk, like a music chart: this month’s position, last month’s, the months on the ladder and the move. Risks now under control move to the Under control list at the foot. Here because it is the one order every other list follows, and falling is good news.',
   boardPicture:'Risk picture: every significant risk on the profile, counted by whether it is controlled (at or below its residual target), has no target set yet, or is still uncontrolled. Here so the leadership team see the whole picture before any detail.',
   boardJourney:'Risk journey: how far the rated risks have moved from where they were found towards their planned targets, and how much of the plan is now in place. Here to show progress month on month.',
-  boardFive:'Putting us at risk today: the risks that need attention first and this month’s five priorities, each listed in the ladder’s order. Here so a meeting starts with the right five.',
+  boardFive:'Putting us at risk today: the risks that need attention first and the Top 5, each listed in the ladder’s order. Here so a meeting starts with the right five.',
   kpiFatal:'Could kill: risks that could kill someone with today’s controls. Here because they come first whatever else is going on. Click to open them.',
   kpiCritical:'Business-critical: operational risks that threaten the business itself. Here so they sit beside the safety ones. Click to open them.',
   kpiHighCrit:'High and critical risks: how many sit above the comfortable line. Here as the headline the board asks for first. Click to open them.',
@@ -28508,12 +28546,12 @@ function worksNote(rid, inPlace){
 // Gap 2: the ladder's top five against a full sheet. Named at the top of the
 // meeting, with a Swap. Nothing happens unless it is pressed.
 function _t5LadderMissing(w){ const on=new Set(w.items.map(_t5RiskKey)); return _ladderRows().slice(0,5).filter(r=>!on.has(r.id)); }
-// The lowest risk on the sheet that is neither in the ladder's top five nor ticked for the Top 5.
+// The lowest risk on the sheet that is not in the ladder's top five. Every line is on the Top 5 now, so
+// pressing Swap is the choice that takes one off (one Top 5 list, Simon, 16 December 2026).
 function _t5SwapOut(w){
   const top=new Set(_ladderRows().slice(0,5).map(r=>r.id)), order=_riskDisplayOrder();
-  const tick=new Set(_t5TickedRisks(String(w.meetingDate||_asToday()).slice(0,7)).map(z=>z.r.id));      // a ticked risk is never swapped off (Simon, 10 November 2026)
   let out=-1, low=-1;
-  w.items.forEach((it,i)=>{ const r=_execRiskOf({ ref:it.ref }); if(r && (top.has(r.id) || tick.has(r.id))) return; const k=r?order.indexOf(r):order.length; if(k>=low){ low=k; out=i; } });
+  w.items.forEach((it,i)=>{ const r=_execRiskOf({ ref:it.ref }); if(r && top.has(r.id)) return; const k=r?order.indexOf(r):order.length; if(k>=low){ low=k; out=i; } });
   return out;
 }
 function _t5LadderStripHTML(w, ro){
@@ -28521,12 +28559,16 @@ function _t5LadderStripHTML(w, ro){
   const miss=_t5LadderMissing(w), out=_t5SwapOut(w); if(!miss.length || out<0) return '';
   const oit=w.items[out], or=_execRiskOf({ ref:oit.ref }), oname=or?(_riskRefOf(or)||_riskShort(or)):String(oit.risk||'the last line');
   return '<div class="t5-strip t5-strip-add t5-strip-ladder"><b>On the ladder’s top five, not on this sheet ('+miss.length+'):</b> '
-    +miss.map(r=>'<span class="t5-offer"><span>'+esc((_riskRefOf(r)?(_riskRefOf(r)+' '):'')+_riskShort(r))+' <i class="t5-why">score '+esc(String(_riskScore(r).rating||''))+'</i></span><button type="button" class="btn btn-outline btn-xs" onclick="t5Swap('+_asQ(r.id)+')" title="Takes '+esc(oname)+' off this sheet and puts this risk on. The actions on '+esc(oname)+' stay on the plan.">Swap for '+esc(oname)+'</button></span>').join('')+'</div>';
+    +miss.map(r=>'<span class="t5-offer"><span>'+esc((_riskRefOf(r)?(_riskRefOf(r)+' '):'')+_riskShort(r))+' <i class="t5-why">score '+esc(String(_riskScore(r).rating||''))+'</i></span><button type="button" class="btn btn-outline btn-xs" onclick="t5Swap('+_asQ(r.id)+')" title="Takes '+esc(oname)+' off the Top 5 and puts this risk on. The actions on '+esc(oname)+' stay on the plan.">Swap for '+esc(oname)+'</button></span>').join('')+'</div>';
 }
 function t5Swap(rid){
   if(_blockIfReadOnly()) return;
   const w=_t5W(), out=_t5SwapOut(w); if(out<0) return;
-  w.items.splice(out,1);
+  const nr=(S.riskProfile||[]).find(x=>x && x.id===rid); if(!nr) return;
+  // the new risk must be able to go on before the other comes off
+  if(!_riskTop5Action(nr)){ const ref=_riskRefOf(nr); showToast('Nothing open on '+(ref?(ref+' '):'')+String(nr.activity||nr.hazard||'this risk')+' to make a priority. Open it and add an action first.','info'); return; }
+  const gone=w.items.splice(out,1)[0], gr=gone?_execRiskOf({ ref:gone.ref }):null;
+  if(gr) top5Remove(gr.id);
   t5AddRisk(rid);
   const it=w.items.find(x=>_t5RiskKey(x)===rid); if(it) it.whyText='On the ladder’s top five';
   _t5Render();
@@ -28860,14 +28902,14 @@ async function downloadActionPlan(){
 const HOWTO_STEPS=[
   { n:1, title:'Company setup', opens:[{tab:'company'}], what:'Who the client is: the company, the senior leadership team (with emails), key personnel and business units.', how:'Fill in Company identity first. Add key personnel by name: they feed the owner lists. Then press From key personnel on the leadership team card to bring the directors across with their emails: the Top 5 email goes to them, and the leadership meeting starts with them in the room.', feeds:'Owner lists, the Top 5 email, the leadership meeting, every report header.' },
   { n:2, title:'Risk profile (Operation): the discovery questions', opens:[{tab:'risk',sub:'discovery'}], what:'The questions that tell Compass what the business does. Rules fire from the answers and suggest the risk themes.', how:'Answer them with the client, check the answers Compass flags (where the client’s own documents say otherwise, or two answers disagree), then build the profile. Get these right first: they drive the risks and the legal duties.', feeds:'The risk profile, the legal duties.' },
-  { n:3, title:'Risk profile (Operation): the register', opens:[{fn:function(){ _howtoRegister(); }}], what:'Every significant risk the business runs, each with its reference, tier, band and score. Add an issue in the sidebar captures something in one line; it waits at the top as To be assessed.', how:'The register runs in the ladder’s order; the Macro button groups it by theme when you want that. Open a risk. A scored risk opens on its overview: the issue, its rating, What we’re doing about it and Already in place. Full detail gives the numbered tabs: 1 Identify, 2 People & impact, 3 Controls & rating (the standing arrangements), 4 Action delegation & timescale. Every risk needs a score, a target, and an owner and a date on each action. Tick Top 5, in the register’s last column or at the top of an open risk, to put it on this month’s Top 5 whatever its rank.', feeds:'The Risk ladder, the Top 5, the Client execution plan, every report.' },
+  { n:3, title:'Risk profile (Operation): the register', opens:[{fn:function(){ _howtoRegister(); }}], what:'Every significant risk the business runs, each with its reference, tier, band and score. Add an issue in the sidebar captures something in one line; it waits at the top as To be assessed.', how:'The register runs in the ladder’s order; the Macro button groups it by theme when you want that. Open a risk. A scored risk opens on its overview: the issue, its rating, What we’re doing about it and Already in place. Full detail gives the numbered tabs: 1 Identify, 2 People & impact, 3 Controls & rating (the standing arrangements), 4 Action delegation & timescale. Every risk needs a score, a target, and an owner and a date on each action. Tick Top 5, in the register’s last column or at the top of an open risk, to put it on the Top 5 whatever its rank. It stays until you untick it.', feeds:'The Risk ladder, the Top 5, the Client execution plan, every report.' },
   { n:4, title:'Legal duties', opens:[{tab:'requirements'}], what:'What the law requires of this business: the policy statement, the legal essentials and the duty headings.', how:'For each duty: is it in place, is it adequate, and what action is needed where it falls short. Tick the assessment criteria under each essential. A gap goes on the risk profile as a risk, so it is managed like any other.', feeds:'Risks on the profile, the Legal duties sheet, the board report.' },
   { n:5, title:'Maturity level', opens:[{tab:'maturity'}], what:'The consultant’s judgement of the six HSG65 areas, in words, not scores.', how:'Mark each area Weak, Developing, Adequate or Strong with a one-line reason. For Weak or Developing, Raise action puts the area on the risk profile and raises the action onto the Client execution plan.', feeds:'Risks on the profile, the Client execution plan, the audit narrative and the review.' },
   { n:6, title:'This month, and the Cockpit', opens:[{label:'This month',tab:'month'},{label:'Cockpit',tab:'cockpit'}], what:'This month: where the client stands (eight figures), what is with the client, and what to ask next, on one screen. The client sees the first two in their own words. The Cockpit, on your desk, keeps the whole position: the risk picture, the risk journey, the plan delivered and what is putting the business at risk today.', how:'Start every visit on This month. Click a figure to open what is behind it. In part 3, ask the client about a risk nothing has been asked about, or add something found at the visit; both go on the plan. Customise on the Cockpit chooses its blocks.', feeds:'Part 3 puts actions on the plan. The figures only read the records: a wrong figure means a record behind it needs correcting.' },
-  { n:7, title:'Risk ladder', opens:[{tab:'ladder'}], what:'The chart of every rated risk not yet under control, numbered from the highest current risk. This is the one order: the live Top 5, the Client execution plan and the risk profile all follow it, the suggested five are simply its top five, each risk showing its reference then the same short title. Risks with no score are flagged Not yet rated in their own section, off the chart. Risks with no target are listed under No target yet: they can never read as under control until they have one.', how:'Read it like a music chart. Now is this month’s position, Last is last month’s, Mths is the months on the ladder, and Move is the symbol: ▲ climber, ▼ faller, = non-mover, NEW new entry, RE re-entry (was under control, came back), ★ biggest faller of the month. Falling is good news. Hover over any symbol for what it means on that risk. In the Not yet rated and No target yet sections, choose on the line and press Save: an unrated risk joins the chart. The boxes start empty and Compass suggests no score. A risk at or below its target moves to the Under control list at the foot, with the month it came under control. Compass keeps a position snapshot each month by itself, so the moves show from the second month. A Top 5 tick puts a risk on this month’s Top 5 whatever its rank, ahead of the suggested five and of anything carried from the last sheet. Tick here or on the risk profile, five at most. Tick the Sheet column for a Risk Action Sheet. The buttons open the three sheets, and ✎ Minutes takes a quick note of a client meeting.', feeds:'The Top 5, the Risk Action Sheet, the Top 5 banner on the Client execution plan, and the order of every other list.' },
-  { n:8, title:'This month’s Top 5 (the meeting)', opens:[{fn:function(){ openLiveTop5(); }}], what:'The front door. One risk a screen, laid out like the sheet the leadership team know, edited live in the meeting.', how:'Open it on the laptop. Its risks run in the ladder’s order. Every risk ticked for the Top 5 is on it, whatever its rank. Any room left holds, the first time, the ladder’s top risks and, after that, what is still open from the last sheet. A risk ticked later goes on when the meeting next opens; if the sheet is full, the lowest unticked risk comes off to make room. Taking a risk off the sheet takes its tick off too. When the sheet has room, Compass offers the next risks with a reason each; when it is full, a strip names the ladder’s top five not on it, and Swap takes the lowest unticked risk off and puts that one on. Its actions stay on the plan. What’s wrong is above the table; against each action: How we fix it, Who, By when, Is it enough, Comments, Done. Done asks Where does this live now? Send saves the sheet as the record of the meeting, downloads the PDF in the same columns and opens the email; attach the PDF in Outlook.', feeds:'The actions themselves (tab 4, the Client execution plan), the sheets as sent, How the client works now.' },
+  { n:7, title:'Risk ladder', opens:[{tab:'ladder'}], what:'The chart of every rated risk not yet under control, numbered from the highest current risk. This is the one order: the live Top 5, the Client execution plan and the risk profile all follow it, the suggested five are simply its top five, each risk showing its reference then the same short title. Risks with no score are flagged Not yet rated in their own section, off the chart. Risks with no target are listed under No target yet: they can never read as under control until they have one.', how:'Read it like a music chart. Now is this month’s position, Last is last month’s, Mths is the months on the ladder, and Move is the symbol: ▲ climber, ▼ faller, = non-mover, NEW new entry, RE re-entry (was under control, came back), ★ biggest faller of the month. Falling is good news. Hover over any symbol for what it means on that risk. In the Not yet rated and No target yet sections, choose on the line and press Save: an unrated risk joins the chart. The boxes start empty and Compass suggests no score. A risk at or below its target moves to the Under control list at the foot, with the month it came under control. Compass keeps a position snapshot each month by itself, so the moves show from the second month. A Top 5 tick puts a risk on the Top 5 whatever its rank, and it stays until you untick it: nothing comes off by itself and nothing is added to fill a gap. Tick here or on the risk profile, five at most; the suggested five are only suggestions until ticked. Tick the Sheet column for a Risk Action Sheet. The buttons open the three sheets, and ✎ Minutes takes a quick note of a client meeting.', feeds:'The Top 5, the Risk Action Sheet, the Top 5 banner on the Client execution plan, and the order of every other list.' },
+  { n:8, title:'Top 5 (the meeting)', opens:[{fn:function(){ openLiveTop5(); }}], what:'The front door. One risk a screen, laid out like the sheet the leadership team know, edited live in the meeting.', how:'Open it on the laptop. Its risks are the Top 5 ticked on the Risk ladder or the risk profile, in the ladder’s order: no more and no fewer. Taking a risk off here takes it off the Top 5, and adding one here puts it on, so the ladder and the meeting always show the same risks. When there is room, Compass suggests risks with a reason each; nothing goes on until you press Add. When it is full, a strip names the ladder’s top five not on it, and Swap takes the lowest risk on the sheet off the Top 5 and puts that one on. Its actions stay on the plan. A risk whose actions are all done stays until you take it off. What’s wrong is above the table; against each action: How we fix it, Who, By when, Is it enough, Comments, Done. Done asks Where does this live now? Send saves the sheet as the record of the meeting, downloads the PDF in the same columns and opens the email; attach the PDF in Outlook.', feeds:'The actions themselves (tab 4, the Client execution plan), the sheets as sent, How the client works now.' },
   { n:9, title:'Action sheets (back office)', opens:[{label:'Sheets',tab:'sheets'}], what:'The Top 5, Legal duties and Risk action sheets as PDFs for the client to fill in, and what comes back.', how:'Use it for a Legal duties or Risk action sheet, or when a sheet comes back by email. Import a returned sheet, then decide each line: agree it, go back with a compromise, record that the client accepts the risk, or carry it to the next sheet. Agreed writes the owner, date and comment to the action.', feeds:'The actions, the next sheet.' },
-  { n:10, title:'Client execution plan', opens:[{label:'Client execution plan',tab:'execplan'},{label:'Actions',tab:'actions'}], what:'Every action across the business, under the risk it belongs to, highest current risk first. Each risk is a block: its reference, title, current and target score and one line of What’s wrong, then its numbered actions. Actions holds what the Inspection app raises, and shows only when that app is linked.', how:'The client’s own to-do list. Its columns are the order every list of actions uses: What’s wrong, How we fix it, Who, By when, Is it enough. Is it enough reads the risk: Yes when its current rating is at or below its target, Not yet when it is above, No target when none is set. When an action is done it says Done and where it now lives. Mark done closes one and asks where it lives. Print / PDF gives the same blocks as an A4 PDF, with the client name, date and page numbers. Click a figure at the top to narrow the list to it. Detail, for the consultant, shows Status, Priority, Source and the Top 5 tick. Change a date here and it changes on the risk. When the last action on a risk closes, Compass asks Is this issue now under control?', feeds:'The risk’s score and sign-off, How the client works now.' },
+  { n:10, title:'Client execution plan', opens:[{label:'Client execution plan',tab:'execplan'},{label:'Actions',tab:'actions'}], what:'Every action across the business, under the risk it belongs to, highest current risk first. Each risk is a block: its reference, title, current and target score and one line of What’s wrong, then its numbered actions. Actions holds what the Inspection app raises, and shows only when that app is linked.', how:'The client’s own to-do list. Its columns are the order every list of actions uses: What’s wrong, How we fix it, Who, By when, Is it enough. Is it enough reads the risk: Yes when its current rating is at or below its target, Not yet when it is above, No target when none is set. When an action is done it says Done and where it now lives. Mark done closes one and asks where it lives. Print / PDF gives the same blocks as an A4 PDF, with the client name, date and page numbers. Click a figure at the top to narrow the list to it. Detail, for the consultant, shows Status, Priority, Source and a ★ on each open action whose risk is on the Top 5 (change the Top 5 on the Risk ladder). Change a date here and it changes on the risk. When the last action on a risk closes, Compass asks Is this issue now under control?', feeds:'The risk’s score and sign-off, How the client works now.' },
   { n:11, title:'Records: where the answers are filed', opens:[{label:'Documents',tab:'documents'},{label:'Sign-off register',tab:'signoff'},{label:'Toolbox talks',tab:'toolbox'},{label:'CPD library',tab:'cpd'}], what:'Where the answers to Where does this live now? are filed: a document on Documents, a briefing or talk on the Sign-off register, a regular check on Assurance records, a named person on Company setup.', how:'Documents holds links to the client’s own files with their review dates; nothing is uploaded. The Sign-off register issues anything people must sign for: each person gets a link and confirms on their phone. Toolbox talks and CPD library suggest topics for this kind of work; Issue puts one on the Sign-off register.', feeds:'How the client works now, the Evidence register, the Risk pathway.' },
   { n:12, title:'How the client works now', opens:[{tab:'works'}], what:'The one record of what is now in place: where it lives, who owns it, which issue it came from, when it is next checked.', how:'Read it with the client; download the PDF for the board or an accreditation. Answer now clears anything done that has not said where it lives. Notes typed on the risks wait in a list only the consultant sees: In place puts one on this record, Not in place clears it. Nothing typed reaches the record until then.', feeds:'The cockpit’s story and accreditation evidence.' },
   { n:13, title:'Risk assessments (OpRAMS)', opens:[{label:'Quick links',tab:'links'}], what:'The task risk assessments and method statements live in the RAMS app. Each hazard carries notes: what is already in place and what is still to arrange.', how:'In OpRAMS, press Send to Compass on the Actions arising tab. In Compass, open the risk and press From a risk assessment: still-to-arrange notes become rows to do, in-place notes go to Already in place, and the assessment goes on the RA register against the risk. OpRAMS shows on Quick links once it is ticked in Admin, in the client’s Config.', feeds:'The risk’s overview, the RA register, How the client works now.' },
@@ -30105,7 +30147,7 @@ function renderRiskProfile(){
       <th title="The risk's tier: 1 could kill, enforced hard · 2 serious harm to health · 3 day-to-day arrangements · 4 later lessons">Tier</th>
       <th>${_hh.cat}</th><th>Business area</th>
       <th style="text-align:center;" title="Could kill with today's controls (H&amp;S) / business-critical (operational)">${_hh.flag}</th>
-      <th>Band</th><th style="text-align:center;">Level</th><th>Controlled?</th><th style="text-align:center;" title="Tick to put this risk on this month’s Top 5, whatever its rank. Five at most; untick to take it off.">Top 5</th>
+      <th>Band</th><th style="text-align:center;">Level</th><th>Controlled?</th><th style="text-align:center;" title="Tick to put this risk on the Top 5, whatever its rank. Five at most; it stays until you untick it.">Top 5</th>
     </tr></thead><tbody id="rpTbody">${_riskTableRowsHTML()}</tbody></table></div>`;
   let modal='';
   if(_riskModalOpen && selR){
@@ -32019,14 +32061,14 @@ function _cklSuggestHTML(m5){
   if(!rs.length) return '';
   return '<div class="no-print" style="border:1px solid var(--border);margin:0 0 12px;">'
     +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 12px;background:var(--muted-bg);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);">'
-    +'<span>Suggested five</span><span style="font-weight:600;letter-spacing:0;text-transform:none;">The five highest current risks on the ladder</span></div>'
-    +rs.map((r,i)=>{ const p=_riskPrio(r), pick=_riskTop5Picked(r, m5), sc=_riskScore(r);
+    +'<span>Suggested five</span><span style="font-weight:600;letter-spacing:0;text-transform:none;">The five highest current risks. Not on the Top 5 until ticked.</span></div>'
+    +rs.map((r,i)=>{ const p=_riskPrio(r), pick=_riskTop5Picked(r), sc=_riskScore(r);
       return '<div style="display:flex;align-items:center;gap:9px;padding:6px 12px;border-top:1px solid var(--border);font-size:12.5px;">'
         +'<span style="flex:0 0 14px;font-weight:700;color:var(--text-muted);">'+(i+1)+'</span>'
         +'<span style="flex:0 0 auto;">'+_riskRefChip(r)+'</span>'
         +'<button type="button" onclick="_gotoRisk(\''+r.id+'\')" style="all:unset;cursor:pointer;flex:1;min-width:0;" title="'+esc(_riskFullTip(r)||'Open this risk')+'"><b>'+esc(_riskShort(r))+'</b>'
         +'<span style="display:block;font-size:11.5px;color:var(--text-muted);">'+esc(p.reason)+(p.sif?' · could kill':'')+(sc.rating?(' · score '+sc.rating):'')+'</span></button>'
-        +'<input type="checkbox" '+(pick?'checked ':'')+'onchange="toggleRiskTop5(\''+r.id+'\')" aria-label="Top 5 for '+esc(_top5MonthLabel(m5))+': '+esc(r.activity||r.hazard||'')+'" title="'+(pick?'One of the five - untick to take it off':'Make this one of the five priorities for '+esc(_top5MonthLabel(m5)))+'">'
+        +'<input type="checkbox" '+(pick?'checked ':'')+'onchange="toggleRiskTop5(\''+r.id+'\')" aria-label="Top 5: '+esc(r.activity||r.hazard||'')+'" title="'+(pick?'On the Top 5. Untick to take it off.':'Put this risk on the Top 5. Five at most.')+'">'
         +'</div>'; }).join('')
     +'</div>';
 }
@@ -36449,16 +36491,17 @@ function _decCarriedForward(exceptKey){
   return _decisions().filter(d=>_decisionOpen(d) && ((d.date||'')+'|'+(d.forum||'Meeting'))!==exceptKey)
     .sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
 }
-// ── Pull this month's Top 5 straight off the execution plan ───────
+// ── Pull the Top 5 straight off the execution plan ───────
 // The five the consultant already marked as this month's priorities are
 // usually exactly what the meeting signs off, so they come across in one
 // click - pre-filled, still fully editable, and never duplicated (each
 // decision remembers the action it came from).
 function pullTop5Decisions(){
   if(_blockIfReadOnly()) return;
-  const month=(typeof _top5Month==='function')?_top5Month():'';
-  const five=(typeof _top5List==='function')?_top5List(month):[];
-  if(!five.length){ showToast('No Top 5 marked for '+((typeof _top5MonthLabel==='function')?_top5MonthLabel(month):'this month')+' - mark them on the client execution plan first.','info'); return; }
+  // each risk on the Top 5 brings its most pressing open action, in the ladder's order (one Top 5 list, 16 December 2026)
+  const ex=_execActions(), five=[];
+  _top5Risks().forEach(r=>{ const o=_riskTop5Action(r); if(!o) return; const x=ex.find(e=>_execOrigin(e.ref)===o); if(x) five.push(x); });
+  if(!five.length){ showToast('Nothing open on the Top 5 to bring across. Tick up to five risks on the Risk ladder first.','info'); return; }
   const have=new Set(_decisions().map(d=>d.fromRef).filter(Boolean));
   const today=new Date().toISOString().slice(0,10);
   let added=0;
@@ -36467,11 +36510,11 @@ function pullTop5Decisions(){
     if(key && have.has(key)) return;             // already brought across
     const d={ id:'dec_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
       date:today, forum:'Board meeting', decision:String(a.desc||'').slice(0,180),
-      why:'Agreed as one of the five priorities for '+((typeof _top5MonthLabel==='function')?_top5MonthLabel(month):month)+(a.sourceLabel?(' - from '+a.sourceLabel):''),
+      why:'Agreed as one of the Top 5 priorities'+(a.sourceLabel?(' - from '+a.sourceLabel):''),
       owner:a.owner||'', due:a.due||'', status:'Agreed', outcome:'', raised:1, fromRef:key };
     _stamp(d,'created'); _decisions().unshift(d); added++;
   });
-  if(!added){ showToast('This month’s Top 5 are already on the decisions register.','info'); return; }
+  if(!added){ showToast('The Top 5 are already on the decisions register.','info'); return; }
   saveData(); _renderDecisions();
   showToast('✓ Brought '+added+' of the Top 5 across - edit the wording and the reasoning to match what the meeting actually agreed.','success');
 }
@@ -37238,7 +37281,7 @@ function _renderDecisions(){
       ${ro?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
         <button class="btn btn-primary btn-sm no-print" onclick="openSltMeeting()" title="Run the meeting on the ten briefing items - notes and actions as you go, then the minutes to email">▶ Run the leadership meeting</button>
         <button class="btn btn-outline btn-sm no-print" onclick="addDecision()">＋ Record a decision</button>
-        <button class="btn btn-outline btn-sm no-print" onclick="pullTop5Decisions()" title="Bring this month's five priorities across from the client execution plan as decisions - pre-filled and still editable">↙ Bring in this month's Top 5</button>
+        <button class="btn btn-outline btn-sm no-print" onclick="pullTop5Decisions()" title="Bring the Top 5 across as decisions, each with its most pressing action - pre-filled and still editable">↙ Bring in the Top 5</button>
         ${list.length?`<button class="btn btn-ghost btn-sm no-print" onclick="downloadDecisionsReport()" title="The note that circulates after the meeting">⭳ Decisions report (PDF)</button>`:''}
         ${_sltMeetings().some(x=>x.status==='finished')?`<button class="btn btn-ghost btn-sm no-print" onclick="downloadLastMinutes()" title="The minutes of the last meeting run in Compass, made again from what was recorded">⭳ Last meeting minutes</button>`:''}
       </div>`}

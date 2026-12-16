@@ -246,6 +246,7 @@ await inject();
 {
   const t = await page.evaluate(async () => {
     delete S.actionSheets; window._sltSaveBlob = () => {};
+    _asState().top5Risks = S.riskProfile.filter(r => r && !r.deleted && _riskTop5Action(r)).map(r => r.id).slice(0, 5);      // the Top 5 list (one list, 16 December 2026)
     openActionSheets(); asNewSheet(); const s = S.actionSheets.list[0];
     const P = PDFLib.PDFPage.prototype, orig = { t: P.drawText, r: P.drawRectangle, l: P.drawLine }, said = [], marks = [];
     const hex = c => (c && typeof c.red === 'number') ? [c.red, c.green, c.blue].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase() : '';

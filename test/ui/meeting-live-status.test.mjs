@@ -54,7 +54,7 @@ await wait(page, 400);
 // ── the WHO box fits four owners ──
 {
   const t = await page.evaluate(async () => {
-    delete S.actionSheets;
+    delete S.actionSheets; _asState().top5Risks = ['r1'];      // the Top 5 list (one list, 16 December 2026)
     asNewSheet();
     const s = _asList('top5').slice(-1)[0];
     const bytes = await buildActionSheetPDF(s.id);

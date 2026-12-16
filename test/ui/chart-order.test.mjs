@@ -23,7 +23,8 @@ const RISKS = () => [
   { id: 'at', activity: 'Trailing cables in the studio', hazard: 'Cables', likelihood: '2', severity: '3', targetL: '2', targetS: '3', actions: [] },
   { id: 'un', activity: 'Lone working on site', hazard: 'Lone work', actions: [] },
 ];
-const seedIt = async (extra, tab) => { await seed(page, Object.assign({ riskProfile: RISKS(), actionPlan: [], company: { tradingName: 'Testing Client Ltd', slt: [], personnel: [] } }, extra || {}), tab || 'ladder'); await wait(page, 300); };
+// the Top 5 list (one list, 16 December 2026): the four ranked risks, stored out of the ladder's order on purpose - every screen must still read them in the ladder's order
+const seedIt = async (extra, tab) => { await seed(page, Object.assign({ riskProfile: RISKS(), actionPlan: [], company: { tradingName: 'Testing Client Ltd', slt: [], personnel: [] }, actionSheets: { list: [], top5Risks: ['lo', 'md', 'nt', 'hi'] } }, extra || {}), tab || 'ladder'); await wait(page, 300); };
 await seedIt();
 const ORDER = ['hi', 'nt', 'md', 'lo'];      // 25, 16, 12, 4 - at-target and unrated are not ranked on the ladder
 const refs = await page.evaluate(() => Object.fromEntries(S.riskProfile.map(r => [r.id, _riskRefOf(r)])));
@@ -173,7 +174,7 @@ const WANT = ORDER.map(x => refs[x]).join();
     window._sltSaveBlob = () => {};
     const said = async id => { window.__said = []; const bytes = await buildActionSheetPDF(id); const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }); const f = doc.getForm(); return { said: window.__said.map(x => x.toUpperCase()), names: f.getFields().map(x => x.getName()) }; };
     const heads = x => ['HOW WE FIX IT', 'WHO', 'IS IT', 'ENOUGH', 'COMMENTS', 'RECOMMENDED ACTION', 'OWNER', "WHAT'S WRONG", 'HAZARD AND RISK'].filter(h => x.said.includes(h)).join();
-    delete S.actionSheets; openActionSheets('top5'); asNewSheet(); closeActionSheets();
+    delete S.actionSheets; _asState().top5Risks = ['hi', 'nt', 'md', 'lo']; openActionSheets('top5'); asNewSheet(); closeActionSheets();      // the Top 5 list (one list, 16 December 2026)
     const s = _asList('top5').slice(-1)[0], draft = await said(s.id);
     await downloadActionSheet(s.id);
     const after = { colsV: s.colsV, frozen: s.items.every(i => !!i.enough), first: s.items[0].enough.t };

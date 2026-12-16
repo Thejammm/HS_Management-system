@@ -25,8 +25,8 @@ await wait(page, 500);
   R.ok(t.panel && t.lines >= 5 && /Top 5 · 0 of 5/.test(t.head) && t.sub === 'Risk ladder', 'the tab draws the same ladder: every rated risk, the Top 5 and Sheet columns');
   R.ok(!t.onCockpit, 'and the cockpit no longer draws it');
   const k = await page.evaluate(() => { const line = [...document.querySelectorAll('#tab-ladder .ckl-line')].find(l => /fall from height/.test(l.textContent)); const box = line.querySelector('.ckl-t5 input'); box.checked = true; box.dispatchEvent(new Event('change'));
-    const p = document.querySelector('#tab-ladder .ckl'); return { head: (p.querySelector('.ckl-head') || {}).textContent, on: !![...p.querySelectorAll('.ckl-line')].find(l => /fall from height/.test(l.textContent)).querySelector('.ckl-t5 input:checked'), marks: _top5List().length }; });
-  R.ok(/Top 5 · 1 of 5/.test(k.head) && k.on && k.marks === 1, 'a tick on the tab marks the action and the tab repaints itself: ' + k.head);
+    const p = document.querySelector('#tab-ladder .ckl'); return { head: (p.querySelector('.ckl-head') || {}).textContent, on: !![...p.querySelectorAll('.ckl-line')].find(l => /fall from height/.test(l.textContent)).querySelector('.ckl-t5 input:checked'), marks: _top5Risks().length }; });
+  R.ok(/Top 5 · 1 of 5 chosen/.test(k.head) && k.on && k.marks === 1, 'a tick on the tab puts the risk on the Top 5 list and the tab repaints itself (one list, 16 December 2026): ' + k.head);
   const c = await page.evaluate(() => { switchTab('cockpit'); _cockpitEditorOpen = true; renderCockpit(); const offered = [...document.querySelectorAll('.ckb-row')].map(r => r.textContent.trim()); _cockpitEditorOpen = false; renderCockpit(); return { offered: offered.some(x => /Risk ladder/.test(x)), n: offered.length, ladder: !!document.querySelector('#tab-cockpit .ckl') }; });
   R.ok(!c.offered && c.n > 20 && !c.ladder, 'the cockpit customiser no longer offers the ladder (' + c.n + ' other blocks do)');
 }
@@ -78,7 +78,7 @@ await wait(page, 500);
   const left = await page.evaluate(() => { const said = ['tab-triage', 'tab-reports'].map(id => { switchTab(id.slice(4)); return document.getElementById(id).innerText; }).join(' '); switchTab('howto'); return said; });
   R.ok(!/cockpit.{0,3}s? (risk )?ladder|✎ Minutes on the cockpit|cockpit.s ✎ Minutes/i.test(left), 'Triage and Reports point at the Risk ladder, not the cockpit');
   const intro = await page.evaluate(() => { switchTab('ladder'); const t = document.querySelector('#ladderContainer .slt-muted').innerText; switchTab('howto'); return t; });
-  R.ok(/A Top 5 tick puts a risk on this month.s Top 5 whatever its rank/.test(intro) && !/pick the five here/.test(intro), 'the ladder says what its ticks really do: a ticked risk is on the Top 5 whatever its rank (Simon, 10 November 2026)');
+  R.ok(/A Top 5 tick puts a risk on the Top 5 whatever its rank, and it stays until you untick it/.test(intro) && !/this month.s Top 5/.test(intro) && !/pick the five here/.test(intro), 'the ladder says what its ticks really do: a ticked risk is on the Top 5 whatever its rank (Simon, 10 November 2026), and stays until unticked (one list, 16 December 2026)');
   const words = await page.evaluate(() => document.getElementById('howtoContainer').innerText);
   R.ok(!/\bcontrol\b(?! measure)/i.test(words.replace(/under control|controlled|controls/gi, '')), 'its words: "under control", "controlled" and the back office\'s own "Controls and rating" only');
 }

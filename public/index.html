@@ -3176,6 +3176,11 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .as-desc{flex:1;font-size:14px;font-weight:700;line-height:1.4}
 .as-meta{margin:2px 0 0 28px}
 .as-fixed{font-size:13px;line-height:1.5;padding:8px 10px;border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--bg);white-space:pre-wrap}
+.as-now-h{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.as-now-b{display:flex;gap:8px;flex-wrap:wrap}
+.as-now-l{margin:10px 0 0;padding-left:22px;font-size:13px;line-height:1.7}
+.as-now-d{margin-top:10px;font-size:12.5px;color:var(--text-muted)}
+.as-rec{font-size:12.5px;line-height:1.5;margin:0 0 10px 36px;padding:7px 10px;border:1px solid var(--border);border-left:3px solid #F59E0B;background:var(--bg)}
 .as-resp{display:grid;grid-template-columns:minmax(0,1.4fr) 150px minmax(0,1fr);gap:6px;margin-bottom:6px}
 .as-resp select,.as-resp input,.as-add select,.as-acc input{font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:inherit;width:100%;box-sizing:border-box}
 .as-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
@@ -4257,7 +4262,7 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
         <div id="raDropZone" class="no-print" ondragover="event.preventDefault();this.style.borderColor='var(--accent)';this.style.background='var(--muted-bg)';" ondragleave="this.style.borderColor='var(--border)';this.style.background='transparent';" ondrop="raHandleDrop(event)"
              style="border:2px dashed var(--border);border-radius:10px;padding:18px;text-align:center;margin-bottom:12px;cursor:pointer;" onclick="document.getElementById('raFilePick').click()">
           <div style="font-weight:700;font-size:14px;">Drag the client's risk assessment folder (or files) here</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">…or click to choose files · re-dragging refreshes the index · PDF and Word files are read for their reference, date and area; Excel and older Word files are listed by name; other files are skipped</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">…or click to choose files · re-dragging refreshes the index · PDF and Word files are read for their reference, date and area; a Word copy of a PDF in the same folder is skipped, the PDF kept; Excel and older Word files are listed by name; other files are skipped</div>
           <div id="raSyncNote" style="font-size:11.5px;color:var(--text-muted);margin-top:6px;"></div>
         </div>
         <input type="file" id="raFilePick" multiple style="display:none;" onchange="raHandleFilePick(this)">
@@ -4500,6 +4505,33 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
     .trn-drop-s{font-size:12px;color:var(--text-muted);margin-top:3px;}
     .trn-drop-on{outline:2px solid var(--accent);outline-offset:-2px;}
     .trn-drop-on .trn-drop{border-style:solid;border-color:var(--accent);background:var(--muted-bg);}
+    /* the matrix: flat ruled rows of one height, one line per entry (Simon, 16 December 2026). trn-lim hides row 11 on: keep it with _TRN_ROWS */
+    .trn-sec{margin-top:14px;}
+    .trn-sech{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:6px;}
+    .trn-sech span{font-weight:400;}
+    .trn-tbox{display:inline-block;max-width:100%;vertical-align:top;overflow-x:auto;border:1px solid var(--border);}
+    .trn-mx{border-collapse:separate;border-spacing:0;font-size:12px;}
+    .trn-mx th{text-align:left;vertical-align:bottom;padding:6px 10px;color:var(--text-muted);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-bottom:1.5px solid var(--border);background:var(--surface);}
+    .trn-mx td{height:30px;box-sizing:border-box;padding:0 10px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap;}
+    .trn-mx tbody tr:last-child td{border-bottom:0;}
+    .trn-mx .trn-nm{position:sticky;left:0;z-index:1;background:var(--surface);font-weight:600;border-right:1px solid var(--border);}
+    .trn-cv{display:block;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .trn-nm .trn-cv{max-width:220px;}
+    .trn-hv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:170px;line-height:1.25;white-space:normal;}
+    .trn-badge{font-weight:400;color:var(--text-muted);font-size:11px;}
+    .trn-mx .trn-ed{cursor:pointer;}
+    .trn-mx .trn-ed:hover{background:var(--muted-bg);}
+    .trn-v-exp{background:#F59E0B22;color:#B45309;font-weight:700;}
+    .trn-v-amb{background:#F59E0B11;color:#B45309;font-weight:600;}
+    .trn-v-grn{color:#15803D;font-weight:600;}
+    .trn-v-blu{color:#1D4ED8;font-weight:600;}
+    .trn-v-na,.trn-v-none{color:var(--text-muted);}
+    .trn-mx .trn-act{padding:0 4px;text-align:right;white-space:nowrap;}
+    .trn-mx .trn-act .btn{padding:1px 6px;min-height:0;height:22px;line-height:1;font-size:11px;}
+    .trn-lim tbody tr:nth-child(n+11){display:none;}
+    .trn-more{font-size:11.5px;color:var(--text-muted);margin-top:6px;}
+    .trn-morebtn{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--accent-dark,var(--accent));cursor:pointer;text-decoration:underline;}
+    @media print{ .trn-lim tbody tr{display:table-row !important;} .trn-cv{max-width:none;white-space:normal;} .trn-mx td{white-space:normal;height:auto;padding:3px 10px;} }
     /* Meeting minutes (Notes and review, Simon 16 December 2026): square, flat, ruled */
     .mn-list{width:100%;border-collapse:collapse;font-size:12.5px;}
     .mn-list th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:700;padding:6px 8px;border-bottom:1.5px solid var(--border);}
@@ -25132,7 +25164,20 @@ function _asRender(){
         ? ('<b>Ticked for '+esc(mLabel)+' ('+ticked.length+'):</b> '+ticked.map(z=>{ const ref=_riskRefOf(z.r); return esc((ref?(ref+' '):'')+z.name); }).join('; '))
         : ('<b>Nothing ticked for '+esc(mLabel)+' yet.</b> Tick the Sheet column on the Risk ladder.'))
       +'</div>';
-  } else intro='<div class="slt-muted" style="margin:0 0 12px;line-height:1.55;">Five actions at a time, each with the control you recommend. The first sheet is the Top 5 - the risks ticked on the risk ladder, topped up from the system\'s own ranking (needs attention first, then the next worst) - and each next sheet carries on down the same list. Each action gets a page, with its risk and the risk\'s open actions set out under the controls they put in place, as on the risk\'s 4 · Action delegation &amp; timescale: against each action the leadership team write their comments and put right who and by when (printed from the plan), and send the sheet back. Import it and each answer lands against its own action, ready to apply to the plan. You then decide each line: agree it, go back with a compromise, record that the client accepts the risk, or carry it to the next sheet. Every decision is written on the action in the execution plan.</div>';
+  } else {
+    // the Top 5 as it is now comes first: the ticked list, the same five the Top 5 meeting opens with, and its PDF made as
+    // Send makes it (Simon, 16 December 2026: "the pdf report is different to the top five in the ui"). The sheets below are records.
+    const now=_top5Risks(), wk=_asState().working, md=(wk&&wk.meetingDate)||'', past=!!md && md<_asToday();
+    intro='<section class="slt-sec as-now"><div class="as-now-h"><div><div class="slt-k">The Top 5 now</div>'
+      +'<div class="slt-muted" style="margin-top:2px;">The risks ticked on the Risk ladder, in its order: what the Top 5 meeting opens with, and what its Send records.</div></div>'
+      +'<div class="as-now-b">'+(now.length?'<button type="button" class="btn btn-primary btn-sm" onclick="t5NowPdf()" title="The PDF of the five ticked now, made as Send makes it. Nothing is recorded.">⭳ Download the Top 5 now</button>':'')
+      +'<button type="button" class="btn btn-outline btn-sm" onclick="closeActionSheets();openLiveTop5()">Open the Top 5 meeting</button></div></div>'
+      +(now.length?('<ol class="as-now-l">'+now.map(r=>{ const ref=_riskRefOf(r); return '<li>'+(ref?('<b>'+esc(ref)+'</b> '):'')+esc(_riskShort(r))+'</li>'; }).join('')+'</ol>')
+        :'<div class="slt-muted" style="margin-top:8px;"><b>Nothing on the Top 5 yet.</b> Tick up to five on the Risk ladder.</div>')
+      +(now.length?('<div class="as-now-d">'+(md?('Meeting date on the Top 5: <b>'+esc(fmtDate(md))+'</b>'+(past?' - in the past, so it prints as an earlier meeting':'')):'Meeting date: today, unless you set one on the Top 5 meeting')+(past&&!ro?' <button type="button" class="btn btn-outline btn-xs" onclick="t5MeetDate(_asToday());_asRender()">Set it to today</button>':'')+'</div>'):'')
+      +'</section>'
+      +'<div class="slt-muted" style="margin:16px 0 10px;line-height:1.55;"><b>Sheets already made.</b> Each is kept as it was made or sent, and its PDF prints the risks it holds: the record of its meeting, not the Top 5 now. A sheet the leadership team fill in and send back is imported here, each answer against its own action.</div>';
+  }
   const people=_sltPeople(null);
   const body=sheets.length ? sheets.map((s,idx)=>_asSheetHTML(s, idx===0, ro, dis)).join('')
     : '<section class="slt-sec"><div class="slt-muted">'+(legal ? ('No legal duties sheet yet. '+(ro?'':'Press New legal duties sheet - every legal duty on the risk profile goes on it.')) : risk
@@ -25142,13 +25187,24 @@ function _asRender(){
     +'<datalist id="asPeople">'+people.map(p=>'<option value="'+esc(p.name)+'">'+esc(p.role||'')+'</option>').join('')+'</datalist></div>';
   ov.scrollTop=top;
 }
+// A Top 5 sheet kept as a record (sent, or not the newest) that does not hold the Top 5 now says so, so its PDF is never
+// taken for the current five. The newest draft says it its own way: On the Top 5 but not on this sheet, with Rebuild.
+function _asNotNowHTML(s, kept){
+  if(!kept || _asKindOf(s)!=='top5') return '';
+  const now=_top5Risks().map(r=>r.id).sort().join('|');
+  const ids=[...new Set((s.items||[]).map(it=>{ const r=_execRiskOf({ ref:it.ref }); return r?r.id:''; }).filter(Boolean))].sort().join('|');
+  if(!ids || ids===now) return '';
+  const when=s.meetingDate||s.issuedAt||String(s.createdAt||'').slice(0,10);
+  return '<div class="as-rec"><b>Not the Top 5 now.</b> This sheet holds the risks it was made with'+(when?(' on '+esc(fmtDate(when))):'')+(s.meetingDate?', the record of that meeting':'')+'. For the five ticked now, use Download the Top 5 now at the top.</div>';
+}
 function _asSheetHTML(s, latest, ro, dis){
   const st=_asSheetStatus(s), items=s.items||[], K=_asKindOf(s), nm=_asName(s);
   const locked=items.some(_asHasResp) || items.some(i=>i.decision) || !!s.meetingDate;     // once something has come back, what was sent stays as sent; a sheet sent from the live Top 5 is the record of its meeting
   const sid=_asQ(s.id);
   const head='<div class="slt-ih"><span class="slt-n">'+s.no+'</span><h3>'+esc(nm)+' <span class="as-tag as-'+st.k+'">'+esc(st.label)+'</span></h3></div>'
     +'<div class="slt-muted" style="margin:2px 0 8px 36px;">Started '+esc(fmtDate(String(s.createdAt||'').slice(0,10)))+(s.issuedAt?(' · sent '+esc(fmtDate(s.issuedAt))):'')+(s.returnedAt?(' · back '+esc(fmtDate(s.returnedAt))+(s.returnedBy?(' from '+esc(s.returnedBy)):'')):'')+'</div>'
-    +(s.general?('<div class="as-fixed" style="margin:0 0 8px 36px;">They also said: '+esc(s.general)+'</div>'):'');
+    +(s.general?('<div class="as-fixed" style="margin:0 0 8px 36px;">They also said: '+esc(s.general)+'</div>'):'')
+    +_asNotNowHTML(s, locked || !latest);
   const rows=items.map((it,i)=>_asItemHTML(s, it, i, locked, ro, dis)).join('');
   // a Top 5 sheet stops at five; a risk action sheet takes as many as you like
   const open=!locked && !ro && (_asPerRisk(K) || items.length<AS_MAX);
@@ -26797,9 +26853,11 @@ function _t5SyncToList(w){
   w.items=keep; if(added) _t5SortItems(w);
   return changed;
 }
+// The live Top 5 set to the Top 5 list, in the ladder's order: as the meeting opens, and as Download the Top 5 now prints it
+function _t5Now(){ const w=_t5W(); if(_t5SyncToList(w) && !_roLocked()) scheduleAutoSave(); _t5SortItems(w); return w; }
 function openLiveTop5(){
   _t5Sent=null; _t5RO=null; _t5At=0; _t5Typed={};
-  try{ const w=_t5W(); if(_t5SyncToList(w) && !_roLocked()) scheduleAutoSave(); _t5SortItems(w); }catch(e){ console.error('Top 5 list',e); }      // the list in the ladder's order, set as it opens: nothing moves while the meeting works on it
+  try{ _t5Now(); }catch(e){ console.error('Top 5 list',e); }      // the list in the ladder's order, set as it opens: nothing moves while the meeting works on it
   let ov=document.getElementById('t5Ov');
   if(!ov){ ov=document.createElement('div'); ov.id='t5Ov'; ov.className='slt-ov'; document.body.appendChild(ov); }
   document.body.classList.add('slt-open');
@@ -27387,6 +27445,27 @@ function _t5Mail(s){
     href:'mailto:'+to.map(encodeURIComponent).join(',')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body) };
 }
 function _t5FileName(s){ return _asTitle(s).toLowerCase().replace(/\s+/g,'-')+'-'+_sltClient().replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-'+(s.meetingDate||_asToday())+'.pdf'; }
+// The record of the meeting as Send makes it, and the PDF Download the Top 5 now prints: one builder, so the two never differ
+function _t5RecordOf(w){
+  const md=w.meetingDate||_asToday(), base=w.baseId?_asSheet(w.baseId):null, no=_t5No(w);
+  _t5SortItems(w);      // the record is made in the ladder's order: Priority 1 is the first on the ladder
+  const items=w.items.map(it=>_t5Freeze(w,it));
+  // done on a risk no longer on the sheet still has to be asked about: it goes at the end of the sheet
+  const printed=new Set(); items.forEach(it=>it.sentRows.forEach(x=>{ if(x.aid) printed.add(x.aid); }));
+  const stickOpen=_t5StickList().filter(z=>!printed.has(z.o.id)).map(z=>{ const ref=z.r?_riskRefOf(z.r):''; return (ref?(ref+' '):'')+(z.r?(String(z.r.activity||z.r.hazard||'')+': '):'')+String(z.o.desc||'')+(z.o.completedDate?(' (done '+fmtDate(z.o.completedDate)+')'):''); });
+  return { id:'as_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), kind:'top5', no, formV:3, colsV:2, createdAt:new Date().toISOString(), issuedAt:md, meetingDate:md, firstIssue:base?String(base.issuedAt||''):'', returnedAt:'', returnedBy:'', file:'', items, stickOpen };
+}
+// The Top 5 as it is now, as a PDF, without sending it or recording anything (Simon, 16 December 2026)
+async function t5NowPdf(){
+  const w=_t5Now();
+  if(!w.items.length){ showToast('Nothing on the Top 5 to print. Tick up to five on the Risk ladder.','info'); return; }
+  const s=_t5RecordOf(w);
+  let bytes;
+  try{ bytes=await _buildSheetAsReportPDF(s); }
+  catch(e){ console.error('Top 5 now failed',e); showToast('Could not build the Top 5 - see console','error'); return; }
+  _sltSaveBlob(new Blob([bytes],{ type:'application/pdf' }), _t5FileName(s));
+  showToast('✓ The Top 5 as it is now - nothing is recorded until you Send it from the Top 5 meeting','success',6000);
+}
 async function t5Send(){
   if(_blockIfReadOnly()) return;
   try{ const el=document.activeElement; if(el && el.blur) el.blur(); }catch(e){}
@@ -27394,12 +27473,7 @@ async function t5Send(){
   if(!w.items.length){ showToast('Nothing on this sheet to send','info'); return; }
   const btn=document.getElementById('t5SendBtn'); if(btn) btn.disabled=true;
   const md=w.meetingDate||_asToday(), draft=w.draftId?_asSheet(w.draftId):null, base=w.baseId?_asSheet(w.baseId):null, no=_t5No(w);
-  _t5SortItems(w);      // the record is made in the ladder's order: Priority 1 is the first on the ladder
-  const items=w.items.map(it=>_t5Freeze(w,it));
-  // done on a risk no longer on the sheet still has to be asked about: it goes at the end of the sheet
-  const printed=new Set(); items.forEach(it=>it.sentRows.forEach(x=>{ if(x.aid) printed.add(x.aid); }));
-  const stickOpen=_t5StickList().filter(z=>!printed.has(z.o.id)).map(z=>{ const ref=z.r?_riskRefOf(z.r):''; return (ref?(ref+' '):'')+(z.r?(String(z.r.activity||z.r.hazard||'')+': '):'')+String(z.o.desc||'')+(z.o.completedDate?(' (done '+fmtDate(z.o.completedDate)+')'):''); });
-  const s={ id:'as_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), kind:'top5', no, formV:3, colsV:2, createdAt:new Date().toISOString(), issuedAt:md, meetingDate:md, firstIssue:base?String(base.issuedAt||''):'', returnedAt:'', returnedBy:'', file:'', items, stickOpen };
+  const s=_t5RecordOf(w);
   st.list.push(s);
   let bytes;
   try{ bytes=await buildActionSheetPDF(s.id); }
@@ -33803,19 +33877,28 @@ function raHandleFilePick(inp){
 // truth, so indexed rows whose file was not seen get flagged. Loose files are
 // additive only - they never flag anything as missing.
 async function _raSyncFiles(all, authoritative){
-  const files=all.filter(f=>_RA_FILE_EXT.test(f.name) && !/^(~\$|\.)|^(thumbs\.db|desktop\.ini)$/i.test(f.name));
-  const skipped=all.length-files.length;
-  if(!files.length){ showToast('No PDF / Word / Excel files found in that drop'+(skipped?(' ('+skipped+' other files skipped)'):''),'info'); return; }
+  const docs=all.filter(f=>_RA_FILE_EXT.test(f.name) && !/^(~\$|\.)|^(thumbs\.db|desktop\.ini)$/i.test(f.name));
+  const skipped=all.length-docs.length;
+  if(!docs.length){ showToast('No PDF / Word / Excel files found in that drop'+(skipped?(' ('+skipped+' other files skipped)'):''),'info'); return; }
   const pathBox=document.getElementById('raFolderPath');
   if(pathBox && pathBox.value.trim()) _raFolderState().path=_cleanDocPath(pathBox.value);
   const base=(_raFolderState().path||'').replace(/[\\\/]+$/,'');
   const compose=(rel)=> base ? base+'\\'+rel : rel;
   const norm=(s)=>String(s||'').toLowerCase();
   const list=_raRegState();
+  // Simon, 16 December 2026: "keep the pdf and skip the word copy". A Word file with a PDF of the same name in the
+  // same folder - in this drop, or already on the register - is the same document twice: the PDF is listed, the Word copy is not.
+  const pdfAt=new Set(docs.filter(f=>/\.pdf$/i.test(f.name)).map(f=>_raStem(compose(f.rel))));
+  list.forEach(e=>{ if(e && !e.missing && /\.pdf$/i.test(String(e.location||''))) pdfAt.add(_raStem(e.location)); });
+  const files=docs.filter(f=>!(/\.docx?$/i.test(f.name) && pdfAt.has(_raStem(compose(f.rel)))));
+  const wordCopies=docs.length-files.length;
+  // a file is matched to its tile by name; a Word tile that has its PDF is never matched (it folds into the PDF's below),
+  // so a Word file of the same name in another folder gets its own tile
   const byName=new Map();
-  list.forEach(e=>{ const bn=norm((e.location||'').split(/[\\\/]/).pop()); if(bn) byName.set(bn,e); });
+  list.forEach(e=>{ const loc=String(e.location||''), bn=norm(loc.split(/[\\\/]/).pop()); if(!bn || (/\.docx?$/i.test(loc) && pdfAt.has(_raStem(loc)))) return; byName.set(bn,e); });
   let added=0, refreshed=0, read=0, notRead=0;
   const seen=new Set();
+  docs.forEach(f=>{ if(files.indexOf(f)<0) seen.add(norm(f.name)); });   // a skipped Word copy is still in the folder: never "no longer seen"
   const note=document.getElementById('raSyncNote');
   for(let i=0;i<files.length;i++){
     const f=files[i], key=norm(f.name); seen.add(key);
@@ -33856,11 +33939,27 @@ async function _raSyncFiles(all, authoritative){
   if(authoritative){
     list.forEach(e=>{ if(e.indexed){ const bn=norm((e.location||'').split(/[\\\/]/).pop()); if(bn && !seen.has(bn)){ if(!e.missing) missing++; e.missing=true; } } });
   }
+  // a Word copy put on the register before this rule folds into its PDF's tile: what was typed on it that the PDF's tile
+  // lacks goes across, and the Word tile goes to Restore and bin, never lost
+  let folded=0;
+  for(let i=list.length-1;i>=0;i--){
+    const w=list[i]; if(!w || !/\.docx?$/i.test(String(w.location||''))) continue;
+    const st=_raStem(w.location), p=list.find(x=>x && x!==w && !x.missing && /\.pdf$/i.test(String(x.location||'')) && _raStem(x.location)===st);
+    if(!p) continue;
+    ['reviewDate','notes','area','ref'].forEach(k=>{ if(!String(p[k]||'').trim() && String(w[k]||'').trim()) p[k]=w[k]; });
+    _binPush('raentry', w.title||'Risk assessment', w, {arr:'raRegister'}, 'Word copy of '+String(p.location||'').split(/[\\\/]/).pop()+' - the PDF is kept');
+    list.splice(i,1); folded++;
+  }
   _raFolderState().lastSync=new Date().toISOString().slice(0,10);
   saveData(); _keepScroll(renderRaRegister);
   showToast('✓ '+(authoritative?'Folder indexed':'Files added')+' - '+added+' added, '+refreshed+' refreshed'+(read?(', '+read+' read for their reference, date and area'):'')
-    +(notRead?(', '+notRead+' could not be read'):'')+(missing?(', '+missing+' no longer seen (flagged, not removed)'):'')+(skipped?(' · '+skipped+' non-document files skipped'):''), notRead?'info':'success');
+    +(notRead?(', '+notRead+' could not be read'):'')+(missing?(', '+missing+' no longer seen (flagged, not removed)'):'')
+    +(wordCopies?(' · '+wordCopies+' Word cop'+(wordCopies===1?'y':'ies')+' skipped - the PDF of the same name is kept'):'')
+    +(folded?(' · '+folded+' Word tile'+(folded===1?'':'s')+' listed before folded into '+(folded===1?'its PDF':'their PDFs')+' (in Restore and bin)'):'')
+    +(skipped?(' · '+skipped+' non-document files skipped'):''), notRead?'info':'success');
 }
+// A file's place without its extension, for matching a Word copy to its PDF: "S:\RA\FL-01 RA.docx" -> "s:\ra\fl-01 ra"
+function _raStem(p){ return String(p||'').replace(/\//g,'\\').replace(/\.[^.\\]+$/,'').toLowerCase(); }
 // ── Reading the assessments themselves (Simon, 16 December 2026: "look into why the tiles dont pull the ref, date
 //    or area in from the actual assessments"). The folder index used to take the title and reference from the file
 //    name and the date from when the file was last saved, and never the area. Now each PDF or Word file is opened on
@@ -35463,18 +35562,28 @@ function _tGroupTable(sec){
   const courses=_tCoursesForSection(sec), label=sec.label;
   const people=(d.people||[]).filter(p=>p.status==='active' && _tSectionOf(p)===sec.key).sort((a,b)=>(((a.lastName||'')+a.firstName).toLowerCase()).localeCompare(((b.lastName||'')+b.firstName).toLowerCase()));
   if(!people.length && !courses.length) return '';
-  const head=`<tr><th style="text-align:left;padding:6px 8px;position:sticky;left:0;background:var(--surface);z-index:1;">Name</th>${courses.map(c=>`<th style="padding:6px 6px;font-size:10.5px;text-align:center;${String(c).length>24?'white-space:normal;min-width:120px;max-width:170px;line-height:1.25;vertical-align:bottom;':'white-space:nowrap;'}">${esc(c)}</th>`).join('')}${ro?'':'<th></th>'}</tr>`;
+  // Simon, 16 December 2026: "the rows are regularised no in bubbles and look slim with a 10 row limit ... this needs to be
+  // seen but it is not the star of the page". Flat ruled rows of one height, each entry on one line (the whole of it on
+  // hover and in its cell editor), the first 10 people then Show all. Expired is marked as the sign-off register marks it.
+  const nm=p=>`${esc(p.lastName)}${p.lastName&&p.firstName?', ':''}${esc(p.firstName)}`;
+  const head=`<tr><th class="trn-nm">Name</th>${courses.map(c=>`<th title="${esc(c)}"><span class="trn-hv">${esc(c)}</span></th>`).join('')}${ro?'':'<th class="trn-act"></th>'}</tr>`;
   const body=people.map(p=>`<tr>
-    <td style="padding:5px 8px;font-weight:600;white-space:nowrap;position:sticky;left:0;background:var(--surface);">${esc(p.lastName)}${p.lastName&&p.firstName?', ':''}${esc(p.firstName)}${p.badge?` <span style="font-weight:400;color:var(--text-muted);font-size:11px;">${esc(p.badge)}</span>`:''}</td>
-    ${courses.map(c=>{ const rc=_tRagCell(p.cells[c]); const clk=ro?'':` data-pid="${esc(p.id)}" data-course="${esc(c)}" onclick="trainingEditCellEl(this)" style="cursor:pointer;`;
-      if(rc.rag==='none') return `<td style="text-align:center;color:var(--text-muted);${ro?'':'cursor:pointer;'}"${ro?'':` data-pid="${esc(p.id)}" data-course="${esc(c)}" onclick="trainingEditCellEl(this)"`} title="Add">-</td>`;
-      const fg=(rc.rag==='na')?'#374151':'#fff';
-      return `<td style="text-align:center;padding:4px;${ro?'':'cursor:pointer;'}"${ro?'':` data-pid="${esc(p.id)}" data-course="${esc(c)}" onclick="trainingEditCellEl(this)"`}><span title="${esc(c)} - ${esc(rc.title)}" style="display:inline-block;min-width:52px;padding:2px 6px;border-radius:5px;font-size:10.5px;font-weight:600;color:${fg};background:${_TRAGC[rc.rag]};">${esc(rc.label)}</span></td>`; }).join('')}
-    ${ro?'':`<td style="white-space:nowrap;"><button class="btn btn-ghost btn-xs no-print" title="Move to Left (offboard) - kept and archived" onclick="trainingOffboard('${esc(p.id)}')">→ Left</button><button class="btn btn-ghost btn-xs no-print" title="Delete permanently" onclick="trainingDeletePerson('${esc(p.id)}')">${_ic('trash',13)}</button></td>`}
+    <td class="trn-nm" title="${nm(p)}${p.badge?(' '+esc(p.badge)):''}"><span class="trn-cv">${nm(p)}${p.badge?` <span class="trn-badge">${esc(p.badge)}</span>`:''}</span></td>
+    ${courses.map(c=>{ const rc=_tRagCell(p.cells[c]);
+      const ed=ro?'':` data-pid="${esc(p.id)}" data-course="${esc(c)}" onclick="trainingEditCellEl(this)"`;
+      return `<td class="${_TRNCLS[rc.rag]||''}${ro?'':' trn-ed'}" title="${esc(c)} - ${esc(rc.rag==='none'?(ro?'Not recorded':'Not recorded - click to add'):rc.title)}"${ed}><span class="trn-cv">${esc(rc.label)}</span></td>`; }).join('')}
+    ${ro?'':`<td class="trn-act"><button class="btn btn-ghost btn-xs no-print" title="Move to Left (offboard) - kept and archived" onclick="trainingOffboard('${esc(p.id)}')">→ Left</button><button class="btn btn-ghost btn-xs no-print" title="Delete permanently" onclick="trainingDeletePerson('${esc(p.id)}')">${_ic('trash',13)}</button></td>`}
   </tr>`).join('');
-  return `<div style="margin-top:14px;"><div style="font-weight:700;font-size:13px;margin-bottom:6px;">${esc(label)} <span style="font-weight:400;color:var(--text-muted);">(${people.length})</span></div>
-    <div style="overflow-x:auto;" data-keepscroll="trn-${String(sec.key).replace(/[^a-z0-9]+/gi,'-')}"><table style="border-collapse:collapse;font-size:12px;min-width:100%;"><thead style="color:var(--text-muted);text-transform:uppercase;letter-spacing:.02em;border-bottom:1.5px solid var(--border);">${head}</thead><tbody>${body}</tbody></table></div></div>`;
+  const sk=String(sec.key).replace(/[^a-z0-9]+/gi,'-'), all=_trnShowAll.has(sec.key), many=people.length>_TRN_ROWS;
+  const more=many?`<div class="trn-more no-print">${all?`All ${people.length} shown`:`The first ${_TRN_ROWS} of ${people.length} shown`} · <button type="button" class="trn-morebtn" onclick="trnShowAll('${esc(sec.key)}',${all?'false':'true'})">${all?`Show the first ${_TRN_ROWS}`:`Show all ${people.length}`}</button></div>`:'';
+  return `<div class="trn-sec"><div class="trn-sech">${esc(label)} <span>(${people.length})</span></div>
+    <div class="trn-tbox${many&&!all?' trn-lim':''}" data-keepscroll="trn-${sk}"><table class="trn-mx"><thead>${head}</thead><tbody>${body}</tbody></table></div>${more}</div>`;
 }
+// how each entry reads in the matrix: words, not bubbles
+const _TRNCLS={red:'trn-v-exp',amber:'trn-v-amb',green:'trn-v-grn',blue:'trn-v-blu',na:'trn-v-na',grey:'',none:'trn-v-none'};
+const _TRN_ROWS=10;
+const _trnShowAll=new Set();   // sections opened to every row; for this visit only, not saved
+function trnShowAll(key, on){ if(on) _trnShowAll.add(key); else _trnShowAll.delete(key); try{ _keepScroll(renderMonitoring); }catch(e){ renderMonitoring(); } }
 function _trainingMatrixHTML(){
   const d=_trainingData(), ro=_roLocked();
   const onl=_tOnline(), impAttr=onl?'':' disabled title="Sign in to sync the spreadsheet"';
@@ -35524,7 +35633,7 @@ function _trainingMatrixHTML(){
   return `<div class="card" id="trnMatrixCard"${dropAttr}>
     <div class="card-band"><h3><span class="dot">●</span> Training matrix</h3><span class="badge badge-muted">${nActive} staff${nLeft?(' · '+nLeft+' left'):''}${nExp?(' · '+nExp+' expired'):''}${nSoon?(' · '+nSoon+' expiring'):''}</span></div>
     <div class="card-body">
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;">Dates traffic-light by expiry (<span style="color:${_TRAGC.red};font-weight:700;">expired</span> · <span style="color:${_TRAGC.amber};font-weight:700;">≤60 days</span> · <span style="color:${_TRAGC.green};font-weight:700;">in date</span>); other entries show as written. ${ro?'':'Click any cell to update it.'} Expired / expiring raise actions in the plan.</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;">Dates by expiry (<span class="trn-v-exp" style="padding:0 4px;">expired</span> · <span class="trn-v-amb" style="padding:0 4px;">within 60 days</span> · <span class="trn-v-grn">in date</span>); other entries show as written - hover over one to read all of it. ${ro?'':'Click any cell to update it.'} Expired / expiring raise actions in the plan.</div>
       ${secTbls}${leftHTML}${toolbar}${dropBox}
     </div></div>`;
 }

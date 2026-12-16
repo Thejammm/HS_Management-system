@@ -88,7 +88,8 @@ const wiz = () => page.evaluate(() => { const ov = document.getElementById('xlsx
   two: ov.querySelector('#_twTwo') ? ov.querySelector('#_twTwo').checked : null,
   cols: [...ov.querySelectorAll('select[data-col]')].map(s => s.closest('tr').children[0].innerText.trim() + '=' + s.value), samples: [...ov.querySelectorAll('select[data-col]')].map(s => s.closest('tr').children[2].innerText.trim()) }; });
 const step2 = async () => { await page.waitForSelector('#xlsxMapOv #_mwGo', { timeout: 10000 }); await wait(page, 250); };
-const matrix = () => page.evaluate(() => ({ people: S.trainingData.people.length, tables: [...document.querySelectorAll('#tab-monitoring [data-keepscroll^="trn-"]')].map(d => ({ label: d.previousElementSibling.innerText.replace(/\s+/g, ' ').trim(), heads: [...d.querySelectorAll('thead th')].map(t => t.innerText.trim()).filter(Boolean), names: [...d.querySelectorAll('tbody tr td:first-child')].map(t => t.innerText.trim()) })) }));
+// the tab's heading as written: since the slim matrix (Simon, 16 December 2026) it shows in the uppercase label style
+const matrix = () => page.evaluate(() => ({ people: S.trainingData.people.length, tables: [...document.querySelectorAll('#tab-monitoring [data-keepscroll^="trn-"]')].map(d => ({ label: d.previousElementSibling.textContent.replace(/\s+/g, ' ').trim(), heads: [...d.querySelectorAll('thead th')].map(t => t.innerText.trim()).filter(Boolean), names: [...d.querySelectorAll('tbody tr td:first-child')].map(t => t.innerText.trim()) })) }));
 
 await seed(page, { company: { tradingName: 'Testing Client Ltd' } }, 'monitoring:training');
 await bridge();

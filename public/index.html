@@ -4247,17 +4247,17 @@ body.subj-on #subjBar.on{ display:block; margin:-10px 0 18px; }
     <!-- Risk assessment register (moved here from Assurance records so staff
          logins can read it - the Documents tab is in the employee view) -->
     <div class="card no-print" style="margin:26px 0 16px;" id="raRegTools" data-sub="ra">
-      <div class="card-band"><h3><span class="dot">●</span> Risk assessment register</h3>
+      <div class="card-band"><h3><span class="dot">●</span> Risk assessment and method statement register</h3>
         <span class="badge badge-muted" id="raRegBadge"></span>
       </div>
       <div class="card-body">
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">
-          A register of this client's risk assessments and RAMS, with where each PDF lives. The client's folder stays the master: drag the folder (or its files) below and the register indexes itself from the file names and dates - drag it again any time to refresh. Nothing is uploaded; the app records names, paths and dates only.
+          A register of this client's risk assessments and RAMS, with where each file lives. The client's folder stays the master: drag the folder (or its files) below and each assessment is opened on this computer and its own reference, date and area are read from it - drag it again any time to refresh. Nothing is uploaded; the app records the names, paths and what it read.
         </div>
         <div id="raDropZone" class="no-print" ondragover="event.preventDefault();this.style.borderColor='var(--accent)';this.style.background='var(--muted-bg)';" ondragleave="this.style.borderColor='var(--border)';this.style.background='transparent';" ondrop="raHandleDrop(event)"
              style="border:2px dashed var(--border);border-radius:10px;padding:18px;text-align:center;margin-bottom:12px;cursor:pointer;" onclick="document.getElementById('raFilePick').click()">
           <div style="font-weight:700;font-size:14px;">Drag the client's risk assessment folder (or files) here</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">…or click to choose files · re-dragging refreshes the index · PDF, Word and Excel files are read; other files are skipped</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">…or click to choose files · re-dragging refreshes the index · PDF and Word files are read for their reference, date and area; Excel and older Word files are listed by name; other files are skipped</div>
           <div id="raSyncNote" style="font-size:11.5px;color:var(--text-muted);margin-top:6px;"></div>
         </div>
         <input type="file" id="raFilePick" multiple style="display:none;" onchange="raHandleFilePick(this)">
@@ -16604,7 +16604,7 @@ function renderReports(){
       icon:svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
       desc:'The combined consultant record (HSG65: Plan-Do-Check-Act): where the client is, the full action plan, the delivered/accepted history, plus rating, feedback and suggestions.',
       tags:['HSG65','Action plan','Feedback'] },
-    { title:'Risk Assessment Register', accent:'#0EA5E9', tint:'#E0F2FE', fn:'downloadRaRegisterReport()', meta:raRegMeta,
+    { title:'Risk Assessment and Method Statement Register', accent:'#0EA5E9', tint:'#E0F2FE', fn:'downloadRaRegisterReport()', meta:raRegMeta,
       icon:svg('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M9 11h2"/>'),
       desc:'The client’s register of risk assessments and RAMS: reference, dates, review status and where each PDF is filed. Print or send it as one document.',
       tags:['Register','Document links','Review status'] },
@@ -17628,7 +17628,7 @@ function _binPush(kind, label, obj, where, note){
   return e;
 }
 const _BIN_KIND={ risk:'Risk', reqline:'Legal duty line', reqsection:'Duty heading', document:'Document',
-  link:'Linked evidence', raentry:'Risk assessment register entry', incident:'Incident', decision:'Decision',
+  link:'Linked evidence', raentry:'Risk assessment and method statement register entry', incident:'Incident', decision:'Decision',
   siteinsp:'Site inspection', unit:'Business unit', assurance:'Assurance measure', cpd:'CPD item',
   membership:'Membership', toolbox:'Toolbox talk', ohrecord:'Health surveillance record',
   supplier:'Supply chain partner', building:'Building safety job', briefing:'Briefing record', minutes:'Meeting minutes', record:'Record' };
@@ -23780,7 +23780,7 @@ const REPORT_DOCS = [
   { key:'completedActions', title:'Completed Actions',            code:'CA'  },
   { key:'actionArchive',    title:'Action Archive',               code:'AA'  },
   { key:'managementSystem', title:'Legal Duties Assessment', code:'MS'  },
-  { key:'raRegister',       title:'Risk Assessment Register',     code:'RAR' },
+  { key:'raRegister',       title:'Risk Assessment and Method Statement Register', code:'RAR' },
   { key:'riskAcceptance',   title:'Risk Acceptance Register',     code:'RAC' },
   { key:'audit',            title:'Health & Safety Audit',        code:'AUD' },
   { key:'assuranceMonthly', title:'Monthly Assurance Report',     code:'MAR' },
@@ -27120,13 +27120,30 @@ function remFromAction(rid, aid){
   showToast('Now a note on the risk - only you see it, and it does not hold the risk open','success',5000);
   _maybeRescore(r.id);
 }
-// A note goes back on the plan as a new open action, under its old control if that is still there.
+// A note goes back on the plan. One that was an action is restored as that action, exactly as it was (Simon,
+// 16 December 2026: "i made a mistake and it needs to be put back"): its words, owner, date, status, control and
+// history, and the restore on its trail. A note written as a note becomes a new open action, under its old
+// control if that is still there.
 function remToAction(rid, nid){
   if(_blockIfReadOnly() || !_remShow()) return;
   const r=_remRisk(rid); if(!r) return;
   const k=_remNotes(r).findIndex(n=>n && n.id===nid); if(k<0) return;
   const n=r.remNotes[k];
   if(!Array.isArray(r.actions)) r.actions=[];
+  if(n.fromAction && typeof n.fromAction==='object'){
+    const a=JSON.parse(JSON.stringify(n.fromAction));
+    if(!a.id || r.actions.some(x=>x && x.id===a.id)) a.id='act_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    if(a.forCtl && !_riskCtlRows(r).some(c=>c.id===a.forCtl)) delete a.forCtl;      // its control has gone since: it comes back on its own
+    r.actions.push(a);
+    _logAdd(a,'comment','Restored from a note - put back as it was');
+    r.remNotes.splice(k,1);
+    _logAdd(r,'comment','Note restored as the action it was: '+String(a.desc||n.text||'').slice(0,160));
+    _stamp(a,'updated'); _stamp(r,'updated'); saveData();
+    try{ _refreshActionViews(); }catch(e){}
+    _remRefresh();
+    showToast('✓ Restored - the action is back on the plan as it was','success');
+    return;
+  }
   const a={ id:'act_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), desc:String(n.text||'').slice(0,240), owner:String(n.who||''), due:'', status:'Not started', priority:_suggestPriority(r) };
   const was=n.fromAction && n.fromAction.forCtl; if(was && _riskCtlRows(r).some(c=>c.id===was)) a.forCtl=was;
   _stamp(a,'created'); r.actions.push(a); r.raised=(r.raised||0)+1;
@@ -27166,12 +27183,19 @@ function _remBlockHTML(r, where){
   const rows=list.map(n=>'<div class="rem-row">'
     +(ro?'':'<input type="checkbox" aria-label="Done" title="Done - clears the note" onchange="remDone('+q(r.id)+','+q(n.id)+',this.checked)">')
     +'<div class="rem-t"><div>'+esc(n.text||'')+'</div><div class="rem-m">'+[n.who?esc(n.who):'', 'Noted '+esc(fmtDate(String(n.createdAt||'').slice(0,10)))].filter(Boolean).join(' · ')+'</div></div>'
-    +(ro?'':'<button type="button" class="btn btn-ghost btn-xs" onclick="remToAction('+q(r.id)+','+q(n.id)+')" title="Puts this back on the plan as an open action">Make this an action</button>')+'</div>').join('');
+    +(ro?'':_remBackBtnHTML(r, n))+'</div>').join('');
   const add=ro?'':('<div class="rem-add"><input type="text" id="remT-'+where+'-'+String(r.id).replace(/[^a-z0-9_]/gi,'')+'" placeholder="Add a note" onkeydown="if(event.key===\'Enter\'){event.preventDefault();remAdd('+q(r.id)+','+q(where)+');}">'
     +'<input type="text" id="remW-'+where+'-'+String(r.id).replace(/[^a-z0-9_]/gi,'')+'" list="ownPeople" placeholder="Who (optional)">'
     +'<button type="button" class="btn btn-outline btn-xs" onclick="remAdd('+q(r.id)+','+q(where)+')">Add a note</button></div>');
   return '<div class="rem-box no-print"><div class="rem-h">Notes (only you see these)</div>'
     +(rows || '<div class="rem-none">No open notes on this risk.</div>')+add+'</div>';
+}
+// A note's way back to the plan: Restore for one that was an action, Make this an action for one written as a note
+function _remBackBtnHTML(r, n){
+  const q=s=>'\''+String(s).replace(/[^a-z0-9_]/gi,'')+'\'';
+  return (n && n.fromAction)
+    ? '<button type="button" class="btn btn-outline btn-xs" onclick="remToAction('+q(r.id)+','+q(n.id)+')" title="This was an action before it was made a note: puts it back on the plan exactly as it was - its owner, date, status and history">Restore the action</button>'
+    : '<button type="button" class="btn btn-ghost btn-xs" onclick="remToAction('+q(r.id)+','+q(n.id)+')" title="Puts this back on the plan as an open action">Make this an action</button>';
 }
 // Every open note across the profile, for Triage - so none is lost when its risk closes.
 function _renderTriageNotes(){
@@ -27183,12 +27207,13 @@ function _renderTriageNotes(){
   el.innerHTML='<div class="card" style="margin-bottom:16px;"><div class="card-band"><h3><span class="dot">●</span> Risk notes</h3><span class="badge badge-muted">'+rows.length+'</span></div><div class="card-body">'
     +'<div style="font-size:12.5px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">Reminders noted on the risks. A note does not hold a risk open, so it stays here until you tick it done. Only you see these. Consultant only.</div>'
     +(rows.length
-      ? ('<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="width:44px;padding:4px 8px;">Done</th><th style="text-align:left;padding:4px 8px;">Risk</th><th style="text-align:left;padding:4px 8px;">Note</th><th style="text-align:left;padding:4px 8px;">Who</th><th style="text-align:left;padding:4px 8px;">Written</th></tr></thead><tbody>'
+      ? ('<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="width:44px;padding:4px 8px;">Done</th><th style="text-align:left;padding:4px 8px;">Risk</th><th style="text-align:left;padding:4px 8px;">Note</th><th style="text-align:left;padding:4px 8px;">Who</th><th style="text-align:left;padding:4px 8px;">Written</th>'+(ro?'':'<th style="padding:4px 8px;"></th>')+'</tr></thead><tbody>'
         +rows.map(z=>'<tr><td style="'+td+'text-align:center;">'+(ro?'':'<input type="checkbox" aria-label="Done" onchange="remDone('+q(z.r.id)+','+q(z.n.id)+',this.checked)">')+'</td>'
           +'<td style="'+td+'"><button type="button" class="t5-link" onclick="_gotoRisk('+q(z.r.id)+')">'+esc(((_riskRefOf(z.r)?(_riskRefOf(z.r)+' '):'')+_riskShort(z.r)))+'</button></td>'
           +'<td style="'+td+'">'+esc(z.n.text||'')+'</td>'
           +'<td style="'+td+'">'+(z.n.who?esc(z.n.who):'<span class="slt-muted">not named</span>')+'</td>'
-          +'<td style="'+td+'white-space:nowrap;">'+esc(fmtDate(String(z.n.createdAt||'').slice(0,10)))+'</td></tr>').join('')
+          +'<td style="'+td+'white-space:nowrap;">'+esc(fmtDate(String(z.n.createdAt||'').slice(0,10)))+'</td>'
+          +(ro?'':('<td style="'+td+'text-align:right;white-space:nowrap;">'+_remBackBtnHTML(z.r, z.n)+'</td>'))+'</tr>').join('')
         +'</tbody></table>')
       : '<div class="slt-muted">No open notes on any risk.</div>')
     +'</div></div>';
@@ -28029,7 +28054,7 @@ const SUBJECTS=[
   { k:'checks', n:'Checks and inspections', ic:'checks', badge:'badgeSiteInsp', d:'Statutory checks, inspections, process assurance, the supply chain and building safety.', tabs:[['Statutory checks','monitoring','statutory'],['Process assurance','siteinsp'],['Inspections','monthly','insp','linked'],['Inspection reports','documents','insr'],['Supply chain','monitoring','supply'],['Building safety','monitoring','bs']] },
   { k:'incidents', n:'Incidents', ic:'incident', d:'The incident register, the monthly figures and the indicators.', tabs:[['Incident register','monitoring','incidents'],['Monthly figures','monitoring','figures'],['Indicators','monitoring','indicators']] },
   { k:'people', n:'People and training', ic:'people', d:'Sign-offs, training, toolbox talks, CPD and health surveillance.', tabs:[['Sign-off register','signoff'],['Training matrix','monitoring','training'],['Training records','documents','trn'],['Toolbox talks','toolbox'],['CPD library','cpd'],['Health surveillance','monitoring','oh']] },
-  { k:'docs', n:'Documents', ic:'doc', d:'The document register and the risk assessment register.', tabs:[['Document register','documents','docs'],['Risk assessment register','documents','ra']] },
+  { k:'docs', n:'Documents', ic:'doc', d:'The document register and the risk assessment and method statement register.', tabs:[['Document register','documents','docs'],['Risk assessment and method statement register','documents','ra']] },
   { k:'company', n:'The company', ic:'company', d:'Who they are, what the discovery questions found and how they work now.', tabs:[['Company setup','company'],['Discovery questions','risk','discovery'],['How we work now','works']] },
   { k:'accred', n:'Accreditation', ic:'accred', d:'The accreditation journey, the evidence register and the certificates held.', tabs:[['Accreditation','cas','accred'],['Evidence register','documents','evidence'],['Certificates held','cas','certs']] },
   { k:'reports', n:'Reports', ic:'reports', d:'Every report and PDF.', tabs:[['All reports','reports']] },
@@ -33580,12 +33605,12 @@ function renderRaRegister(){
   const badge = document.getElementById('raRegBadge');
   if(badge){
     const overdue = list.filter(e=>_raRegStatus(e).key==='overdue').length;
-    badge.textContent = list.length ? (list.length + (list.length===1?' assessment':' assessments') + (overdue?(' · '+overdue+' review overdue'):'')) : '';
+    badge.textContent = list.length ? (list.length + (list.length===1?' document':' documents') + (overdue?(' · '+overdue+' review overdue'):'')) : '';
   }
   const ro = _roLocked() || emp;
   const empHead = emp ? `<div class="card" style="margin:26px 0 12px;">
-      <div class="card-band"><h3><span class="dot">●</span> Risk assessment register</h3><span class="badge badge-muted">${list.length?(list.length+(list.length===1?' assessment':' assessments')):''}</span></div>
-      <div class="card-body" style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">The company's risk assessments and where each one lives. Click <b>Open</b> to view a linked file, or <b>Copy</b> and paste the location into File Explorer to open it on your system.</div>
+      <div class="card-band"><h3><span class="dot">●</span> Risk assessment and method statement register</h3><span class="badge badge-muted">${list.length?(list.length+(list.length===1?' document':' documents')):''}</span></div>
+      <div class="card-body" style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">The company's risk assessments and method statements, and where each one lives. Click <b>Open</b> to view a linked file, or <b>Copy</b> and paste the location into File Explorer to open it on your system.</div>
     </div>` : '';
   // Folder-index panel state (path box + last-sync note live outside this container)
   const fldEl=document.getElementById('raFolderPath');
@@ -33622,7 +33647,7 @@ function renderRaRegister(){
       ${e.riskId?`<div style="margin:2px 0 6px;"><button type="button" class="btn btn-ghost btn-xs no-print" onclick="_gotoRisk('${e.riskId}')" title="Open the risk this assessment started from">From the risk profile: ${esc(_psoRiskName(e.riskId)||'risk')} \u2192</button></div>`:''}
       ${(e.notes||e.riskId)?`<div class="rar-fld" style="margin-bottom:6px;"><label>Starting point</label><textarea rows="7" style="width:100%;font-size:12px;line-height:1.4;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:inherit;resize:vertical;" oninput="updateRaRegField('${e.id}','notes',this.value)"${ro?' disabled':''}>${esc(e.notes||'')}</textarea></div>`:''}
       <span class="rar-status rar-${st.key}">${st.label}</span>
-      ${e.missing?`<span class="rar-status rar-overdue" title="Not seen the last time the folder was indexed - it may have been renamed, moved or deleted. Fix the entry or remove it; indexing never deletes rows for you.">⚠ Not in last folder index</span>`:(e.indexed?`<span class="rar-status rar-ok" style="opacity:.7;" title="Indexed from the client's folder - re-drag the folder any time to refresh">folder-indexed</span>`:'')}
+      ${e.missing?`<span class="rar-status rar-overdue" title="Not seen the last time the folder was indexed - it may have been renamed, moved or deleted. Fix the entry or remove it; indexing never deletes rows for you.">⚠ Not in last folder index</span>`:(e.indexed?_raReadPill(e):'')}
       <div class="rar-loc">
         <label>PDF location</label>
         <div class="rar-loc-row">
@@ -33769,7 +33794,7 @@ function raHandleFilePick(inp){
     let rel=f.webkitRelativePath||f.name;
     if(f.webkitRelativePath){ hadDir=true; const parts=rel.split('/'); rel=(parts.length>1?parts.slice(1):parts).join('\\'); }
     else rel=f.name;
-    return { name:f.name, rel, mtime:f.lastModified };
+    return { name:f.name, rel, mtime:f.lastModified, file:f };
   });
   inp.value='';
   _raSyncFiles(files, hadDir);
@@ -33777,7 +33802,7 @@ function raHandleFilePick(inp){
 // authoritative = a whole FOLDER was dropped/picked: its contents are the full
 // truth, so indexed rows whose file was not seen get flagged. Loose files are
 // additive only - they never flag anything as missing.
-function _raSyncFiles(all, authoritative){
+async function _raSyncFiles(all, authoritative){
   const files=all.filter(f=>_RA_FILE_EXT.test(f.name) && !/^(~\$|\.)|^(thumbs\.db|desktop\.ini)$/i.test(f.name));
   const skipped=all.length-files.length;
   if(!files.length){ showToast('No PDF / Word / Excel files found in that drop'+(skipped?(' ('+skipped+' other files skipped)'):''),'info'); return; }
@@ -33789,21 +33814,43 @@ function _raSyncFiles(all, authoritative){
   const list=_raRegState();
   const byName=new Map();
   list.forEach(e=>{ const bn=norm((e.location||'').split(/[\\\/]/).pop()); if(bn) byName.set(bn,e); });
-  let added=0, refreshed=0;
+  let added=0, refreshed=0, read=0, notRead=0;
   const seen=new Set();
-  files.forEach(f=>{
-    const key=norm(f.name); seen.add(key);
+  const note=document.getElementById('raSyncNote');
+  for(let i=0;i<files.length;i++){
+    const f=files[i], key=norm(f.name); seen.add(key);
     const mdate=f.mtime?new Date(f.mtime).toISOString().slice(0,10):'';
-    const ex=byName.get(key);
-    if(ex){
-      ex.location=compose(f.rel);
-      if(mdate && mdate>(ex.date||'')) ex.date=mdate;   // file was re-saved → newer assessed date
-      ex.indexed=true; delete ex.missing; refreshed++;
+    let e=byName.get(key); const fresh=!e;
+    if(e){
+      e.location=compose(f.rel);
+      if(mdate && !(e.doc && e.doc.date) && mdate>(e.date||'')) e.date=mdate;   // file was re-saved → newer assessed date, unless the document gives its own
+      e.indexed=true; delete e.missing; refreshed++;
     } else {
       const t=_raTitleFromFilename(f.name);
-      list.push({ id:'rar_'+Math.random().toString(36).slice(2,9), title:t.title, ref:t.ref, area:'', date:mdate, reviewDate:'', location:compose(f.rel), notes:'', indexed:true });
-      added++;
+      e={ id:'rar_'+Math.random().toString(36).slice(2,9), title:t.title, ref:t.ref, area:'', date:mdate, reviewDate:'', location:compose(f.rel), notes:'', indexed:true };
+      list.push(e); byName.set(key,e); added++;
     }
+    // read when new, when the file has changed since, or when it could not be read last time
+    const changed=!!(f.mtime && e.mtime && f.mtime!==e.mtime);
+    if(f.file && (fresh || changed || e.read!=='ok')){
+      if(note) note.textContent='Reading '+(i+1)+' of '+files.length+' - '+f.name;
+      const r=await _raReadFacts(f.file);
+      if(r.read==='ok'){
+        e.read='ok'; e.note=''; e.doc=r.facts; read++;
+        if(r.facts.ref) e.ref=r.facts.ref;
+        if(r.facts.date) e.date=r.facts.date;
+        if(r.facts.area) e.area=r.facts.area;
+      }
+      else if(e.read==='ok' && e.doc){ e.note='Kept from the last read: '+r.note; notRead++; }   // never wipe a good read for a failed re-read
+      else { e.read=r.read; e.note=r.note; if(r.read==='unread' || r.read==='failed') notRead++; }
+    }
+    if(f.mtime) e.mtime=f.mtime;
+  }
+  // a method statement names its risk assessment and prints no location: it takes that assessment's area
+  list.forEach(e=>{
+    if(!e || e.read!=='ok' || !e.doc || e.doc.kind!=='ms' || e.doc.area || String(e.area||'').trim() || !String(e.ref||'').trim()) return;
+    const k=_rsRaRefKey(e.ref), ra=list.find(x=>x && x!==e && x.doc && x.doc.area && x.doc.kind!=='ms' && _rsRaRefKey(x.ref)===k);
+    if(ra) e.area=ra.doc.area;
   });
   let missing=0;
   if(authoritative){
@@ -33811,7 +33858,105 @@ function _raSyncFiles(all, authoritative){
   }
   _raFolderState().lastSync=new Date().toISOString().slice(0,10);
   saveData(); _keepScroll(renderRaRegister);
-  showToast('✓ '+(authoritative?'Folder indexed':'Files added')+' - '+added+' added, '+refreshed+' refreshed'+(missing?(', '+missing+' no longer seen (flagged, not removed)'):'')+(skipped?(' · '+skipped+' non-document files skipped'):''),'success');
+  showToast('✓ '+(authoritative?'Folder indexed':'Files added')+' - '+added+' added, '+refreshed+' refreshed'+(read?(', '+read+' read for their reference, date and area'):'')
+    +(notRead?(', '+notRead+' could not be read'):'')+(missing?(', '+missing+' no longer seen (flagged, not removed)'):'')+(skipped?(' · '+skipped+' non-document files skipped'):''), notRead?'info':'success');
+}
+// ── Reading the assessments themselves (Simon, 16 December 2026: "look into why the tiles dont pull the ref, date
+//    or area in from the actual assessments"). The folder index used to take the title and reference from the file
+//    name and the date from when the file was last saved, and never the area. Now each PDF or Word file is opened on
+//    this computer (nothing is uploaded) and its own reference, date and location are read. An OpRAMS assessment
+//    prints them as labelled boxes on its first page; another layout is found by the same labels, boxed or written
+//    "Ref: ...". A method statement prints no location, so it takes the area of the risk assessment it names. ──
+const _RA_LAB={
+  ref:['riskassessmentreference','assessmentreference','rareference','reference','referenceno','referencenumber','ref','refno','documentreference','docref','raref','rarefguidance','ramsref','ramsreference'],
+  date:['date','assessmentdate','dateofassessment','dateassessed','datecompleted','dateofissue','issuedate','dateissued'],
+  area:['location','area','site','areasite','arealocation','sitelocation','locationsite','workarea','department']
+};
+// other labels a value is never taken from ("RA REF &" sits over "GUIDANCE" in OpRAMS's box)
+const _RA_OTHER_LAB=['guidance','reviewdate','nextreview','nextreviewdate','reviewdue','dateofreview','assessor','assessedby','preparedby','producedby',
+  'projectname','project','taskactivity','task','activity','title','methodstatementtitle','client','company','approvedby','signature','signed','name','position','page'];
+function _raLabKey(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function _raLabField(k){ return Object.keys(_RA_LAB).find(f=>_RA_LAB[f].indexOf(k)>=0)||''; }
+function _raIsLab(s){ const k=_raLabKey(s); return !!k && (!!_raLabField(k) || _RA_OTHER_LAB.indexOf(k)>=0); }
+// "16 December 2026", "16th Dec 2026", "16/12/2026", "16.12.26" or "2026-12-16" -> "2026-12-16"; anything else ''
+function _raDateOf(s){
+  const v=String(s||'').trim().replace(/(\d)(st|nd|rd|th)\b/i,'$1'); if(!v || v.length>32) return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/);
+  if(m){ const d=+m[1], mo=+m[2], y=m[3].length===2?2000+(+m[3]):+m[3];
+    const dt=new Date(y, mo-1, d);      // a real day: not 31/02
+    return (mo>=1 && mo<=12 && dt.getMonth()===mo-1 && dt.getDate()===d) ? (y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')) : ''; }
+  return /^\d{1,2}\s+[a-z]{3,9}\.?\s+\d{4}$/i.test(v) ? _insrDateKey(v) : '';
+}
+// The facts in a document's opening text: { ref, date, area, kind ('ra' | 'ms' | '') }
+function _raDocFacts(lines){
+  const L=(lines||[]).map(s=>String(s==null?'':s).replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,160);
+  const out={ ref:'', date:'', area:'', kind:'' };
+  const head=L.slice(0,14).map(_raLabKey);
+  out.kind=head.indexOf('methodstatement')>=0 ? 'ms' : (head.indexOf('riskassessment')>=0 ? 'ra' : '');
+  const ok={ ref:v=>(v.length<=40 && /\d/.test(v) && !_raDateOf(v)) ? v : '', date:v=>_raDateOf(v),
+    area:v=>(v.length<=80 && /[a-z]/i.test(v) && !_raDateOf(v)) ? v : '' };
+  for(let i=0;i<L.length;i++){
+    const m=L[i].match(/^([A-Za-z][A-Za-z .\/&]{0,40}?)\s*[:–—-]\s*(\S.*)$/);
+    if(m){ const f=_raLabField(_raLabKey(m[1])); if(f && !out[f]){ const v=ok[f](m[2].trim()); if(v){ out[f]=v; continue; } } }
+    const f=_raLabField(_raLabKey(L[i])); if(!f || out[f]) continue;
+    // a label printed letter-spaced can arrive in pieces ("R A", "R E F", "&", "G U I D A N C E"): step over other labels and bare punctuation
+    let j=i+1; while(j<L.length && j<=i+3 && (_raIsLab(L[j]) || !_raLabKey(L[j]))) j++;
+    if(j<L.length && j<=i+3){ const v=ok[f](L[j]); if(v) out[f]=v; }
+  }
+  return out;
+}
+// A Word (.docx) file's paragraphs, unzipped here with the browser's own inflater; null if it cannot be opened
+async function _raDocxParas(buf){
+  const u=new Uint8Array(buf), dv=new DataView(u.buffer, u.byteOffset, u.byteLength);
+  let eo=-1; for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--){ if(dv.getUint32(i,true)===0x06054b50){ eo=i; break; } }
+  if(eo<0) return null;
+  const n=dv.getUint16(eo+10,true); let p=dv.getUint32(eo+16,true);
+  for(let k=0;k<n;k++){
+    if(p+46>u.length || dv.getUint32(p,true)!==0x02014b50) return null;
+    const meth=dv.getUint16(p+10,true), csz=dv.getUint32(p+20,true), fl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.subarray(p+46,p+46+fl));
+    if(name==='word/document.xml'){
+      const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true), raw=u.subarray(start,start+csz);
+      let xml;
+      if(meth===0) xml=new TextDecoder().decode(raw);
+      else if(meth===8) xml=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      else return null;
+      return xml.split(/<\/w:p>/).map(par=>par.replace(/<w:tab\/>/g,' ').replace(/<w:br\/>/g,' ').replace(/<[^>]+>/g,'')
+        .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()).filter(Boolean);
+    }
+    p+=46+fl+xl+cl;
+  }
+  return null;
+}
+// One file read: { read:'ok', facts } or { read:'listed'|'other'|'unread'|'failed', note }
+async function _raReadFacts(file){
+  const nm=String((file&&file.name)||'');
+  if(file.size>25*1024*1024) return { read:'listed', note:'Listed by name: over 25 MB, too large to read here' };
+  let lines=null;
+  try{
+    if(/\.pdf$/i.test(nm)){
+      let lib; try{ lib=await _loadPdfReader(); }
+      catch(e){ return { read:'unread', note:'Not read: the PDF reader needs the internet. Drag the folder again when online' }; }
+      const doc=await lib.getDocument({ data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false }).promise;
+      lines=[];
+      for(let i=1;i<=Math.min(2,doc.numPages);i++){ const tc=await (await doc.getPage(i)).getTextContent(); tc.items.forEach(it=>{ const s=String(it.str||'').replace(/\s+/g,' ').trim(); if(s) lines.push(s); }); }
+      try{ await doc.destroy(); }catch(e){}
+    } else if(/\.docx$/i.test(nm)){
+      if(typeof DecompressionStream==='undefined') return { read:'listed', note:'Listed by name: this browser cannot open Word files' };
+      lines=await _raDocxParas(await file.arrayBuffer());
+      if(!lines) return { read:'failed', note:'Not read: the file may be damaged or password protected' };
+    } else return { read:'listed', note:'Listed by name: Excel and older Word (.doc) files are not read' };
+  }catch(e){ return { read:'failed', note:'Not read: the file may be damaged or password protected' }; }
+  const facts=_raDocFacts(lines);
+  if(!facts.ref && !facts.date && !facts.area) return { read:'other', note:'Listed by name: no reference, date or location found in it' };
+  return { read:'ok', facts };
+}
+// The tile's word on where its facts came from
+function _raReadPill(e){
+  if(e.read==='ok') return '<span class="rar-status rar-ok" style="opacity:.7;" title="'+esc('Indexed from the client\'s folder. The reference, date and area were read from the document itself'+(e.note?(' ('+e.note+')'):'')+'. Re-drag the folder any time to refresh.')+'">read from the file</span>';
+  if(e.read && e.note) return '<span class="rar-status rar-none">'+esc(e.note)+'</span>';
+  return '<span class="rar-status rar-ok" style="opacity:.7;" title="Indexed from the client\'s folder - re-drag the folder any time to refresh">folder-indexed</span>';
 }
 // ══════════════════════════════════════════════════════════════
 //  INSPECTION REPORTS FOLDER (Simon, 2026-09-29) - the RA register's
@@ -38533,7 +38678,7 @@ function suggestDocumentsFromApp(){
   add('Health & safety policy','policy builder', pd.reviewDate||'');
   if((co.elciInsurer||co.elciPolicy||co.elciRenewal)) add('Employers\' liability insurance certificate'+(co.elciInsurer?(' - '+co.elciInsurer):''),'company setup', co.elciRenewal||'');
   if((S.riskProfile||[]).length) add('Risk profile & register ('+S.riskProfile.length+' risks)','risk profile');
-  if((S.raRegister||[]).length) add('Risk assessment register ('+S.raRegister.length+' assessments indexed)','RA register');
+  if((S.raRegister||[]).length) add('Risk assessment and method statement register ('+S.raRegister.length+' documents indexed)','RA register');
   if((S.training||[]).length||((S.trainingData&&S.trainingData.people)||[]).length) add('Training matrix','training');
   if((S.incidents||[]).length) add('Incident register & investigations','incidents');
   if(((S.consultation&&S.consultation.briefings)||[]).length) add('Consultation & briefings record','sign-off tab');
@@ -39121,14 +39266,14 @@ function _psoLinkCandidates(pol){
     if(dup){ if(score>dup.score){ dup.score=score; dup.name=String(name||''); dup.from=from; } return; }
     out.push({ name:String(name||''), link:link, from:from, score:score }); };
   (S.documents||[]).forEach(d=>{ if(d) add(d.name, d.link, 'Documents register', _psoTitleScore(t, d.name)); });
-  (S.raRegister||[]).forEach(e=>{ if(e) add(e.title||e.ref, e.location, 'Risk assessment register', Math.max(_psoTitleScore(t, e.title), e.ref?_psoTitleScore(t, e.ref):0)); });
+  (S.raRegister||[]).forEach(e=>{ if(e) add(e.title||e.ref, e.location, 'Risk assessment and method statement register', Math.max(_psoTitleScore(t, e.title), e.ref?_psoTitleScore(t, e.ref):0)); });
   // a document filed when an action was closed out
   const acts=[]; (S.riskProfile||[]).forEach(r=>(r.actions||[]).forEach(a=>acts.push(a))); (S.actionPlan||[]).forEach(a=>acts.push(a));
   acts.forEach(a=>{ const e=_embedOf(a); if(e&&e.doc) add(e.doc.name, e.doc.path, 'close-out record', _psoTitleScore(t, e.doc.name)); });
   // the same document already on this register with its link
   (_psoState().policies||[]).forEach(o=>{ if(o&&o!==pol&&o.link) add(o.title, o.link, 'sign-off register', _psoTitleScore(t, o.title)); });
   // a risk assessment issued from a risk: that risk's RA register entry
-  if(pol.source&&pol.source.kind==='risk'){ const e=_raRegState().find(x=>x.riskId===pol.source.id); if(e) add(e.title, e.location, 'Risk assessment register', 100); }
+  if(pol.source&&pol.source.kind==='risk'){ const e=_raRegState().find(x=>x.riskId===pol.source.id); if(e) add(e.title, e.location, 'Risk assessment and method statement register', 100); }
   return out.sort((a,b)=>b.score-a.score);
 }
 // Filled in on its own only when the title is the same, or one contains the
@@ -42230,7 +42375,7 @@ function downloadDecisionsReport(){
   catch(e){ console.error('Decisions report failed:',e); showToast('Could not build the PDF - see console','error'); }
 }
 
-function downloadRaRegisterReport(){ try{ buildRaRegisterReportPDF(); showToast('✓ Risk assessment register created','success'); }catch(e){ console.error('RA register report failed',e); showToast('Could not build the register - see console','error'); } }
+function downloadRaRegisterReport(){ try{ buildRaRegisterReportPDF(); showToast('✓ Risk assessment and method statement register created','success'); }catch(e){ console.error('RA register report failed',e); showToast('Could not build the register - see console','error'); } }
 
 // ══════════════════════════════════════════════════════════════
 //  BUSINESS STATUS REPORT ("warts and all") - the whole position on one
@@ -42549,55 +42694,137 @@ function buildRiskAcceptanceRegisterPDF(){
   _pdfFooter(K, d, 'Risk Acceptance Register');
   doc.save('risk-acceptance-register-'+client.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.pdf');
 }
+// Risk Assessment Register report (Simon, 16 December 2026: "needs to be the same format as the new reports
+// (completed actions)"). The Completed actions layout: the opening line, a ruled counts strip, then a dark bar for
+// each area with its assessments under it in a ruled table, each marked In date, Due soon, Overdue or No review
+// date, and a key. The page, the document control and the footer are _mkPdf's. No red.
 function buildRaRegisterReportPDF(){
   const client=(_consultantView&&_consultantView.name)||(S.branding&&S.branding.name)||'Client';
   const d=_docFor('raRegister');
-  const list=(typeof _raRegState==='function')?_raRegState():(S.raRegister||[]);
-  const RED=[197,32,32], AMBER=[180,110,10], GREEN=[22,120,60], NAVY=[30,58,95], GREY=[110,110,110];
-  const K=_mkPdf('Risk Assessment Register', client, d, 'The register of risk assessments and RAMS held for this client, and where each document is filed.');
-  const { doc } = K;
-  const fd=(s)=> s ? new Date(s+(s.length===10?'T12:00:00':'')).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '-';
+  const list=(Array.isArray(S.raRegister)?S.raRegister:[]).filter(Boolean);      // reading never writes
+  const fd=s=>s ? new Date(String(s).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '';
+  const today=new Date().toISOString().slice(0,10);
+  const K=_mkPdf('Risk Assessment and Method Statement Register', client, d, 'As at '+fd(today));
+  const { doc, ML, RM, CW, st, A } = K, TOP=K.TOP, BOT=K.BOT-3.5;
+  const fileName='risk-assessment-register-'+client.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.pdf';
+  // the Completed actions report's own colours
+  const INK=[29,31,32], BAR=[61,61,61], BARL=[159,211,222], FRAME=[183,183,186], HAIR=[212,212,215], SEC=[95,97,99], WHITE=[255,255,255],
+    BARAMB=[251,211,141], BARSUB=[214,214,216], TINT=[255,248,230], AMBT=[138,90,0];
+  const OUT={ ok:{ t:'In date', f:[21,128,61], c:WHITE }, due:{ t:'Due soon', f:[251,211,141], c:INK }, overdue:{ t:'Overdue', f:[245,158,11], c:INK }, none:{ t:'No review date', f:[214,214,216], c:INK } };
+  const fill=c=>doc.setFillColor(c[0],c[1],c[2]), line=c=>doc.setDrawColor(c[0],c[1],c[2]), ink=c=>doc.setTextColor(c[0],c[1],c[2]);
+  const font=(b,s)=>{ doc.setFont('helvetica',b?'bold':'normal'); doc.setFontSize(s); };
+  const LH=s=>s*0.3528*1.3;
+  const wrap=(t,b,s,w)=>{ font(b,s); const L=doc.splitTextToSize(A(String(t==null?'':t)), w); return L.length?L:['']; };
+  const tw=(t,b,s)=>{ font(b,s); return doc.getTextWidth(A(String(t))); };
+  const caps=t=>String(t==null?'':t).toUpperCase();
+  const newPage=()=>{ doc.addPage(); st.y=TOP; };
+  const room=h=>{ if(st.y+h>BOT && st.y>TOP+0.5) newPage(); };
+  const capsRun=(parts,x,y,s,c)=>{ font(true,s); ink(c); let cx=x; parts.filter(Boolean).forEach((p,i)=>{ if(i){ fill(c); doc.rect(cx+1.1,y-s*0.3528*0.42,0.75,0.75,'F'); cx+=2.95; } const t=A(caps(p)); doc.text(t,cx,y); cx+=doc.getTextWidth(t); }); return cx; };
+  const block=(o,x,y,s)=>{ s=s||6.4; const t=A(caps(o.t)); font(true,s); const w=doc.getTextWidth(t)+3.2, h=s*0.3528+2.2; fill(o.f); doc.rect(x,y,w,h,'F'); ink(o.c); doc.text(t,x+1.6,y+h-1.25); return w; };
+  const stOf=e=>_raRegStatus(e).key;
+
+  // ── the opening line ──
+  wrap('The risk assessments and method statements held for this client, where each one is filed, and when each is next due for review.',false,9.5,CW)
+    .forEach(l=>{ font(false,9.5); ink(INK); doc.text(l,ML,st.y+3); st.y+=LH(9.5); });
+  st.y+=3;
   if(!list.length){
-    K.verdictBox('No risk assessments have been recorded in the register yet. Add them in the Assurance records tab.', GREY);
-    _pdfFooter(K, d, 'Risk Assessment Register');
-    doc.save('risk-assessment-register-'+client.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.pdf');
-    return;
+    room(14); line(FRAME); doc.setLineWidth(0.25); doc.rect(ML,st.y,CW,12,'S'); doc.setLineWidth(0.2);
+    font(true,10.5); ink(INK); doc.text(A('No risk assessments or method statements are on the register yet.'),ML+4,st.y+7.4); st.y+=16;
+    _pdfFooter(K, d, 'Risk Assessment and Method Statement Register'); doc.save(fileName); return;
   }
-  const stMap={ overdue:{t:'Overdue',c:RED}, due:{t:'Due soon',c:AMBER}, ok:{t:'In date',c:GREEN}, none:{t:'No date',c:GREY} };
-  const overdue=list.filter(e=>_raRegStatus(e).key==='overdue').length;
-  const due=list.filter(e=>_raRegStatus(e).key==='due').length;
-  const summary = list.length+' risk assessment'+(list.length!==1?'s':'')+' on file.'
-    + (overdue? ('  '+overdue+' review'+(overdue!==1?'s':'')+' overdue.') : '')
-    + (due? ('  '+due+' due within 30 days.') : '')
-    + ((!overdue&&!due)? '  All reviews in date.' : '');
-  K.verdictBox(summary, overdue?RED:(due?AMBER:GREEN));
-  K.section('Register', NAVY);
-  const cols=[
-    {header:'#',w:11},
-    {header:'RISK ASSESSMENT',w:40},
-    {header:'REF',w:14},
-    {header:'AREA',w:22},
-    {header:'ASSESSED',w:20},
-    {header:'REVIEW DUE',w:22},
-    {header:'STATUS',w:17},
-    {header:'DOCUMENT LOCATION',w:34}
-  ];
-  const rows=list.map((e,i)=>{
-    const sm=stMap[_raRegStatus(e).key]||stMap.none;
-    return [
-      String(i+1),
-      {text:e.title||'-', bold:true},
-      e.ref||'-',
-      e.area||'-',
-      fd(e.date),
-      {text:fd(e.reviewDate), color:sm.c},
-      {text:sm.t, color:sm.c, bold:true},
-      e.location||'-'
-    ];
+  // ── the counts ──
+  { const n={ ok:0, due:0, overdue:0, none:0 }; list.forEach(e=>{ n[stOf(e)]++; });
+    const cells=[[list.length,'On the register',INK],[n.ok,'In date',OUT.ok.f],[n.due,'Due within 30 days',AMBT],[n.overdue,'Review overdue',AMBT],[n.none,'No review date',SEC]];
+    const h=15, w=CW/cells.length; room(h+5); line(FRAME); doc.setLineWidth(0.25); doc.rect(ML,st.y,CW,h,'S'); doc.setLineWidth(0.2);
+    cells.forEach((c,i)=>{ const x=ML+i*w; if(i){ line(HAIR); doc.line(x,st.y,x,st.y+h); }
+      font(true,17); ink(c[2]); doc.text(String(c[0]),x+3.5,st.y+7.6); capsRun([c[1]],x+3.5,st.y+12.2,6.1,SEC); });
+    st.y+=h+5; }
+  // ── where the files are: the folder once, each file by its name under it ──
+  const base=String((S.raFolder&&S.raFolder.path)||'').trim().replace(/[\\\/]+$/,'');
+  const fileOf=e=>{ const loc=String(e.location||'').trim(); if(!loc) return ''; return (base && loc.toLowerCase().indexOf(base.toLowerCase()+'\\')===0) ? loc.slice(base.length+1) : loc; };
+  if(base){ room(7); const lw=capsRun(['Folder'],ML,st.y+3,6.2,SEC)-ML+3; const L=wrap(base,false,8.2,CW-lw); font(false,8.2); ink(INK); L.forEach((l,k)=>doc.text(l,ML+lw,st.y+3+k*LH(8.2))); st.y+=3+L.length*LH(8.2)+2.5; }
+
+  // ── the table: Ref, Assessment (its file under it), Assessed, Review due, Status ──
+  const COLS=[0.12,0.43,0.13,0.15,0.17].map(f=>f*CW), CX=COLS.reduce((a,w,i)=>{ a.push(i?a[i-1]+COLS[i-1]:ML); return a; },[]);
+  const HEADS=['Ref','Assessment','Assessed','Review due','Status'], PAD=1.8, FS=7.9, HH=6.2;
+  let segTop=0, cuts=[];
+  const tHead=()=>{ segTop=st.y; cuts=[]; HEADS.forEach((h,i)=>capsRun([h],CX[i]+PAD,st.y+4.1,6.2,SEC)); st.y+=HH; line(INK); doc.setLineWidth(0.35); doc.line(ML,st.y,RM,st.y); doc.setLineWidth(0.2); };
+  const tShut=()=>{ line(HAIR); cuts.slice(0,-1).forEach(cy=>doc.line(ML,cy,RM,cy)); CX.slice(1).forEach(cx=>doc.line(cx,segTop+HH,cx,st.y));
+    line(FRAME); doc.setLineWidth(0.25); doc.rect(ML,segTop,CW,st.y-segTop,'S'); doc.setLineWidth(0.2); };
+  // which kind each one is, only as the document itself says it (a risk assessment and its method statement share a ref and a title);
+  // never guessed from a file name, so a row never claims a kind its document did not
+  const kindOf=e=>(e.doc && (e.doc.kind==='ms' || e.doc.kind==='ra')) ? e.doc.kind : '';
+  const KIND={ ra:'Risk assessment', ms:'Method statement' };
+  const cellOf=e=>{
+    const k=stOf(e), file=fileOf(e), kd=KIND[kindOf(e)]||'';
+    const refL=wrap(String(e.ref||'').trim()||'-',true,FS,COLS[0]-2*PAD);
+    const tL=wrap(String(e.title||'').trim()||'(no title)',false,FS,COLS[1]-2*PAD);
+    const fL=wrap((kd?(kd+'  ·  '):'')+(file?('File: '+file):'No file location recorded'),false,6.6,COLS[1]-2*PAD);
+    const aL=wrap(e.date?fd(e.date):'-',false,FS,COLS[2]-2*PAD);
+    const rL=wrap(e.reviewDate?fd(e.reviewDate):'Not set',k==='overdue',FS,COLS[3]-2*PAD);
+    const h=Math.max(7.2, 2*PAD+Math.max(refL.length*LH(FS), tL.length*LH(FS)+0.6+fL.length*LH(6.6), aL.length*LH(FS), rL.length*LH(FS), 4.6));
+    return { e, k, refL, tL, fL, aL, rL, h };
+  };
+  const drawRow=m=>{ const y0=st.y;
+    if(m.k==='overdue'){ fill(TINT); doc.rect(ML,y0,CW,m.h,'F'); }
+    const base0=y0+PAD+FS*0.3528*0.95;
+    font(true,FS); ink(INK); m.refL.forEach((l,k)=>doc.text(l,CX[0]+PAD,base0+k*LH(FS)));
+    font(false,FS); ink(INK); m.tL.forEach((l,k)=>doc.text(l,CX[1]+PAD,base0+k*LH(FS)));
+    font(false,6.6); ink(SEC); m.fL.forEach((l,k)=>doc.text(l,CX[1]+PAD,base0+m.tL.length*LH(FS)+0.6+k*LH(6.6)));
+    font(false,FS); ink(INK); m.aL.forEach((l,k)=>doc.text(l,CX[2]+PAD,base0+k*LH(FS)));
+    font(m.k==='overdue',FS); ink(INK); m.rL.forEach((l,k)=>doc.text(l,CX[3]+PAD,base0+k*LH(FS)));
+    block(OUT[m.k]||OUT.none,CX[4]+PAD,y0+PAD-0.3);
+    st.y+=m.h; cuts.push(st.y); };
+
+  // ── an area's dark bar ──
+  const anyArea=list.some(e=>String(e.area||'').trim());
+  const barOf=(area, rows)=>{
+    const o=rows.filter(e=>stOf(e)==='overdue').length, du=rows.filter(e=>stOf(e)==='due').length, no=rows.filter(e=>stOf(e)==='none').length;
+    const lab=area ? ['Area'] : [];
+    const name=area || (anyArea ? 'Area not recorded' : 'Risk assessments and method statements');
+    const r1=rows.length+' on the register';
+    let r2='All in date', r2c=BARSUB;
+    if(o){ r2=o+' review'+(o!==1?'s':'')+' overdue'; r2c=BARAMB; } else if(du){ r2=du+' due within 30 days'; r2c=BARAMB; } else if(no){ r2=no+' with no review date'; }
+    const rw=Math.max(tw(r1,true,7.6), tw(r2,false,7.2)), nw=CW-6-rw-6;
+    const nameL=wrap(name,true,10.2,nw);
+    const h=Math.max(2.6+(lab.length?3.4:0)+nameL.length*LH(10.2)+1.6, 2.6+LH(7.6)+LH(7.2)+2.2);
+    return { name, lab, nameL, r1, r2, r2c, h };
+  };
+  const drawBar=b=>{ const y0=st.y; fill(BAR); doc.rect(ML,y0,CW,b.h,'F');
+    let y=y0+2.6; if(b.lab.length){ capsRun(b.lab,ML+3,y+2.2,6.3,BARL); y+=3.4; }
+    font(true,10.2); ink(WHITE); b.nameL.forEach((l,k)=>doc.text(l,ML+3,y+3.2+k*LH(10.2)));
+    font(true,7.6); ink(WHITE); doc.text(A(b.r1),RM-3,y0+2.6+2.9,{align:'right'});
+    font(false,7.2); ink(b.r2c); doc.text(A(b.r2),RM-3,y0+2.6+LH(7.6)+2.9,{align:'right'});
+    st.y+=b.h; };
+  const kicker=b=>{ capsRun(b.lab.concat([b.name.slice(0,70)+' (continued)']),ML,st.y+3,6.2,SEC); st.y+=5; };
+
+  // ── each area: its bar, then its assessments by reference, a risk assessment before the method statement of the same ref ──
+  const groups=new Map(); list.forEach(e=>{ const a=String(e.area||'').trim(); if(!groups.has(a)) groups.set(a,[]); groups.get(a).push(e); });
+  const keys=[...groups.keys()].sort((x,y)=>((x==='')-(y==='')) || x.localeCompare(y,undefined,{sensitivity:'base'}));
+  const ms=e=>kindOf(e)==='ms' ? 1 : 0;
+  const cmp=(x,y)=>{ const a=String(x.ref||'').trim(), b=String(y.ref||'').trim(); if(!!a!==!!b) return a?-1:1;
+    return a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}) || (ms(x)-ms(y)) || String(x.title||'').localeCompare(String(y.title||''),undefined,{numeric:true,sensitivity:'base'}); };
+  keys.forEach((k,gi)=>{
+    const rows=groups.get(k).slice().sort(cmp), b=barOf(k,rows), cells=rows.map(cellOf);
+    if(gi) st.y+=5;
+    room(b.h+HH+cells[0].h+1);
+    drawBar(b); tHead();
+    cells.forEach(m=>{ if(st.y+m.h>BOT){ tShut(); newPage(); kicker(b); tHead(); } drawRow(m); });
+    tShut();
   });
-  K.table(cols, rows, {headFill:NAVY, headText:[255,255,255]});
-  _pdfFooter(K, d, 'Risk Assessment Register');
-  doc.save('risk-assessment-register-'+client.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.pdf');
+
+  // ── the key ──
+  { const h=10, kw=14, cw=(CW-kw)/4; st.y+=5; room(h);
+    line(FRAME); doc.setLineWidth(0.25); doc.rect(ML,st.y,CW,h,'S'); doc.setLineWidth(0.2);
+    capsRun(['Key'],ML+3,st.y+6,6.3,SEC);
+    [[OUT.ok,'review date still ahead'],[OUT.due,'review due within 30 days'],[OUT.overdue,'review date has passed'],[OUT.none,'none set yet']].forEach((k,i)=>{
+      const x=ML+kw+i*cw; line(HAIR); doc.line(x,st.y,x,st.y+h);
+      const bw=block(k[0],x+2.5,st.y+2.9); font(false,7.2); ink(INK);
+      wrap(k[1],false,7.2,cw-bw-7).slice(0,2).forEach((l,j,arr)=>doc.text(l,x+2.5+bw+2,st.y+(arr.length>1?4.4:6)+j*LH(7.2))); });
+    st.y+=h+3; }
+  doc.setTextColor(0,0,0); doc.setFont('helvetica','normal');
+  _pdfFooter(K, d, 'Risk Assessment and Method Statement Register');
+  doc.save(fileName);
 }
 
 let _toastTimer=null;

@@ -126,7 +126,7 @@ R.ok(r2.remNotes.filter(n => !n.doneAt).length === 1 && !tri.includes(r2.remNote
 const left = r2.remNotes.find(n => !n.doneAt);
 await page.evaluate((nid) => remToAction('r2', nid), left.id); await wait(page, 300);
 r2 = await risk('r2');
-R.ok((r2.actions || []).some(a => a.desc === left.text && a.status === 'Not started' && a.owner === left.who) && !r2.remNotes.some(n => n.id === left.id), 'Make this an action puts it back on the plan as an open action');
+R.ok((r2.actions || []).some(a => a.id === left.fromAction.id && a.desc === left.text && a.status === left.fromAction.status && a.owner === left.who && a.due === left.fromAction.due) && !r2.remNotes.some(n => n.id === left.id), 'Restore the action puts it back on the plan as the action it was, status and date included (Simon, 16 Dec 2026: a mistaken note "needs to be put back")');
 R.ok(await page.evaluate(() => _riskPlanState(S.riskProfile.find(r => r.id === 'r2')).k) === 'open', 'and the risk is open again');
 R.ok(!(await page.evaluate(() => (document.getElementById('triageNotes') || {}).innerText || '')).includes(left.text), 'Triage no longer lists it');
 void n1;

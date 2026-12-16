@@ -39679,6 +39679,100 @@ function _psoCompliance(){ const p=_psoState(); const total=p.staff.length*p.pol
 // ── Register round-trip (control of updates): export the whole register as a
 // CSV (opens straight in Excel), amend or re-date it there, import it back.
 // Matching is by employee name + item title, so the file survives re-ordering.
+// Every sign-off link and its reply, from the server's own table (Simon, 16 December 2026: "im scared the
+// responses wont come back right"). The reply is kept there from the moment it is confirmed, whether or not
+// the register has brought it in; this file is the backup, and its last column says whether each one has.
+async function downloadSignoffLinks(){
+  if(!_tOnline()){ showToast('Sign in first - the links and replies are kept on the server','info'); return; }
+  // anything confirmed since the register last looked comes in first, so the file and the register agree
+  if(!_roLocked()){ _psoPulledAt=0; try{ await _psoPullSignoffs(true); }catch(e){} }
+  const r=await _psoApi('/api/signoff/status');
+  if(!r.ok){ showToast('Could not reach the server - nothing was downloaded','error'); return; }
+  const inv=(r.data.invites||[]).filter(Boolean);
+  if(!inv.length){ showToast('No links made yet - press Issue on an item to make them','info'); return; }
+  const have=new Set(_psoTrail().map(e=>e&&e.inviteId).filter(Boolean)), now=Date.now();
+  const z=n=>String(n).padStart(2,'0');
+  const dt=v=>{ if(!v) return ''; const d=new Date(v); return isNaN(d.getTime())?String(v):(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())); };
+  const stateOf=x=>x.signed_at?'Confirmed':(new Date(x.expires_at).getTime()<now?'Expired, not confirmed':'Waiting');
+  const by=(a,b)=>String(a.policy_title||'').localeCompare(String(b.policy_title||''))||String(a.staff_name||'').localeCompare(String(b.staff_name||''))||String(a.created_at||'').localeCompare(String(b.created_at||''));
+  const rows=inv.slice().sort(by);
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
+  const head=['Document','Version','Issued','Link for','Role','Link made','Made by','Expires','Status','Confirmed','Name they typed','On the register','Document location','Declaration'];
+  const n={ c:0, w:0, x:0, miss:0 };
+  const body=rows.map(x=>{ const s=stateOf(x), on=have.has(x.id);
+    if(s==='Confirmed'){ n.c++; if(!on) n.miss++; } else if(s==='Waiting') n.w++; else n.x++;
+    return [x.policy_title, x.policy_version, x.policy_issued?fmtDate(String(x.policy_issued).slice(0,10)):'', x.staff_name, x.staff_role, dt(x.created_at), x.created_by, dt(x.expires_at), s,
+      dt(x.signed_at), x.signed_name, x.signed_at?(on?'Yes':'Not yet - open the sign-off register to bring it in'):'', x.policy_link, x.declaration].map(q).join(','); });
+  const foot='Downloaded '+dt(new Date().toISOString())+' from the record of sign-off links kept on the Compass server: '+rows.length+' link'+(rows.length!==1?'s':'')
+    +', '+n.c+' confirmed, '+n.w+' waiting, '+n.x+' expired'+(rows.length>=2000?' (the newest 2000 only)':'')+'.';
+  const csv='﻿'+[head.map(q).join(','),...body,'',q(foot)].join('\r\n');
+  const name=((typeof _cockpitClientName==='function'?_cockpitClientName():'')||'client').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download='signoff-links-and-replies-'+name+'-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+  showToast('✓ '+rows.length+' link'+(rows.length!==1?'s':'')+': '+n.c+' confirmed, '+n.w+' waiting, '+n.x+' expired'
+    +(n.miss?(' - '+n.miss+' confirmed but not on the register yet'):(n.c?' - every reply is on the register':'')),'success',7000);
+}
+// Who has signed what, one employee at a time (Simon, 16 December 2026: "it needs to be per employee so i know
+// what and who have signed off what"). Read from the same trail as the register's ticks and the other records.
+function _psoByEmployeeData(){
+  const p=_psoState(), signed=_psoRebuildSigned();
+  const pols=[].concat.apply([], PSO_SECTIONS.map(sec=>p.policies.filter(pol=>_psoSectionOf(pol)===sec)));
+  const trail=_psoTrail().filter(e=>e&&e.staffId&&e.policyId).slice().sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
+  const last={}, lastAck={};
+  trail.forEach(e=>{ const k=e.staffId+'|'+e.policyId; last[k]=e; if(e.kind==='acknowledged') lastAck[k]=e; });
+  const people=p.staff.map(s=>{
+    let ok=0, ex=0, none=0;
+    const items=pols.map(pol=>{ const k=s.id+'|'+pol.id, dt=signed[k], info=_psoSignInfo(dt,pol), e=last[k], ack=lastAck[k];
+      const st=info.state==='ok'?(info.once?'Signed - does not expire':'Signed'):info.state==='expiring'?'Signed - due again soon':info.state==='expired'?'Expired - to sign again':'Not signed';
+      if(info.state==='ok'||info.state==='expiring') ok++; else if(info.state==='expired') ex++; else none++;
+      const how=(e && e.kind==='withdrawn' && !dt)?('Withdrawn '+fmtDate(String(e.at||'').slice(0,10))+(e.reason?(' - '+e.reason):''))
+        :(dt && ack)?(PSO_HOW[ack.method]||ack.method||''):'';
+      return { pol, state:info.state, standing:st, date:dt||'', how };
+    });
+    return { s, items, ok, ex, none };
+  });
+  return { pols, people, full:people.filter(x=>pols.length && x.ok===pols.length).length };
+}
+function downloadSignoffByEmployee(){
+  try{
+    const p=_psoState();
+    if(!p.staff.length || !p.policies.length){ showToast('Add employees and items first','info'); return; }
+    const D=_psoByEmployeeData();
+    const client=(_consultantView&&_consultantView.name)||_cockpitClientName();
+    const d=_docFor('policySignoff'), today=new Date().toISOString().slice(0,10);
+    const K=_mkPdf('Acknowledgement Record by Employee', client, d, 'Who has signed what, as at '+fmtDate(today));
+    const NAVY=[30,58,95], GREY=[110,110,110], AMBER=[180,83,9], GREEN=[22,120,60], LIGHT=[130,130,130];
+    const col=st=>(st==='ok')?GREEN:(st==='expiring'||st==='expired')?AMBER:LIGHT;
+    K.kv('As at', fmtDate(today));
+    K.kv('Employees on the register', String(D.people.length));
+    K.kv('Items on the register', String(D.pols.length));
+    K.kv('Signed everything', D.full+' of '+D.people.length);
+    K.section('Everyone at a glance', NAVY);
+    K.table([{header:'EMPLOYEE',w:58},{header:'ROLE',w:50},{header:'SIGNED',w:30},{header:'STILL TO SIGN',w:40}],
+      D.people.map(x=>{ const left=x.ex+x.none, all=!left;
+        return [{text:x.s.name||'(no name)',bold:true}, x.s.role||'', x.ok+' of '+D.pols.length,
+          {text:all?'Nothing':(left+(x.ex?(' ('+x.ex+' expired)'):'')), color:all?GREEN:AMBER}]; }),
+      {headFill:NAVY, headText:[255,255,255]});
+    D.people.forEach(x=>{
+      K.ensure(Math.min(70, 26+x.items.length*7));      // a name is never left at the foot of a page without its first rows
+      K.section((x.s.name||'(no name)')+(x.s.role?(' - '+x.s.role):''), NAVY);
+      K.text(x.ok+' of '+D.pols.length+' signed'+(x.ex?(', '+x.ex+' expired'):'')+(x.none?(', '+x.none+' not signed'):''), 8.8, {color:GREY, gap:2});
+      K.table([{header:'DOCUMENT',w:62},{header:'VERSION',w:15},{header:'STANDING',w:37},{header:'SIGNED',w:23},{header:'HOW',w:41}],
+        x.items.map(it=>[{text:(it.pol.title||'(untitled)')+(it.pol.type&&it.pol.type!=='Policy'?(' ('+it.pol.type+')'):''),bold:true}, it.pol.version||'-',
+          {text:it.standing, color:col(it.state)}, it.date?fmtDate(it.date):'-', it.how||'-']),
+        {headFill:NAVY, headText:[255,255,255], fs:8});
+    });
+    K.st.y+=2;
+    K.text('Produced from the acknowledgement trail, which is never edited or removed. Policies, procedures and risk assessments are signed again after 12 months; a talk, briefing or CPD, once signed, stays signed.', 8.4, {color:GREY, gap:3});
+    K.text(SIGNOFF_LEGAL_BASIS, 8, {color:GREY});
+    _pdfFooter(K, d, 'Acknowledgement Record by Employee');
+    const slug=String(client||'client').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+    K.doc.save('acknowledgement-record-by-employee-'+slug+'-'+today+'.pdf');
+    showToast('✓ Record by employee created - '+D.people.length+' employee'+(D.people.length!==1?'s':'')+', '+D.full+' with everything signed','success');
+  }catch(e){ console.error('Record by employee failed',e); showToast('Could not build the record - see console','error'); }
+}
 function exportSignoffRegister(){
   const p=_psoState();
   if(!p.staff.length || !p.policies.length){ showToast('Add employees and items first','info'); return; }
@@ -40091,6 +40185,8 @@ function renderPolicySignoff(){
             <button class="btn btn-ghost btn-sm" onclick="exportSignoffRegister()" title="The whole register as a CSV - opens straight in Excel">⭳ Export (Excel/CSV)</button>
             <button class="btn btn-ghost btn-sm" onclick="document.getElementById('psoCsvInput').click()" title="Import an amended register back - matches by employee name + item title">⭱ Import</button>
             <input type="file" id="psoCsvInput" accept=".csv,text/csv" style="display:none" onchange="importSignoffRegister(this)">
+            <button class="btn btn-ghost btn-sm" onclick="downloadSignoffByEmployee()" title="One PDF: each employee in turn, every item on the register and whether they have signed it - when and how">⭳ By employee (PDF)</button>
+            ${_tOnline()?`<button class="btn btn-ghost btn-sm" onclick="downloadSignoffLinks()" title="Every link made, who it was for and whether it was confirmed, straight from the record kept on the server - a backup of every reply, and a check that each one reached this register">⭳ Links and replies (Excel)</button>`:''}
           </div>`}
         </div>
       </div></div>

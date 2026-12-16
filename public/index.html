@@ -39222,6 +39222,94 @@ function addPoliciesFromDocuments(){ if(_roLocked()) return; const p=_psoState()
 function addSignoffStaff(){ if(_roLocked()) return; _psoState().staff.push({id:_psoUid('emp'), name:'', role:''}); saveData(); renderPolicySignoff(); }
 function removeSignoffStaff(id){ if(_roLocked()) return; const p=_psoState(); p.staff=p.staff.filter(x=>x.id!==id); Object.keys(p.signed).forEach(k=>{ if(k.split('|')[0]===id) delete p.signed[k]; }); saveData(); renderPolicySignoff(); }
 function updateSignoffStaff(id, field, val){ if(_roLocked()) return; const s=_psoState().staff.find(x=>x.id===id); if(s){ s[field]=val; scheduleAutoSave(); } }
+// Each employee's own email address (Simon, 16 December 2026: "capture the
+// employees email address so we have a unique identifier and it becomes
+// easier to send them the sign off links"). One address, one person: an
+// address already on another employee is refused, and a list brought in
+// finds people by their address before their name. The address stays on the
+// register and goes only into the email Simon opens to that person - the
+// server's record of each link is unchanged.
+function _psoEmailOk(v){ return /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(String(v||'').trim()); }
+function _psoEmailOwner(email, exceptId){
+  const k=String(email||'').trim().toLowerCase(); if(!k) return null;
+  return _psoState().staff.find(x=>x.id!==exceptId && String(x.email||'').trim().toLowerCase()===k)||null;
+}
+function setSignoffStaffEmail(id, inp){
+  if(_roLocked()) return;
+  const s=_psoState().staff.find(x=>x.id===id); if(!s) return;
+  const v=String(inp.value||'').trim();
+  if(v && !_psoEmailOk(v)){ showToast('"'+v+'" is not an email address - not saved','error',6000); inp.value=s.email||''; return; }
+  const other=_psoEmailOwner(v, id);
+  if(other){ showToast(v+' is already on '+(other.name||'another employee')+' - each employee needs their own address','error',6000); inp.value=s.email||''; return; }
+  if(v) s.email=v; else delete s.email;
+  inp.value=v; saveData();
+}
+// A CSV file read into rows of cells: quoted cells, doubled quotes, commas inside quotes, and the mark Excel puts at the start
+function _psoCsvRows(text){
+  return String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()).map(line=>{
+    const out=[]; let cur='', inQ=false;
+    for(let i=0;i<line.length;i++){ const ch=line[i];
+      if(inQ){ if(ch==='"'){ if(line[i+1]==='"'){ cur+='"'; i++; } else inQ=false; } else cur+=ch; }
+      else if(ch==='"') inQ=true;
+      else if(ch===','){ out.push(cur); cur=''; }
+      else cur+=ch; }
+    out.push(cur); return out;
+  });
+}
+// Employees from a list (Simon, 16 December 2026): a spreadsheet saved as CSV,
+// one person a line - Name, Role, Email, with or without a header row (First
+// name and Last name are joined). Someone already listed - the same address,
+// or the same name with no address yet - only has a missing role or address
+// filled in. Nobody is removed and nothing already typed is changed.
+function importSignoffStaff(inp){
+  if(_blockIfReadOnly()){ inp.value=''; return; }
+  const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ _psoAddStaffRows(_psoCsvRows(r.result)); }catch(e){ console.error('Employee list import failed',e); showToast('Could not read that file','error'); } };
+  r.readAsText(f);
+}
+function _psoAddStaffRows(rows){
+  rows=(rows||[]).map(r=>r.map(c=>String(c==null?'':c).trim()));
+  if(!rows.length){ showToast('Nothing in that file','error'); return null; }
+  const h=rows[0].map(c=>c.toLowerCase().replace(/[^a-z]/g,''));
+  const at=re=>h.findIndex(c=>re.test(c));
+  let iName=at(/^(name|employee|employeename|fullname|displayname|staffname)$/), iFirst=at(/^(firstname|forename|givenname)$/), iLast=at(/^(lastname|surname|familyname)$/),
+      iRole=at(/^(role|jobrole|jobtitle|title|position)$/), iMail=at(/^(email|emailaddress|mail|workemail|primaryemail)$/);
+  const header=[iName,iFirst,iLast,iRole,iMail].some(i=>i>=0);
+  if(!header){   // no header row: the cell with an @ is the address, the first other cell the name, the next the role
+    iMail=rows[0].findIndex(c=>c.indexOf('@')>0);
+    const rest=rows[0].map((c,i)=>i).filter(i=>i!==iMail); iName=rest.length?rest[0]:-1; iRole=rest.length>1?rest[1]:-1;
+  }
+  const p=_psoState(), n={ added:0, filled:0, same:0, bad:0, noName:0, clash:[] };
+  (header?rows.slice(1):rows).forEach(r=>{
+    const cell=i=>i>=0?String(r[i]||'').trim():'';
+    const name=cell(iName)||[cell(iFirst),cell(iLast)].filter(Boolean).join(' '), role=cell(iRole);
+    let mail=cell(iMail);
+    if(!name){ if(mail||role) n.noName++; return; }
+    if(mail && !_psoEmailOk(mail)){ n.bad++; mail=''; }
+    const ml=mail.toLowerCase(), nm=name.toLowerCase();
+    const byMail=ml?p.staff.find(x=>String(x.email||'').trim().toLowerCase()===ml):null;
+    const st=byMail||p.staff.find(x=>String(x.name||'').trim().toLowerCase()===nm);
+    if(st){
+      // the same name with another address already on it: two people, or a changed address - left for Simon to decide
+      if(!byMail && ml && String(st.email||'').trim()){ n.clash.push(name); return; }
+      let ch=false;
+      if(ml && !String(st.email||'').trim()){ st.email=mail; ch=true; }
+      if(role && !String(st.role||'').trim()){ st.role=role; ch=true; }
+      if(ch) n.filled++; else n.same++;
+      return;
+    }
+    const s={ id:_psoUid('emp'), name:name, role:role }; if(mail) s.email=mail;
+    p.staff.push(s); n.added++;
+  });
+  if(n.added||n.filled){ saveData(); renderPolicySignoff(); }
+  let msg=(n.added||n.filled?'✓ ':'')+n.added+' employee'+(n.added!==1?'s':'')+' added'+(n.filled?(', '+n.filled+' filled in'):'')+(n.same?(', '+n.same+' already listed'):'');
+  if(n.bad) msg+=' · '+n.bad+' address'+(n.bad!==1?'es':'')+' left out (not an email address)';
+  if(n.noName) msg+=' · '+n.noName+' line'+(n.noName!==1?'s':'')+' with no name skipped';
+  if(n.clash.length) msg+=' · left alone (same name, another address already on the register): '+n.clash.slice(0,3).join(', ')+(n.clash.length>3?(' and '+(n.clash.length-3)+' more'):'');
+  showToast(msg, n.added||n.filled?'success':'info', 9000);
+  return n;
+}
 // Employees from the training matrix. With more than one tab - a business, a
 // site, a trade each - you pick which: a tick box per tab, with how many on
 // it are not on the register yet.
@@ -39478,7 +39566,7 @@ function openSignoffSend(policyId){
   const rowsHTML=(p.staff||[]).map(st=>{
     const outstanding=out.some(x=>x.id===st.id);
     return '<label class="pso-pick"><input type="checkbox" data-staff="'+esc(st.id)+'"'+(outstanding?' checked':'')+'>'
-      +'<span>'+esc(st.name||'(no name)')+(st.role?(' <i>'+esc(st.role)+'</i>'):'')+'</span>'
+      +'<span>'+esc(st.name||'(no name)')+(st.role?(' <i>'+esc(st.role)+'</i>'):'')+(st.email?(' <i>'+esc(st.email)+'</i>'):'')+'</span>'
       +'<b>'+(outstanding?'needs asking':'already acknowledged')+'</b></label>';
   }).join('')||'<div style="font-size:12.5px;color:var(--text-muted);">No employees on the register yet - add them first.</div>';
   ov.innerHTML=`<div style="background:var(--surface,#fff);color:var(--text,#111);max-width:680px;width:100%;margin:auto 0;box-shadow:0 18px 60px rgba(0,0,0,.35);">
@@ -39520,15 +39608,18 @@ async function _psoMintLinks(policyId){
   const r=await _psoApi('/api/signoff/invite', { items:items, base:location.origin });
   if(!r.ok){ showToast('Could not make the links ('+(r.data.error||r.status)+')','error'); return; }
   const rows=(r.data.invites||[]).map(inv=>{ const st=(p.staff||[]).find(x=>x.id===inv.staffId)||{};
-    return { name:String(st.name||''), url:inv.url }; });
+    return { name:String(st.name||''), email:String(st.email||'').trim(), url:inv.url }; });
   const msg=_psoMessageFor(pol, rows);
+  ov._psoRows=rows;
   const body=ov.querySelector('#psoSendBody');
   body.innerHTML='<div class="pso-lab">'+rows.length+' link'+(rows.length!==1?'s':'')+' - they expire in '+(r.data.expiresDays||60)+' days</div>'
-    +rows.map(x=>'<div class="pso-link"><span>'+esc(x.name)+'</span>'
+    +rows.map((x,i)=>'<div class="pso-link"><span>'+esc(x.name)+'</span>'
       +'<input readonly value="'+esc(x.url)+'" onclick="this.select()">'
-      +'<button class="btn btn-ghost btn-xs" onclick="_psoCopy(this.previousElementSibling.value,this)">Copy</button></div>').join('')
+      +'<button class="btn btn-ghost btn-xs" onclick="_psoCopy(this.previousElementSibling.value,this)">Copy</button>'
+      +(x.email?('<button class="btn btn-outline btn-xs" style="min-width:84px;" title="A new email to '+esc(x.email)+' with only their own link in it" onclick="_psoMailOne(\''+policyId+'\','+i+',this)">Email</button>')
+        :'<small style="display:inline-block;min-width:84px;text-align:center;font-size:11px;color:var(--text-muted);white-space:nowrap;" title="Add their email address on the Employees list to email them their link">no email</small>')+'</div>').join('')
     +'<div class="pso-lab">The message</div><textarea id="psoMsg" rows="8" style="width:100%;font-size:12px;padding:9px;border:1px solid var(--border);background:var(--input-bg,transparent);color:inherit;font-family:inherit;">'+esc(msg)+'</textarea>'
-    +'<div class="pso-note">Compass does not send this - copy it into your email or WhatsApp. Each person should get their own link, not the whole list, unless you are posting it to a group.</div>';
+    +'<div class="pso-note">Compass does not send this. <b>Email</b> opens a new message to that person in your own email, with only their link in it - or copy the message into WhatsApp. Each person should get their own link, not the whole list, unless you are posting it to a group.</div>';
   ov.querySelector('.btn-primary').outerHTML='<button class="btn btn-ghost btn-sm" onclick="_psoCopy(document.getElementById(\'psoMsg\').value,this)">Copy the message</button>'
     +'<button class="btn btn-primary btn-sm" onclick="_psoMailto(\''+policyId+'\')">Open in email</button>';
   showToast('\u2713 '+rows.length+' link'+(rows.length!==1?'s':'')+' made','success');
@@ -39540,9 +39631,21 @@ function _psoCopy(text, btn){
 function _psoMailto(policyId){
   const p=_psoState(); const pol=(p.policies||[]).find(x=>x.id===policyId)||{};
   const msg=(document.getElementById('psoMsg')||{}).value||'';
-  const subj='Please confirm you have read '+(pol.title||'this document')+(pol.version?(' (version '+pol.version+')'):'');
-  location.href='mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(msg);
+  _psoOpenMail(_psoMailHref('', pol, msg));
 }
+// One person, one email (Simon, 16 December 2026): their address, the same
+// subject, and the message with only their own link in it
+function _psoMailOne(policyId, i, btn){
+  const ov=document.getElementById('psoSendOv'); const x=ov&&ov._psoRows&&ov._psoRows[i]; if(!x||!x.email) return;
+  const pol=(_psoState().policies||[]).find(q=>q.id===policyId)||{};
+  _psoOpenMail(_psoMailHref(x.email, pol, _psoMessageFor(pol,[x])));
+  if(btn) btn.textContent='Opened ✓';
+}
+function _psoMailHref(to, pol, msg){
+  const subj='Please confirm you have read '+(pol.title||'this document')+(pol.version?(' (version '+pol.version+')'):'');
+  return 'mailto:'+encodeURIComponent(to||'').replace(/%40/g,'@')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(msg||'');
+}
+function _psoOpenMail(href){ location.href=href; }
 // Replies live in their own table until someone opens the register. This is
 // where they join the trail - as entries, never as a silent tick.
 // Guarded so renderPolicySignoff can ask every time it paints without
@@ -39690,7 +39793,20 @@ async function downloadSignoffLinks(){
   if(!r.ok){ showToast('Could not reach the server - nothing was downloaded','error'); return; }
   const inv=(r.data.invites||[]).filter(Boolean);
   if(!inv.length){ showToast('No links made yet - press Issue on an item to make them','info'); return; }
+  const n=_psoSaveLinksFile(inv);
+  showToast('✓ '+inv.length+' link'+(inv.length!==1?'s':'')+': '+n.c+' confirmed, '+n.w+' waiting, '+n.x+' expired'
+    +(n.miss?(' - '+n.miss+' confirmed but not on the register yet'):(n.c?' - every reply is on the register':'')),'success',7000);
+}
+// Each link sorted into one of four: confirmed and on the register, confirmed but not yet on it, waiting, ran out
+function _psoLinkSort(inv){
   const have=new Set(_psoTrail().map(e=>e&&e.inviteId).filter(Boolean)), now=Date.now();
+  const out={ have, done:[], notIn:[], waiting:[], expired:[] };
+  (inv||[]).forEach(x=>{ if(!x) return; if(x.signed_at) (have.has(x.id)?out.done:out.notIn).push(x); else if(new Date(x.expires_at).getTime()<now) out.expired.push(x); else out.waiting.push(x); });
+  return out;
+}
+// The Links and replies file, saved: one line a link, the counts at the foot. Returns the counts.
+function _psoSaveLinksFile(inv){
+  const have=_psoLinkSort(inv).have, now=Date.now();
   const z=n=>String(n).padStart(2,'0');
   const dt=v=>{ if(!v) return ''; const d=new Date(v); return isNaN(d.getTime())?String(v):(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())); };
   const stateOf=x=>x.signed_at?'Confirmed':(new Date(x.expires_at).getTime()<now?'Expired, not confirmed':'Waiting');
@@ -39705,14 +39821,37 @@ async function downloadSignoffLinks(){
       dt(x.signed_at), x.signed_name, x.signed_at?(on?'Yes':'Not yet - open the sign-off register to bring it in'):'', x.policy_link, x.declaration].map(q).join(','); });
   const foot='Downloaded '+dt(new Date().toISOString())+' from the record of sign-off links kept on the Compass server: '+rows.length+' link'+(rows.length!==1?'s':'')
     +', '+n.c+' confirmed, '+n.w+' waiting, '+n.x+' expired'+(rows.length>=2000?' (the newest 2000 only)':'')+'.';
-  const csv='﻿'+[head.map(q).join(','),...body,'',q(foot)].join('\r\n');
+  const csv='\ufeff'+[head.map(q).join(','),...body,'',q(foot)].join('\r\n');
   const name=((typeof _cockpitClientName==='function'?_cockpitClientName():'')||'client').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
   a.download='signoff-links-and-replies-'+name+'-'+new Date().toISOString().slice(0,10)+'.csv';
   a.click(); URL.revokeObjectURL(a.href);
-  showToast('✓ '+rows.length+' link'+(rows.length!==1?'s':'')+': '+n.c+' confirmed, '+n.w+' waiting, '+n.x+' expired'
-    +(n.miss?(' - '+n.miss+' confirmed but not on the register yet'):(n.c?' - every reply is on the register':'')),'success',7000);
+  return n;
+}
+// Clearing the finished links off the server (Simon, 16 December 2026: "how do i clear the stuff from the server
+// when im ready to"). The backup downloads first. Only what is finished goes: a reply already on the register's
+// trail, or a link that ran out unconfirmed - and the server refuses an open link whatever it is sent. The register,
+// its trail and the records made from it live in the client's own record and are not touched.
+async function clearSignoffServer(){
+  if(_blockIfReadOnly()) return;
+  if(!_tOnline()){ showToast('Sign in first - the links are kept on the server','info'); return; }
+  _psoPulledAt=0; try{ await _psoPullSignoffs(true); }catch(e){}      // replies waiting on the server come onto the register first
+  const r=await _psoApi('/api/signoff/status');
+  if(!r.ok){ showToast('Could not reach the server - nothing was cleared','error'); return; }
+  const inv=(r.data.invites||[]).filter(Boolean), g=_psoLinkSort(inv), go=g.done.concat(g.expired);
+  const kept=g.waiting.length+' still open'+(g.notIn.length?(', '+g.notIn.length+' confirmed but not on the register yet'):'');
+  if(!go.length){ showToast(inv.length?('Nothing to clear - '+kept):'Nothing to clear - there are no links on the server','info',7000); return; }
+  const ok=confirm('Clear '+go.length+' finished link'+(go.length!==1?'s':'')+' from the server?\n\n'
+    +'Removed: '+g.done.length+' confirmed and already on the register, '+g.expired.length+' that ran out unconfirmed.\n'
+    +'Kept: '+kept+'.\n\n'
+    +'The Links and replies backup downloads first. The register, its trail and the PDFs are not changed. What is cleared cannot be put back on the server.');
+  if(!ok) return;
+  _psoSaveLinksFile(inv);                                            // the backup, before anything goes
+  const c=await _psoApi('/api/signoff/clear', { ids:go.map(x=>x.id) });
+  if(!c.ok){ showToast('Could not clear - nothing was removed ('+(c.data.error||c.status)+'). The backup has downloaded.','error'); return; }
+  const n=(c.data.cleared||[]).length;
+  showToast('✓ Cleared '+n+' finished link'+(n!==1?'s':'')+' from the server, backup downloaded - kept '+kept,'success',8000);
 }
 // Who has signed what, one employee at a time (Simon, 16 December 2026: "it needs to be per employee so i know
 // what and who have signed off what"). Read from the same trail as the register's ticks and the other records.
@@ -39777,9 +39916,9 @@ function exportSignoffRegister(){
   const p=_psoState();
   if(!p.staff.length || !p.policies.length){ showToast('Add employees and items first','info'); return; }
   const q=(v)=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const head=['Employee','Role'].concat(p.policies.map(pol=>(pol.title||'Item')+(pol.type&&pol.type!=='Policy'?(' ['+pol.type+']'):'')));
+  const head=['Employee','Role','Email'].concat(p.policies.map(pol=>(pol.title||'Item')+(pol.type&&pol.type!=='Policy'?(' ['+pol.type+']'):'')));
   const lines=[head.map(q).join(',')];
-  p.staff.forEach(s=>{ lines.push([s.name||'', s.role||''].concat(p.policies.map(pol=>p.signed[s.id+'|'+pol.id]||'')).map(q).join(',')); });
+  p.staff.forEach(s=>{ lines.push([s.name||'', s.role||'', s.email||''].concat(p.policies.map(pol=>p.signed[s.id+'|'+pol.id]||'')).map(q).join(',')); });
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='signoff-register-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
@@ -39791,24 +39930,20 @@ function importSignoffRegister(inp){
   const r=new FileReader();
   r.onload=()=>{
     try{
-      const rows=String(r.result).replace(/^﻿/,'').split(/\r?\n/).filter(x=>x.trim()).map(line=>{
-        const out=[]; let cur='', inQ=false;
-        for(let i=0;i<line.length;i++){ const ch=line[i];
-          if(inQ){ if(ch==='"'){ if(line[i+1]==='"'){ cur+='"'; i++; } else inQ=false; } else cur+=ch; }
-          else if(ch==='"') inQ=true;
-          else if(ch===','){ out.push(cur); cur=''; }
-          else cur+=ch; }
-        out.push(cur); return out;
-      });
+      const rows=_psoCsvRows(r.result);
       if(rows.length<2){ showToast('Nothing to import in that file','error'); return; }
       const p=_psoState();
       const head=rows[0].map(h=>String(h||'').replace(/\s*\[[^\]]*\]\s*$/,'').trim().toLowerCase());
-      const polByCol={}; head.forEach((h,i)=>{ if(i<2||!h) return; const pol=p.policies.find(x=>(x.title||'').trim().toLowerCase()===h); if(pol) polByCol[i]=pol; });
+      // the Email column (exports from 16 December 2026 on) finds the person by their address first; older files have none and go by name
+      const iMail=head.findIndex((h,i)=>i>0 && /^e-?mail( address)?$/.test(h));
+      const polByCol={}; head.forEach((h,i)=>{ if(i<2||i===iMail||!h) return; const pol=p.policies.find(x=>(x.title||'').trim().toLowerCase()===h); if(pol) polByCol[i]=pol; });
       if(!Object.keys(polByCol).length){ showToast('No item columns matched the register - export first, amend, then import the same file','error',6000); return; }
       let set=0, cleared=0, unknownStaff=0;
       rows.slice(1).forEach(row=>{
-        const nm=String(row[0]||'').trim().toLowerCase(); if(!nm) return;
-        const st=p.staff.find(x=>(x.name||'').trim().toLowerCase()===nm);
+        const nm=String(row[0]||'').trim().toLowerCase(), ml=iMail>=0?String(row[iMail]||'').trim().toLowerCase():'';
+        if(!nm && !ml) return;
+        const st=(ml && p.staff.find(x=>String(x.email||'').trim().toLowerCase()===ml))
+          || (nm && p.staff.find(x=>(x.name||'').trim().toLowerCase()===nm && (!ml || !String(x.email||'').trim())));
         if(!st){ unknownStaff++; return; }
         Object.keys(polByCol).forEach(ci=>{
           const k=st.id+'|'+polByCol[ci].id;
@@ -40134,6 +40269,7 @@ function renderPolicySignoff(){
       <div style="display:flex;gap:8px;">
         <input value="${esc(s.name||'')}" placeholder="Employee name"${dis} oninput="updateSignoffStaff('${s.id}','name',this.value)" onchange="renderPolicySignoff()" style="flex:2;min-width:140px;${inp}">
         <input value="${esc(s.role||'')}" placeholder="Job role"${dis} oninput="updateSignoffStaff('${s.id}','role',this.value)" style="flex:1;min-width:100px;${inp}">
+        <input type="email" autocomplete="off" value="${esc(s.email||'')}" placeholder="Email address"${dis} onchange="setSignoffStaffEmail('${s.id}',this)" style="flex:2;min-width:160px;${inp}">
         ${ro?'':`<button class="btn btn-ghost btn-xs" onclick="removeSignoffStaff('${s.id}')" title="Remove">${_ic('trash',13)}</button>`}
       </div>
       ${sug&&sug.items.length?`<div class="no-print" style="margin:6px 0 4px;padding:8px 10px;border:1px dashed var(--accent);background:var(--accent-light,#eef6fb);">
@@ -40169,7 +40305,7 @@ function renderPolicySignoff(){
     <div class="card" style="margin-bottom:16px;"><div class="card-band"><h3><span class="dot">●</span> Employees</h3><span class="badge badge-muted">${p.staff.length}</span></div>
       <div class="card-body">
         ${staffRows}
-        ${ro?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;" class="no-print"><button class="btn btn-primary btn-sm" onclick="addSignoffStaff()">＋ Add employee</button><button class="btn btn-ghost btn-sm" onclick="addStaffFromTraining()">＋ From training matrix</button></div>`}
+        ${ro?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;" class="no-print"><button class="btn btn-primary btn-sm" onclick="addSignoffStaff()">＋ Add employee</button><button class="btn btn-ghost btn-sm" onclick="addStaffFromTraining()">＋ From training matrix</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById('psoStaffCsv').click()" title="Add employees from a spreadsheet saved as CSV - Name, Role, Email. Anyone already listed only has a missing role or email filled in; nobody is removed">＋ From a list (CSV)</button><input type="file" id="psoStaffCsv" accept=".csv,text/csv" style="display:none" onchange="importSignoffStaff(this)"></div>`}
       </div></div>
     <div class="card" style="margin-bottom:16px;"><div class="card-band"><h3><span class="dot">●</span> Who has signed</h3><span class="badge badge-muted">${comp.pct}% signed</span></div>
       <div class="card-body">
@@ -40187,6 +40323,7 @@ function renderPolicySignoff(){
             <input type="file" id="psoCsvInput" accept=".csv,text/csv" style="display:none" onchange="importSignoffRegister(this)">
             <button class="btn btn-ghost btn-sm" onclick="downloadSignoffByEmployee()" title="One PDF: each employee in turn, every item on the register and whether they have signed it - when and how">⭳ By employee (PDF)</button>
             ${_tOnline()?`<button class="btn btn-ghost btn-sm" onclick="downloadSignoffLinks()" title="Every link made, who it was for and whether it was confirmed, straight from the record kept on the server - a backup of every reply, and a check that each one reached this register">⭳ Links and replies (Excel)</button>`:''}
+            ${_tOnline()?`<button class="btn btn-ghost btn-sm" onclick="clearSignoffServer()" title="Removes the finished links from the server - replies already on this register, and links that ran out unconfirmed. The Links and replies backup downloads first; open links are kept">Clear from the server</button>`:''}
           </div>`}
         </div>
       </div></div>

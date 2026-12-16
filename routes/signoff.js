@@ -107,6 +107,32 @@ router.get('/status', requireAuth, async (req, res) => {
   }
 });
 
+// ── Clearing finished links (Simon, 16 December 2026: "how do i clear the stuff from the server when im
+//  ready to"). Only a link that is finished can go: confirmed, or run out unconfirmed. An open link is never
+//  removed, whatever the app sends - the database decides, in the DELETE itself. The app sends only replies
+//  already on the register's trail and downloads the backup first; the trail lives in the tenant's own record.
+// one placeholder an id: a plain IN list runs the same on Postgres and on the in-memory copy the tests use
+const clearSql = n => `DELETE FROM signoff_invite
+   WHERE tenant_id = $1 AND id IN (${Array.from({ length: n }, (_, i) => '$' + (i + 2)).join(', ')})
+     AND (signed_at IS NOT NULL OR expires_at < now())
+   RETURNING id`;
+router.post('/clear', requireAuth, express.json({ limit: '256kb' }), async (req, res) => {
+  const tenantId = req.user.role !== 'consultant'
+    ? (req.user.tenantId || '')
+    : String(req.query?.tenantId || req.body?.tenantId || '').trim();
+  if (!tenantId) return res.status(400).json({ error: 'tenant_required' });
+  const ids = [...new Set((Array.isArray(req.body?.ids) ? req.body.ids : []).map(x => String(x || '').trim()).filter(Boolean))];
+  if (!ids.length) return res.status(400).json({ error: 'no_ids' });
+  if (ids.length > 2000) return res.status(400).json({ error: 'too_many' });
+  try {
+    const r = await pool.query(clearSql(ids.length), [tenantId, ...ids]);
+    res.json({ ok: true, cleared: r.rows.map(x => x.id), kept: ids.length - r.rows.length });
+  } catch (err) {
+    console.error('POST /api/signoff/clear:', err);
+    res.status(500).json({ error: 'server_error' });
+  }
+});
+
 // ── The page the employee opens. No login, no session. ────────
 function page(title, inner, extraHead) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">

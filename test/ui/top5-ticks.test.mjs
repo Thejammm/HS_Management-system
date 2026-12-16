@@ -61,6 +61,8 @@ await openRegister(page);
 {
   const t = await page.evaluate(() => ({ on: [...document.querySelectorAll('table.rpt td.rpt-t5 input:checked')].length, marks: S.riskProfile.some(r => (r.actions || []).some(a => a.top5)) }));
   R.ok(await ticked() === 'r1,r2,r3,r4,r5' && t.on === 5 && !t.marks, 'the Top 5 list starts as the five on the last sheet sent, ticked on the register, and no month mark is written (one list, 16 December 2026): ' + await ticked());
+  // the one-time "now one list" note shows about a second after the list is first set: let it pass before counting
+  await page.waitForFunction(() => !_top5NoteAt && !_top5SeedPending, { timeout: 5000 }); await wait(page, 100);
   await toasts();
   await page.click(box('r6')); await wait(page, 250);
   const tt = await toasts(), on6 = await page.evaluate(() => document.querySelector('tr.rpt-row[onclick*="\'r6\'"] td.rpt-t5 input').checked);
